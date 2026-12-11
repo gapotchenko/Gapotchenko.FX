@@ -15,6 +15,31 @@ namespace Gapotchenko.FX.Security.Cryptography.Tests;
 public sealed class IncrementalHashTests
 {
     [TestMethod]
+    public void CreateHMAC_Span()
+    {
+        byte[] key = new byte[37];
+        for (int i = 0; i < key.Length; i++)
+            key[i] = (byte)(i + 1);
+
+        byte[] data = new byte[257];
+        for (int i = 0; i < data.Length; i++)
+            data[i] = (byte)i;
+
+        byte[] expected;
+        using (var hmac = new HMACSHA256(key))
+            expected = hmac.ComputeHash(data);
+
+        byte[] actual;
+        using (var hmac = IncrementalHash.CreateHMAC(HashAlgorithmName.SHA256, key.AsSpan()))
+        {
+            hmac.AppendData(data);
+            actual = hmac.GetHashAndReset();
+        }
+
+        Assert.AreSequenceEqual(expected, actual);
+    }
+
+    [TestMethod]
     public void AppendData_Span()
     {
         byte[] data = new byte[8193];

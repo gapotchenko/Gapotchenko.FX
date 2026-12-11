@@ -15,7 +15,7 @@ Release date: not released yet
 - Polyfills:
     - Added polyfill for `GetString(ReadOnlySpan<byte>)` method of `System.Text.Encoding` type
     - Added polyfills for `ToByteArray(Boolean, Boolean)`, `GetByteCount(Boolean)`, and `GetBitLength()` methods of `System.Numerics.BigInteger` type
-    - Added polyfill for `AppendData(ReadOnlySpan<byte>)` method of `System.Security.Cryptography.IncrementalHash` type
+    - Added polyfills for `AppendData(ReadOnlySpan<byte>)` and `CreateHMAC(HashAlgorithmName, ReadOnlySpan<byte>)` methods of `System.Security.Cryptography.IncrementalHash` type
     - Added polyfills for `LeadingZeroCount(UInt32)`, `LeadingZeroCount(UInt64)`, `Log2(UInt64)`, and `Crc32C(UInt32, Byte)` methods of `System.Numerics.BitOperations` class
     - Added polyfill for `BitCast<TFrom, TTo>(TFrom, TTo)` method of `System.Runtime.CompilerServices.Unsafe` type
     - Added polyfill methods for `System.Buffers.Binary.BinaryPrimitives` class: `ReadSingleLittleEndian`, `WriteSingleLittleEndian`, `ReadSingleBigEndian`, `WriteSingleBigEndian`, `ReadDoubleLittleEndian`, `WriteDoubleLittleEndian`, `ReadDoubleBigEndian`, `WriteDoubleBigEndian`
