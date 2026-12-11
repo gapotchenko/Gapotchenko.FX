@@ -50,6 +50,11 @@ public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>
     /// otherwise, <see langword="false"/>.</returns>
     bool Contains(T value);
 
+#if TFF_DEFAULT_INTERFACE
+    bool IIntervalOperations.Contains(object? value) =>
+        IntervalEngine.ContainsUntyped<IIntervalOperations<T>, T>(this, value);
+#endif
+
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
     /// <summary>
     /// Returns an integer that indicates a relative position of the specified value in the interval range.

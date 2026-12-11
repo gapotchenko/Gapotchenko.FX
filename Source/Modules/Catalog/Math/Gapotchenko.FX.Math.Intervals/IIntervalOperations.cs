@@ -80,6 +80,16 @@ public interface IIntervalOperations : IIntervalModel, IEmptiable
     bool IsDegenerate { get; }
 
     /// <summary>
+    /// Determines whether the specified value is contained within the interval.
+    /// </summary>
+    /// <param name="value">The value to check for containment.</param>
+    /// <returns>
+    /// <see langword="true"/> if the <paramref name="value"/> is contained within the interval;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    bool Contains(object? value);
+
+    /// <summary>
     /// Determines whether this and the specified intervals are equal.
     /// </summary>
     /// <remarks>

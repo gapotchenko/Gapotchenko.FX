@@ -9,20 +9,20 @@ namespace Gapotchenko.FX.Math.Intervals.Tests;
 
 public abstract partial class IntervalCoreTests
 {
-    protected abstract IInterval<T> NewInterval<T>(T from, T to) where T : IComparable<T>, IEquatable<T>;
+    protected abstract IInterval<T> NewInterval<T>(T from, T to) where T : IComparable<T>?, IEquatable<T>?;
 
     /// <summary>
     /// Creates a new interval of the tested type from the specified template.
     /// </summary>
-    protected IInterval<T> NewInterval<T>(IInterval<T> interval) where T : IComparable<T>, IEquatable<T> =>
+    protected IInterval<T> NewInterval<T>(IInterval<T> interval) where T : IComparable<T>?, IEquatable<T>? =>
         NewInterval(interval.From, interval.To);
 
     protected abstract IInterval<T> NewInterval<T>(IntervalBoundary<T> from, IntervalBoundary<T> to)
-        where T : IComparable<T>, IEquatable<T>;
+        where T : IComparable<T>?, IEquatable<T>?;
 
-    protected abstract IInterval<T> InfiniteInterval<T>() where T : IComparable<T>, IEquatable<T>;
+    protected abstract IInterval<T> InfiniteInterval<T>() where T : IComparable<T>?, IEquatable<T>?;
 
-    protected abstract IInterval<T> EmptyInterval<T>() where T : IComparable<T>, IEquatable<T>;
+    protected abstract IInterval<T> EmptyInterval<T>() where T : IComparable<T>?, IEquatable<T>?;
 
     #region Characteristics
 
@@ -163,6 +163,27 @@ public abstract partial class IntervalCoreTests
     #endregion
 
     #region Contains
+
+    [TestMethod]
+    public void Interval_Core_Contains_Untyped()
+    {
+        IInterval interval = NewInterval(0, 10);
+
+        Assert.IsTrue(interval.Contains(5));
+        Assert.IsFalse(interval.Contains(11));
+        Assert.IsFalse(interval.Contains("5"));
+        Assert.IsFalse(interval.Contains(null));
+    }
+
+    [TestMethod]
+    public void Interval_Core_Contains_Untyped_Null()
+    {
+        IInterval interval = NewInterval(
+            IntervalBoundary.Inclusive<string?>(null),
+            IntervalBoundary.Inclusive<string?>(null));
+
+        Assert.IsTrue(interval.Contains(null));
+    }
 
     [TestMethod]
     public void Interval_Core_Contains_Default()

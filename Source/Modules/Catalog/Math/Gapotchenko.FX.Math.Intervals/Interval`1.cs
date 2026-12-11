@@ -78,6 +78,10 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, m_Comparer);
 
+#if !TFF_DEFAULT_INTERFACE
+    bool IIntervalOperations.Contains(object? value) => IntervalEngine.ContainsUntyped<Interval<T>, T>(this, value);
+#endif
+
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
     /// <inheritdoc/>
     [Obsolete("Use a negated value returned by CompareTo(value) method, or one of the relation operators: >, >=, <, <=.")]

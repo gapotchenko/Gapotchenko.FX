@@ -174,6 +174,13 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool ContainsUntyped<TInterval, TValue>(in TInterval interval, object? value)
+        where TInterval : IIntervalOperations<TValue> =>
+        value is TValue typedValue
+            ? interval.Contains(typedValue)
+            : value is null && default(TValue) is null && interval.Contains(default!);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CompareTo<TInterval, TValue>(in TInterval interval, TValue? value, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {

@@ -64,6 +64,10 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, Comparer<T>.Default);
 
+#if !TFF_DEFAULT_INTERFACE
+    bool IIntervalOperations.Contains(object? value) => IntervalEngine.ContainsUntyped<ValueInterval<T>, T>(this, value);
+#endif
+
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
     /// <inheritdoc/>
     [Obsolete("Use a negated value returned by CompareTo(value) method, or one of the relation operators: >, >=, <, <=.")]
