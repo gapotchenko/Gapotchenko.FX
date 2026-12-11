@@ -1,5 +1,13 @@
 # What's New in Gapotchenko.FX
 
+## 2027
+
+Release date: not released yet
+
+### Gapotchenko.FX 2027.1 (Beta)
+
+- TODO
+
 ## 2026
 
 ### Gapotchenko.FX 2026.9
