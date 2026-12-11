@@ -2,9 +2,9 @@
 
 ## 2026
 
-### Gapotchenko.FX 2026.9 (Beta)
+### Gapotchenko.FX 2026.9
 
-Release date: not released yet
+Release date: December 11, 2026
 
 - .NET 11.0 target framework support
 - Added intrinsic compilation support for Linux and macOS
