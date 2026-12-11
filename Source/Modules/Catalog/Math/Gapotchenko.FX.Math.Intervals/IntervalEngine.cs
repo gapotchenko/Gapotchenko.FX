@@ -282,7 +282,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static TInterval Union<TInterval, TOther, TValue>(
+    public static TInterval Hull<TInterval, TOther, TValue>(
         in TInterval interval,
         in TOther other,
         IComparer<TValue> comparer,

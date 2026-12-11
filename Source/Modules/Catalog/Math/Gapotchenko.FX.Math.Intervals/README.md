@@ -87,9 +87,9 @@ The snippet produces the following output:
 Adult teenagers have an age of [18,19].
 ```
 
-### Union
+### Hull
 
-The union of two continuous intervals has the range that covers both of them:
+The hull of two continuous intervals is the smallest interval containing both of them:
 
 ``` C#
 var teenagers = Interval.Inclusive(13, 19);
@@ -97,7 +97,7 @@ var adults = Interval.FromInclusive(18);
 
 Console.WriteLine(
     "Adults and teenagers have an age of {0}",
-    teenagers.Union(adults));
+    teenagers.Hull(adults));
 ```
 
 The snippet produces the following output:
@@ -114,7 +114,7 @@ If you want the formal Unicode notation, you can pass `U` format specifier as in
 ``` C#
 Console.WriteLine(
     "Adults and teenagers have an age of {0:U}",
-    teenagers.Union(adults));
+    teenagers.Hull(adults));
 ```
 
 which produces the output using Unicode mathematical symbols:

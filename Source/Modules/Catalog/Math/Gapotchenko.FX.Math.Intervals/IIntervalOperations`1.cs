@@ -70,7 +70,13 @@ public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>
     /// </returns>
     [Obsolete("Use a negated value returned by CompareTo(value) method, or one of the relation operators: >, >=, <, <=.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-    int Zone(T value);
+    int Zone(T value)
+#if TFF_DEFAULT_INTERFACE
+        => IsEmpty ? 0 : -System.Math.Sign(CompareTo(value));
+#else
+        ;
+#endif
+
 #endif
 
     /// <summary>
@@ -83,13 +89,25 @@ public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>
     IInterval<T> Intersect(IInterval<T> other);
 
     /// <summary>
-    /// Produces the union of the current and specified intervals.
+    /// Produces the hull of the current and specified intervals.
     /// </summary>
-    /// <param name="other">The interval to produce the union with.</param>
-    /// <returns>A new interval representing a union of the current and specified intervals.</returns>
+    /// <param name="other">The interval to produce the hull with.</param>
+    /// <returns>The smallest interval containing the current and specified intervals.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="other"/> interval uses an incompatible comparer.</exception>
-    IInterval<T> Union(IInterval<T> other);
+    IInterval<T> Hull(IInterval<T> other);
+
+#if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2026
+    /// <inheritdoc cref="Hull(IInterval{T})"/>
+    [Obsolete("Use Hull(IInterval<T>) method instead.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    IInterval<T> Union(IInterval<T> other)
+#if TFF_DEFAULT_INTERFACE
+        => Hull(other);
+#else
+        ;
+#endif
+#endif
 
     /// <summary>
     /// Determines whether this and the specified intervals overlap.

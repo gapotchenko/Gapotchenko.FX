@@ -81,7 +81,7 @@ public sealed class IntervalTests : IntervalCoreTests
         var b = Interval.Inclusive("A", "A", StringComparer.Ordinal);
 
         AssertIncompatibleComparer(() => a.Intersect(b));
-        AssertIncompatibleComparer(() => a.Union(b));
+        AssertIncompatibleComparer(() => a.Hull(b));
         AssertIncompatibleComparer(() => a.Overlaps(b));
         AssertIncompatibleComparer(() => a.IsSubintervalOf(b));
         AssertIncompatibleComparer(() => a.IsSuperintervalOf(b));

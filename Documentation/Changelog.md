@@ -2,9 +2,9 @@
 
 ## 2027
 
-Release date: not released yet
-
 ### Gapotchenko.FX 2027.1 (Beta)
+
+Release date: not released yet
 
 - TODO
 

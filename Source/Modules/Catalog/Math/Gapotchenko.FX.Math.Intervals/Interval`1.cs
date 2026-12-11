@@ -119,15 +119,15 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
 
     IInterval<T> IIntervalOperations<T>.Intersect(IInterval<T> other) => Intersect<IIntervalOperations<T>>(other);
 
-    /// <inheritdoc cref="IIntervalOperations{T}.Union(IInterval{T})"/>
-    public Interval<T> Union(IInterval<T> other) => Union<IIntervalOperations<T>>(other);
+    /// <inheritdoc cref="IIntervalOperations{T}.Hull(IInterval{T})"/>
+    public Interval<T> Hull(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
 
-    /// <inheritdoc cref="Union(IInterval{T})"/>
-    /// <typeparam name="TOther">Type of the other interval to produce the union with.</typeparam>
+    /// <inheritdoc cref="Hull(IInterval{T})"/>
+    /// <typeparam name="TOther">Type of the other interval to produce the hull with.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public Interval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T>
+    public Interval<T> Hull<TOther>(in TOther other) where TOther : IIntervalOperations<T>
     {
-        return IntervalEngine.Union(
+        return IntervalEngine.Hull(
             this,
             other ?? throw new ArgumentNullException(nameof(other)),
             m_Comparer,
@@ -135,7 +135,24 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
             nameof(other));
     }
 
-    IInterval<T> IIntervalOperations<T>.Union(IInterval<T> other) => Union<IIntervalOperations<T>>(other);
+    IInterval<T> IIntervalOperations<T>.Hull(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
+
+#if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2026
+    /// <inheritdoc cref="Hull(IInterval{T})"/>
+    [Obsolete("Use Hull(IInterval<T>) method instead.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Interval<T> Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
+
+    /// <inheritdoc cref="Hull(IInterval{T})"/>
+    [Obsolete("Use Hull<TOther>(in TOther) method instead.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public Interval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull<TOther>(other);
+
+#if !TFF_DEFAULT_INTERFACE
+    IInterval<T> IIntervalOperations<T>.Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
+#endif
+
+#endif
 
     Interval<T> Construct(in IntervalBoundary<T> from, in IntervalBoundary<T> to) => new(from, to, m_Comparer);
 

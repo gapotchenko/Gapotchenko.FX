@@ -466,103 +466,103 @@ public abstract partial class IntervalCoreTests
 
     #endregion
 
-    #region Union
+    #region Hull
 
     [TestMethod]
-    public void Interval_Core_Union_1()
+    public void Interval_Core_Hull_1()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10));
         var b = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_2()
+    public void Interval_Core_Hull_2()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10));
         var b = NewInterval(IntervalBoundary.Exclusive(2), IntervalBoundary.Exclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_3()
+    public void Interval_Core_Hull_3()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10));
         var b = NewInterval(IntervalBoundary.Inclusive(1), IntervalBoundary.Inclusive(9));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(1), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_4()
+    public void Interval_Core_Hull_4()
     {
         var a = NewInterval(IntervalBoundary.Exclusive(2), IntervalBoundary.Inclusive(10));
         var b = NewInterval(IntervalBoundary.Inclusive(1), IntervalBoundary.Exclusive(9));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(1), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_5()
+    public void Interval_Core_Hull_5()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(2));
         var b = NewInterval(IntervalBoundary.Exclusive(2), IntervalBoundary.Inclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_6()
+    public void Interval_Core_Hull_6()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(2));
         var b = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_7()
+    public void Interval_Core_Hull_7()
     {
         var a = NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(2));
         var b = NewInterval(IntervalBoundary.Inclusive(3), IntervalBoundary.Inclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(0), IntervalBoundary.Inclusive(10))));
     }
 
     [TestMethod]
-    public void Interval_Core_Union_8()
+    public void Interval_Core_Hull_8()
     {
         var a = InfiniteInterval<int>();
         var b = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Exclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IsInfinite);
     }
 
     [TestMethod]
-    public void Interval_Core_Union_9()
+    public void Interval_Core_Hull_9()
     {
         var a = EmptyInterval<int>();
         var b = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Exclusive(10));
 
-        var c = a.Union(b);
+        var c = a.Hull(b);
 
         Assert.IsTrue(c.IntervalEquals(NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Exclusive(10))));
     }
