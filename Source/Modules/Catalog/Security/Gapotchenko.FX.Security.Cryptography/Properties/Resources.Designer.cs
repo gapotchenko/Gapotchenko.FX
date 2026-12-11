@@ -61,6 +61,33 @@ namespace Gapotchenko.FX.Security.Cryptography.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error occurred during a cryptographic operation..
+        /// </summary>
+        internal static string CryptographicOperationError {
+            get {
+                return ResourceManager.GetString("CryptographicOperationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destination is too short..
+        /// </summary>
+        internal static string DestinationIsTooShort {
+            get {
+                return ResourceManager.GetString("DestinationIsTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hash must be exactly {0} bytes..
+        /// </summary>
+        internal static string HashMustBeXBytes {
+            get {
+                return ResourceManager.GetString("HashMustBeXBytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid input data..
         /// </summary>
         internal static string InvalidInputData {
@@ -106,11 +133,29 @@ namespace Gapotchenko.FX.Security.Cryptography.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Output keying material length can be at most {0} bytes..
+        /// </summary>
+        internal static string OkmCanBeAtMostXBytes {
+            get {
+                return ResourceManager.GetString("OkmCanBeAtMostXBytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Private key is not available..
         /// </summary>
         internal static string PrivateKeyIsNotAvailable {
             get {
                 return ResourceManager.GetString("PrivateKeyIsNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The pseudo-random key length must be at least {0} bytes..
+        /// </summary>
+        internal static string PrkMustBeAtLeastXBytes {
+            get {
+                return ResourceManager.GetString("PrkMustBeAtLeastXBytes", resourceCulture);
             }
         }
         

@@ -162,4 +162,19 @@
   <data name="SpecifiedHashAlgorithmIsNotSupported" xml:space="preserve">
     <value>Specified hash algorithm is not supported.</value>
   </data>
+  <data name="OkmCanBeAtMostXBytes" xml:space="preserve">
+    <value>Output keying material length can be at most {0} bytes.</value>
+  </data>
+  <data name="PrkMustBeAtLeastXBytes" xml:space="preserve">
+    <value>The pseudo-random key length must be at least {0} bytes.</value>
+  </data>
+  <data name="DestinationIsTooShort" xml:space="preserve">
+    <value>Destination is too short.</value>
+  </data>
+  <data name="CryptographicOperationError" xml:space="preserve">
+    <value>Error occurred during a cryptographic operation.</value>
+  </data>
+  <data name="HashMustBeXBytes" xml:space="preserve">
+    <value>Hash must be exactly {0} bytes.</value>
+  </data>
 </root>
