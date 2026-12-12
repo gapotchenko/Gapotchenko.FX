@@ -12,7 +12,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// </summary>
 /// <typeparam name="T">The type of interval values.</typeparam>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>, IIntervalSet<T>, IComparable<T>
+public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>, IIntervalSetView<T>, IComparable<T>
 {
     /// <summary>
     /// <para>

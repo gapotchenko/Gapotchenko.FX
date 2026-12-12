@@ -75,9 +75,9 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     /// <inheritdoc/>
     public bool IsDegenerate => IntervalEngine.IsDegenerate(this, m_Comparer);
 
-    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
+    IEnumerable<IInterval<T>> IIntervalSetView<T>.Components => ComponentsCore;
 
-    IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
+    IEnumerable<IInterval> IIntervalSetView.Components => ComponentsCore;
 
     IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
 
@@ -85,7 +85,7 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, m_Comparer);
 
 #if !TFF_DEFAULT_INTERFACE
-    bool IIntervalSet.Contains(object? value) => IntervalEngine.ContainsUntyped<Interval<T>, T>(this, value);
+    bool IIntervalSetView.Contains(object? value) => IntervalEngine.ContainsUntyped<Interval<T>, T>(this, value);
 #endif
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025

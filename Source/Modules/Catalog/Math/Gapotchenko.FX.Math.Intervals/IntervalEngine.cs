@@ -175,7 +175,7 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool ContainsUntyped<TInterval, TValue>(in TInterval interval, object? value)
-        where TInterval : IIntervalSet<TValue> =>
+        where TInterval : IIntervalSetView<TValue> =>
         value is TValue typedValue
             ? interval.Contains(typedValue)
             : value is null && default(TValue) is null && interval.Contains(default!);

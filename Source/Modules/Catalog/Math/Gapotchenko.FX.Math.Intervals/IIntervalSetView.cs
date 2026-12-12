@@ -15,7 +15,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// interval set and serves as an operand contract. Algebraic construction
 /// operations are provided by concrete implementations.
 /// </remarks>
-public interface IIntervalSet : IEmptiable
+public interface IIntervalSetView : IEmptiable
 {
     /// <summary>
     /// Gets a sequence of continuous interval components forming the represented set,

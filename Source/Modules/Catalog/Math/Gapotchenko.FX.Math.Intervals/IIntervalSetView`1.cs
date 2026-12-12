@@ -8,14 +8,14 @@ namespace Gapotchenko.FX.Math.Intervals;
 
 /// <inheritdoc/>
 /// <typeparam name="T">The type of values in the represented set.</typeparam>
-public interface IIntervalSet<T> : IIntervalSet
+public interface IIntervalSetView<T> : IIntervalSetView
 {
     /// <summary>
     /// Gets the <see cref="IComparer{T}"/> object used to order values and determine membership in the represented set.
     /// </summary>
     IComparer<T> Comparer { get; }
 
-    /// <inheritdoc cref="IIntervalSet.Components"/>
+    /// <inheritdoc cref="IIntervalSetView.Components"/>
     new IEnumerable<IInterval<T>> Components { get; }
 
     /// <summary>
@@ -33,7 +33,7 @@ public interface IIntervalSet<T> : IIntervalSet
     bool Contains(T value);
 
 #if TFF_DEFAULT_INTERFACE
-    bool IIntervalSet.Contains(object? value) =>
-        IntervalEngine.ContainsUntyped<IIntervalSet<T>, T>(this, value);
+    bool IIntervalSetView.Contains(object? value) =>
+        IntervalEngine.ContainsUntyped<IIntervalSetView<T>, T>(this, value);
 #endif
 }

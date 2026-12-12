@@ -35,7 +35,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
 
     IIntervalBoundary IIntervalModel.To => To;
 
-    IComparer<T> IIntervalSet<T>.Comparer => Comparer<T>.Default;
+    IComparer<T> IIntervalSetView<T>.Comparer => Comparer<T>.Default;
 
     /// <inheritdoc/>
     public bool IsBounded => IntervalEngine.IsBounded<ValueInterval<T>, T>(this);
@@ -61,9 +61,9 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc/>
     public bool IsDegenerate => IntervalEngine.IsDegenerate(this, Comparer<T>.Default);
 
-    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
+    IEnumerable<IInterval<T>> IIntervalSetView<T>.Components => ComponentsCore;
 
-    IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
+    IEnumerable<IInterval> IIntervalSetView.Components => ComponentsCore;
 
     IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
 
@@ -71,7 +71,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     public bool Contains(T value) => IntervalEngine.Contains(this, value, Comparer<T>.Default);
 
 #if !TFF_DEFAULT_INTERFACE
-    bool IIntervalSet.Contains(object? value) => IntervalEngine.ContainsUntyped<ValueInterval<T>, T>(this, value);
+    bool IIntervalSetView.Contains(object? value) => IntervalEngine.ContainsUntyped<ValueInterval<T>, T>(this, value);
 #endif
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
