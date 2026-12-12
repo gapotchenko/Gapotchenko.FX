@@ -31,8 +31,8 @@ public sealed class MultiIntervalTests
     public void MultiInterval_Factory_ValueIntervals()
     {
         var set = MultiInterval.Create(
-            ValueInterval.Inclusive<int>(0, 2),
-            ValueInterval.Inclusive<int>(4, 6));
+            ValueInterval.Inclusive(0, 2),
+            ValueInterval.Inclusive(4, 6));
 
         Assert.IsTrue(set.Contains(0));
         Assert.IsFalse(set.Contains(3));
@@ -56,36 +56,32 @@ public sealed class MultiIntervalTests
     public void MultiInterval_GenericFactory_SelectsValueBackend()
     {
         var set = MultiInterval.Create<int, ValueInterval<int>>(
-            ValueInterval.Inclusive<int>(1, 3));
+            ValueInterval.Inclusive(1, 3));
 
         Assert.IsTrue(set.Contains(2));
         Assert.AreNotEqual(typeof(Interval<int>), set.Components.Single().GetType());
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Algebra(Backend backend)
     {
         var set = CreateA(backend);
-        var other = ValueInterval.Inclusive<int>(1, 5);
+        var other = ValueInterval.Inclusive(1, 5);
 
-        AssertComponents(set.Union(other), Interval.Inclusive<int>(0, 6));
+        AssertComponents(set.Union(other), Interval.Inclusive(0, 6));
         AssertComponents(
             set.Intersect(other),
-            Interval.Inclusive<int>(1, 2),
-            Interval.Inclusive<int>(4, 5));
+            Interval.Inclusive(1, 2),
+            Interval.Inclusive(4, 5));
         AssertComponents(
             set.Except(other),
-            Interval.InclusiveExclusive<int>(0, 1),
-            Interval.ExclusiveInclusive<int>(5, 6));
+            Interval.InclusiveExclusive(0, 1),
+            Interval.ExclusiveInclusive(5, 6));
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Contains_Untyped(Backend backend)
     {
         IIntervalSet set = CreateA(backend);
@@ -100,18 +96,16 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_IsDegenerate(Backend backend)
     {
         IIntervalSet empty = Create(backend);
-        IIntervalSet singleton = Create(backend, Interval.Degenerate<int>(1));
+        IIntervalSet singleton = Create(backend, Interval.Degenerate(1));
         IIntervalSet twoPoints = Create(
             backend,
-            Interval.Degenerate<int>(1),
-            Interval.Degenerate<int>(3));
-        IIntervalSet continuous = Create(backend, Interval.Inclusive<int>(1, 3));
+            Interval.Degenerate(1),
+            Interval.Degenerate(3));
+        IIntervalSet continuous = Create(backend, Interval.Inclusive(1, 3));
 
         Assert.IsFalse(empty.IsDegenerate);
         Assert.IsTrue(singleton.IsDegenerate);
@@ -120,53 +114,47 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Normalization(Backend backend)
     {
         var coalesced = Create(
             backend,
-            Interval.Inclusive<int>(4, 6),
-            Interval.ExclusiveInclusive<int>(2, 4),
-            Interval.Inclusive<int>(0, 2));
+            Interval.Inclusive(4, 6),
+            Interval.ExclusiveInclusive(2, 4),
+            Interval.Inclusive(0, 2));
         var withHole = Create(
             backend,
-            Interval.InclusiveExclusive<int>(0, 2),
-            Interval.ExclusiveInclusive<int>(2, 4));
+            Interval.InclusiveExclusive(0, 2),
+            Interval.ExclusiveInclusive(2, 4));
 
-        AssertComponents(coalesced, Interval.Inclusive<int>(0, 6));
+        AssertComponents(coalesced, Interval.Inclusive(0, 6));
         AssertComponents(
             withHole,
-            Interval.InclusiveExclusive<int>(0, 2),
-            Interval.ExclusiveInclusive<int>(2, 4));
+            Interval.InclusiveExclusive(0, 2),
+            Interval.ExclusiveInclusive(2, 4));
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Complement(Backend backend)
     {
         AssertComponents(
             CreateA(backend).Complement(),
-            Interval.ToExclusive<int>(0),
-            Interval.Exclusive<int>(2, 4),
-            Interval.FromExclusive<int>(6));
+            Interval.ToExclusive(0),
+            Interval.Exclusive(2, 4),
+            Interval.FromExclusive(6));
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_SetEquals(Backend backend)
     {
         var a = CreateA(backend);
         var b = Create(
             backend,
-            Interval.Inclusive<int>(4, 6),
-            Interval.Inclusive<int>(0, 1),
-            Interval.Inclusive<int>(1, 2));
+            Interval.Inclusive(4, 6),
+            Interval.Inclusive(0, 1),
+            Interval.Inclusive(1, 2));
 
         Assert.IsTrue(a.SetEquals(b));
         Assert.AreEqual(a, b);
@@ -174,21 +162,19 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_SymmetricExcept_And_Relations(Backend backend)
     {
         var set = CreateA(backend);
-        var other = ValueInterval.Inclusive<int>(1, 5);
-        var subset = ValueInterval.Inclusive<int>(1, 2);
-        var multiInterval = Create(backend, Interval.Inclusive<int>(1, 2));
+        var other = ValueInterval.Inclusive(1, 5);
+        var subset = ValueInterval.Inclusive(1, 2);
+        var multiInterval = Create(backend, Interval.Inclusive(1, 2));
 
         AssertComponents(
             set.SymmetricExcept(other),
-            Interval.InclusiveExclusive<int>(0, 1),
-            Interval.Exclusive<int>(2, 4),
-            Interval.ExclusiveInclusive<int>(5, 6));
+            Interval.InclusiveExclusive(0, 1),
+            Interval.Exclusive(2, 4),
+            Interval.ExclusiveInclusive(5, 6));
         Assert.IsTrue(set.IsSupersetOf(subset));
         Assert.IsTrue(set.IsProperSupersetOf(subset));
         Assert.IsTrue(multiInterval.IsSubsetOf(set));
@@ -197,19 +183,17 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_FunctionalComposition(Backend backend)
     {
         var set = Create(backend);
 
-        set = set.Union(ValueInterval.Inclusive<int>(1, 3));
-        set = set.Union(ValueInterval.Inclusive<int>(5, 7));
+        set = set.Union(ValueInterval.Inclusive(1, 3));
+        set = set.Union(ValueInterval.Inclusive(5, 7));
         AssertComponents(
             set,
-            Interval.Inclusive<int>(1, 3),
-            Interval.Inclusive<int>(5, 7));
+            Interval.Inclusive(1, 3),
+            Interval.Inclusive(5, 7));
 
         set = set.Complement();
         Assert.IsTrue(set.Contains(0));
@@ -219,63 +203,57 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_FunctionalAlgebra(Backend backend)
     {
         var set = CreateA(backend);
 
         set = set.Union(CreateB(backend));
-        AssertComponents(set, Interval.Inclusive<int>(0, 6));
+        AssertComponents(set, Interval.Inclusive(0, 6));
 
-        set = set.Intersect(ValueInterval.Inclusive<int>(1, 5));
-        AssertComponents(set, Interval.Inclusive<int>(1, 5));
+        set = set.Intersect(ValueInterval.Inclusive(1, 5));
+        AssertComponents(set, Interval.Inclusive(1, 5));
 
-        set = set.Except(ValueInterval.Inclusive<int>(2, 4));
+        set = set.Except(ValueInterval.Inclusive(2, 4));
         AssertComponents(
             set,
-            Interval.InclusiveExclusive<int>(1, 2),
-            Interval.ExclusiveInclusive<int>(4, 5));
+            Interval.InclusiveExclusive(1, 2),
+            Interval.ExclusiveInclusive(4, 5));
 
-        set = set.SymmetricExcept(ValueInterval.Inclusive<int>(0, 2));
+        set = set.SymmetricExcept(ValueInterval.Inclusive(0, 2));
         AssertComponents(
             set,
-            Interval.InclusiveExclusive<int>(0, 1),
-            Interval.Inclusive<int>(2, 2),
-            Interval.ExclusiveInclusive<int>(4, 5));
+            Interval.InclusiveExclusive(0, 1),
+            Interval.Inclusive(2, 2),
+            Interval.ExclusiveInclusive(4, 5));
 
         set = set.Complement();
         AssertComponents(
             set,
-            Interval.ToExclusive<int>(0),
-            Interval.InclusiveExclusive<int>(1, 2),
-            Interval.ExclusiveInclusive<int>(2, 4),
-            Interval.FromExclusive<int>(5));
+            Interval.ToExclusive(0),
+            Interval.InclusiveExclusive(1, 2),
+            Interval.ExclusiveInclusive(2, 4),
+            Interval.FromExclusive(5));
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Operations_PreserveSource(Backend backend)
     {
         var source = CreateA(backend);
         int sourceHashCode = source.GetHashCode();
-        var result = source.Union(ValueInterval.Inclusive<int>(1, 5));
+        var result = source.Union(ValueInterval.Inclusive(1, 5));
 
         AssertComponents(
             source,
-            Interval.Inclusive<int>(0, 2),
-            Interval.Inclusive<int>(4, 6));
-        AssertComponents(result, Interval.Inclusive<int>(0, 6));
+            Interval.Inclusive(0, 2),
+            Interval.Inclusive(4, 6));
+        AssertComponents(result, Interval.Inclusive(0, 6));
         Assert.AreEqual(sourceHashCode, source.GetHashCode());
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_IdentityOperation_ReusesInstance(Backend backend)
     {
         var source = CreateA(backend);
@@ -289,9 +267,7 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    [DataRow(Backend.Interval)]
-    [DataRow(Backend.ValueInterval)]
-    [DataRow(Backend.CompactValueInterval)]
+    [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_InterfaceAlgebra(Backend backend)
     {
         var multiInterval = CreateA(backend);
@@ -330,7 +306,7 @@ public sealed class MultiIntervalTests
     {
         var set = CreateEmpty<int>();
 
-        set = set.Union(ValueInterval.Degenerate<int>(42));
+        set = set.Union(ValueInterval.Degenerate(42));
 
         Assert.IsTrue(set.IsDegenerate);
         Assert.IsTrue(set.Contains(42));
@@ -339,14 +315,25 @@ public sealed class MultiIntervalTests
 
     static MultiInterval<T> CreateEmpty<T>() => MultiInterval.Empty<T>();
 
-    static IMultiInterval<int> CreateA(Backend backend) =>
-        Create(
-            backend,
-            Interval.Inclusive<int>(0, 2),
-            Interval.Inclusive<int>(4, 6));
+    static IEnumerable<Backend> MultiInterval_Backends { get; } =
+    [
+        Backend.Interval,
+        Backend.ValueInterval,
+        Backend.CompactValueInterval
+    ];
 
-    static IMultiInterval<int> CreateB(Backend backend) =>
-        Create(backend, Interval.Inclusive<int>(1, 5));
+    static IMultiInterval<int> CreateA(Backend backend)
+    {
+        return Create(
+            backend,
+            Interval.Inclusive(0, 2),
+            Interval.Inclusive(4, 6));
+    }
+
+    static IMultiInterval<int> CreateB(Backend backend)
+    {
+        return Create(backend, Interval.Inclusive(1, 5));
+    }
 
     static IMultiInterval<int> Create(Backend backend, params Interval<int>[] intervals)
     {
