@@ -12,7 +12,7 @@ namespace Gapotchenko.FX.Math.Intervals.Engines;
 
 static partial class MultiIntervalEngine
 {
-    public delegate TComponent Constructor<TValue, out TComponent>(
+    public delegate TComponent ComponentConstructor<TValue, out TComponent>(
         IntervalBoundary<TValue> from,
         IntervalBoundary<TValue> to,
         IComparer<TValue>? comparer)
@@ -21,7 +21,7 @@ static partial class MultiIntervalEngine
     public interface IBackend<TValue, TComponent>
         where TComponent : IInterval<TValue>
     {
-        TComponent Construct(IntervalBoundary<TValue> from, IntervalBoundary<TValue> to, IComparer<TValue>? comparer);
+        TComponent ConstructComponent(IntervalBoundary<TValue> from, IntervalBoundary<TValue> to, IComparer<TValue>? comparer);
 
         MultiInterval<TValue> Empty(IComparer<TValue>? comparer);
 
@@ -75,7 +75,7 @@ static partial class MultiIntervalEngine
             if (CanCoalesce(current, next, comparer))
             {
                 var to = IntervalBoundaryEngine.CompareToBoundaries(current.To, next.To, comparer) >= 0 ? current.To : next.To;
-                current = backend.Construct(current.From, to, comparer);
+                current = backend.ConstructComponent(current.From, to, comparer);
             }
             else
             {
@@ -126,7 +126,7 @@ static partial class MultiIntervalEngine
         void AddComponent(TValue from, TValue to)
         {
             result.Add(
-                backend.Construct(
+                backend.ConstructComponent(
                     IntervalBoundary.Inclusive(from),
                     IntervalBoundary.Inclusive(to),
                     comparer));
@@ -270,7 +270,7 @@ static partial class MultiIntervalEngine
             var b = y.Current;
             var from = IntervalBoundaryEngine.CompareFromBoundaries(a.From, b.From, sourceComparer) >= 0 ? a.From : b.From;
             var to = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, sourceComparer) <= 0 ? a.To : b.To;
-            var intersection = backend.Construct(from, to, sourceComparer);
+            var intersection = backend.ConstructComponent(from, to, sourceComparer);
 
             if (!IntervalEngine.IsEmpty(intersection, sourceComparer))
                 result.Add(intersection);
@@ -490,15 +490,6 @@ static partial class MultiIntervalEngine
         }
     }
 
-    public static int GetIntervalHashCode<TValue, TComponent>(IEnumerable<TComponent> components, IComparer<TValue> comparer)
-        where TComponent : IInterval<TValue>
-    {
-        var hash = new HashCode();
-        foreach (var component in components)
-            hash.Add(GetComponentHashCode(component, comparer));
-        return hash.ToHashCode();
-    }
-
     static bool AreComponentsSubsetOf<TValue, TComponent, TOtherComponent>(
         IEnumerable<TComponent> components,
         IEnumerable<TOtherComponent> otherComponents,
@@ -553,7 +544,7 @@ static partial class MultiIntervalEngine
                 throw new ArgumentException("The interval sequence contains a null interval.");
             ValidateComparerCompatibility(comparer, interval.Comparer, null);
             if (!interval.IsEmpty)
-                destination.Add(backend.Construct(interval.From, interval.To, comparer));
+                destination.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
         }
     }
 
@@ -568,7 +559,7 @@ static partial class MultiIntervalEngine
     {
         var from = IntervalBoundaryEngine.CompareFromBoundaries(source.From, subtractor.From, comparer) >= 0 ? source.From : subtractor.From;
         var to = IntervalBoundaryEngine.CompareToBoundaries(source.To, subtractor.To, comparer) <= 0 ? source.To : subtractor.To;
-        var intersection = backend.Construct(from, to, comparer);
+        var intersection = backend.ConstructComponent(from, to, comparer);
         if (IntervalEngine.IsEmpty(intersection, comparer))
         {
             result.Add(source);
@@ -577,13 +568,13 @@ static partial class MultiIntervalEngine
 
         if (intersection.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
         {
-            var left = backend.Construct(source.From, Complement(intersection.From), comparer);
+            var left = backend.ConstructComponent(source.From, Complement(intersection.From), comparer);
             if (!IntervalEngine.IsEmpty(left, comparer))
                 result.Add(left);
         }
         if (intersection.To.Kind is not IntervalBoundaryKind.PositiveInfinity)
         {
-            var right = backend.Construct(Complement(intersection.To), source.To, comparer);
+            var right = backend.ConstructComponent(Complement(intersection.To), source.To, comparer);
             if (!IntervalEngine.IsEmpty(right, comparer))
                 result.Add(right);
         }
@@ -600,6 +591,15 @@ static partial class MultiIntervalEngine
     }
 
     #endregion
+
+    public static int GetSetHashCode<TValue, TComponent>(IEnumerable<TComponent> components, IComparer<TValue> comparer)
+        where TComponent : IInterval<TValue>
+    {
+        var hash = new HashCode();
+        foreach (var component in components)
+            hash.Add(GetComponentHashCode(component, comparer));
+        return hash.ToHashCode();
+    }
 
     static int GetComponentHashCode<TValue, TComponent>(
         in TComponent component,

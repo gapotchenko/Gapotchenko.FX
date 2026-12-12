@@ -32,11 +32,7 @@ partial class MultiInterval<TValue, TComponent>
                     ranges.Add(component);
             }
 
-            return new Sparse(
-                values,
-                ranges,
-                comparer,
-                backend);
+            return new Sparse(values, ranges, comparer, backend);
         }
 
         Sparse(
@@ -110,7 +106,7 @@ partial class MultiInterval<TValue, TComponent>
         TComponent ConstructDegenerateComponent(TValue value)
         {
             var boundary = IntervalBoundary.Inclusive(value);
-            return m_Backend.Construct(boundary, boundary, Comparer);
+            return m_Backend.ConstructComponent(boundary, boundary, Comparer);
         }
 
         public override bool IsEmpty => false;
@@ -185,7 +181,7 @@ partial class MultiInterval<TValue, TComponent>
             SetEquals(other);
 
         public override int GetHashCode() =>
-            MultiIntervalEngine.GetIntervalHashCode(EnumerateComponents(), Comparer);
+            MultiIntervalEngine.GetSetHashCode(EnumerateComponents(), Comparer);
 
         public override string ToString() =>
             MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents());

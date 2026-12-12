@@ -96,7 +96,7 @@ partial class MultiInterval<TValue, TComponent>
             SetEquals(other);
 
         public override int GetHashCode() =>
-            MultiIntervalEngine.GetIntervalHashCode(m_Components, Comparer);
+            MultiIntervalEngine.GetSetHashCode(m_Components, Comparer);
 
         public override string ToString() =>
             MultiIntervalEngine.ToString<TComponent, TValue>(m_Components);
@@ -128,7 +128,7 @@ partial class MultiInterval<TValue, TComponent>
             foreach (var interval in source)
             {
                 if (!interval.IsEmpty)
-                    components.Add(backend.Construct(interval.From, interval.To, comparer));
+                    components.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
             }
 
             return CreateRepresentation(
