@@ -73,6 +73,36 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_FromValues()
+    {
+        var set = MultiInterval.FromValues([3, 1, 3]);
+
+        AssertComponents(
+            set,
+            Interval.Degenerate(1),
+            Interval.Degenerate(3));
+        Assert.IsInstanceOfType<ValueInterval<int>>(set.Components.First());
+        Assert.AreSame(MultiInterval.Empty<int>(), MultiInterval.FromValues(Array.Empty<int>()));
+    }
+
+    [TestMethod]
+    public void MultiInterval_FromValues_CustomComparer()
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var set = MultiInterval.FromValues(["b", "A", "a"], comparer);
+
+        Assert.AreSame(comparer, set.Comparer);
+        Assert.IsTrue(set.Contains("B"));
+        Assert.HasCount(2, set.Components);
+
+        var nullableSet = MultiInterval.FromValues(
+            [null, "a"],
+            Comparer<string?>.Default);
+
+        Assert.IsTrue(nullableSet.Contains(null));
+    }
+
+    [TestMethod]
     [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Algebra(Backend backend)
     {

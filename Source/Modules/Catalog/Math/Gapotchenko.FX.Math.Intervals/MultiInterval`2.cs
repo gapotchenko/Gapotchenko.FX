@@ -458,6 +458,23 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         MultiIntervalBackend<T, TComponent> backend) =>
         backend.Infinite(comparer);
 
+    public static MultiInterval<T, TComponent> FromValues(
+        IEnumerable<T> values,
+        IComparer<T> comparer,
+        MultiIntervalBackend<T, TComponent> backend)
+    {
+        var components = new List<TComponent>();
+        foreach (var value in values)
+        {
+            var boundary = IntervalBoundary.Inclusive(value);
+            components.Add(backend.Construct(boundary, boundary, comparer));
+        }
+
+        if (components.Count == 0)
+            return backend.Empty(comparer);
+        return new MultiInterval<T, TComponent>(components, comparer, backend, normalize: true);
+    }
+
     public static MultiInterval<T, TComponent> Create<TSource>(
         IEnumerable<TSource> intervals,
         IComparer<T>? comparer,

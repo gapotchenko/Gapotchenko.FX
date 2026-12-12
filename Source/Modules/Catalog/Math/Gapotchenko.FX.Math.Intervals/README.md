@@ -208,6 +208,12 @@ if (disabledWarnings.Contains(warningId))
     Console.WriteLine($"Warning {warningId} is disabled.");
 ```
 
+When a multi-interval consists of individual values, it can be created directly from those values:
+
+``` C#
+var specificWarnings = MultiInterval.FromValues([168, 219, 414]);
+```
+
 The components of a multi-interval are normalized automatically.
 They are ordered, non-empty, mutually disjoint, and maximally coalesced:
 
