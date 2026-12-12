@@ -15,7 +15,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
 [DebuggerDisplay("{ToString(),nq}")]
-public sealed class IntervalSet<T> : IIntervalSet<T>, IEquatable<IntervalSet<T>>
+public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T>>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="IntervalSet{T}"/> class
@@ -117,7 +117,7 @@ public sealed class IntervalSet<T> : IIntervalSet<T>, IEquatable<IntervalSet<T>>
     /// <returns>A new interval set equivalent to the current interval set.</returns>
     public IntervalSet<T> Clone() => new(m_Components, Comparer);
 
-    IIntervalSet<T> ICloneable<IIntervalSet<T>>.Clone() => Clone();
+    IMultiInterval<T> ICloneable<IMultiInterval<T>>.Clone() => Clone();
 
     object ICloneable.Clone() => Clone();
 
@@ -254,25 +254,25 @@ public sealed class IntervalSet<T> : IIntervalSet<T>, IEquatable<IntervalSet<T>>
     /// <returns>A new interval set containing every value not present in the current set.</returns>
     public IntervalSet<T> Complement() => Infinite(Comparer).Except(this);
 
-    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Union(IIntervalSetView<T> other) => Union(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Union(IIntervalSetView<T> other) => Union(other);
 
-    IIntervalSet<T> IIntervalSet<T>.Union(IIntervalSetView<T> other) => Union(other);
+    IMultiInterval<T> IMultiInterval<T>.Union(IIntervalSetView<T> other) => Union(other);
 
-    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
 
-    IIntervalSet<T> IIntervalSet<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+    IMultiInterval<T> IMultiInterval<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
 
-    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Except(IIntervalSetView<T> other) => Except(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Except(IIntervalSetView<T> other) => Except(other);
 
-    IIntervalSet<T> IIntervalSet<T>.Except(IIntervalSetView<T> other) => Except(other);
+    IMultiInterval<T> IMultiInterval<T>.Except(IIntervalSetView<T> other) => Except(other);
 
-    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
 
-    IIntervalSet<T> IIntervalSet<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+    IMultiInterval<T> IMultiInterval<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
 
-    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Complement() => Complement();
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Complement() => Complement();
 
-    IIntervalSet<T> IIntervalSet<T>.Complement() => Complement();
+    IMultiInterval<T> IMultiInterval<T>.Complement() => Complement();
 
     /// <inheritdoc/>
     public bool IsSubsetOf(IIntervalSetView<T> other) => Except(other).IsEmpty;

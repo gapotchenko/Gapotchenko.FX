@@ -11,7 +11,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// Provides a mutable interval set abstraction.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
-public interface IIntervalSet<T> : IReadOnlyIntervalSet<T>, ICloneable<IIntervalSet<T>>
+public interface IMultiInterval<T> : IReadOnlyMultiInterval<T>, ICloneable<IMultiInterval<T>>
 {
     /// <summary>
     /// Removes all values from the interval set.
@@ -43,18 +43,18 @@ public interface IIntervalSet<T> : IReadOnlyIntervalSet<T>, ICloneable<IInterval
     /// </summary>
     void ComplementWith();
 
-    /// <inheritdoc cref="IReadOnlyIntervalSet{T}.Union(IIntervalSetView{T})"/>
-    new IIntervalSet<T> Union(IIntervalSetView<T> other);
+    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Union(IIntervalSetView{T})"/>
+    new IMultiInterval<T> Union(IIntervalSetView<T> other);
 
-    /// <inheritdoc cref="IReadOnlyIntervalSet{T}.Intersect(IIntervalSetView{T})"/>
-    new IIntervalSet<T> Intersect(IIntervalSetView<T> other);
+    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Intersect(IIntervalSetView{T})"/>
+    new IMultiInterval<T> Intersect(IIntervalSetView<T> other);
 
-    /// <inheritdoc cref="IReadOnlyIntervalSet{T}.Except(IIntervalSetView{T})"/>
-    new IIntervalSet<T> Except(IIntervalSetView<T> other);
+    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Except(IIntervalSetView{T})"/>
+    new IMultiInterval<T> Except(IIntervalSetView<T> other);
 
-    /// <inheritdoc cref="IReadOnlyIntervalSet{T}.SymmetricExcept(IIntervalSetView{T})"/>
-    new IIntervalSet<T> SymmetricExcept(IIntervalSetView<T> other);
+    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.SymmetricExcept(IIntervalSetView{T})"/>
+    new IMultiInterval<T> SymmetricExcept(IIntervalSetView<T> other);
 
-    /// <inheritdoc cref="IReadOnlyIntervalSet{T}.Complement"/>
-    new IIntervalSet<T> Complement();
+    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Complement"/>
+    new IMultiInterval<T> Complement();
 }

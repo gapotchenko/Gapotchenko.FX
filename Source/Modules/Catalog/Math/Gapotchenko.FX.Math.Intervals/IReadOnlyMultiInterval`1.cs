@@ -11,32 +11,32 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// Provides a read-only interval set abstraction.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
-public interface IReadOnlyIntervalSet<T> : IIntervalSetView<T>
+public interface IReadOnlyMultiInterval<T> : IIntervalSetView<T>
 {
     /// <summary>
     /// Produces the union of the current and specified interval sets.
     /// </summary>
-    IReadOnlyIntervalSet<T> Union(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Union(IIntervalSetView<T> other);
 
     /// <summary>
     /// Produces the intersection of the current and specified interval sets.
     /// </summary>
-    IReadOnlyIntervalSet<T> Intersect(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Intersect(IIntervalSetView<T> other);
 
     /// <summary>
     /// Produces the set difference between the current and specified interval sets.
     /// </summary>
-    IReadOnlyIntervalSet<T> Except(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Except(IIntervalSetView<T> other);
 
     /// <summary>
     /// Produces the symmetric difference of the current and specified interval sets.
     /// </summary>
-    IReadOnlyIntervalSet<T> SymmetricExcept(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> SymmetricExcept(IIntervalSetView<T> other);
 
     /// <summary>
     /// Produces the complement of the current interval set.
     /// </summary>
-    IReadOnlyIntervalSet<T> Complement();
+    IReadOnlyMultiInterval<T> Complement();
 
     /// <summary>
     /// Determines whether the current interval set is a subset of the specified interval set.

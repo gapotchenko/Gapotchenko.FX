@@ -263,12 +263,12 @@ public sealed class IntervalSetTests
     [TestMethod]
     public void IntervalSet_InterfaceAlgebra()
     {
-        IReadOnlyIntervalSet<int> readOnly = CreateA();
-        IReadOnlyIntervalSet<int> readOnlyResult = readOnly.Union(CreateB());
+        IReadOnlyMultiInterval<int> readOnly = CreateA();
+        IReadOnlyMultiInterval<int> readOnlyResult = readOnly.Union(CreateB());
         Assert.IsTrue(readOnlyResult.Contains(3));
 
-        IIntervalSet<int> mutable = CreateA();
-        IIntervalSet<int> mutableResult = mutable.Union(CreateB());
+        IMultiInterval<int> mutable = CreateA();
+        IMultiInterval<int> mutableResult = mutable.Union(CreateB());
         mutableResult.Clear();
         Assert.IsFalse(mutable.IsEmpty);
     }
