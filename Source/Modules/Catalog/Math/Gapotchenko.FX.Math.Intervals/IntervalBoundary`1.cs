@@ -7,7 +7,9 @@
 
 using Gapotchenko.FX.Math.Intervals.Engines;
 using Gapotchenko.FX.Math.Intervals.Utils;
+using Gapotchenko.FX.Numerics;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
@@ -228,4 +230,6 @@ public readonly struct IntervalBoundary<T> : IIntervalBoundary, IEquatable<Inter
     }
 
     #endregion
+
+    internal static int GetMemoryCost() => Unsafe.SizeOf<IntervalBoundary<T>>();
 }

@@ -312,4 +312,10 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
 #endif
 
     #endregion
+
+    internal static int GetMemoryCost()
+    {
+        // 2 boundaries + comparer reference + this reference
+        return (IntervalBoundary<T>.GetMemoryCost() + IntPtr.Size) * 2;
+    }
 }

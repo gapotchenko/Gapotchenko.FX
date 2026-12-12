@@ -326,4 +326,6 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
 #endif
 
     #endregion
+
+    internal static int GetMemoryCost() => Unsafe.SizeOf<ValueInterval<T>>();
 }

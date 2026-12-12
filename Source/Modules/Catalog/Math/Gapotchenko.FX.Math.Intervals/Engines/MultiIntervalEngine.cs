@@ -88,6 +88,51 @@ static partial class MultiIntervalEngine
         return result;
     }
 
+    public static IReadOnlyList<TComponent> NormalizeValues<TValue, TComponent>(
+        IEnumerable<TValue> values,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+    {
+        var source = new List<TValue>(values);
+        if (source.Count == 0)
+            return [];
+
+        source.Sort(comparer);
+
+        var result = new List<TComponent>();
+        var from = source[0];
+        var to = from;
+
+        for (int i = 1, n = source.Count; i < n; ++i)
+        {
+            var value = source[i];
+            if (comparer.Compare(to, value) == 0)
+                continue;
+
+            if (IntervalEngine.AreAdjacent(to, value, comparer))
+            {
+                to = value;
+                continue;
+            }
+
+            AddComponent(from, to);
+            from = to = value;
+        }
+
+        AddComponent(from, to);
+        return result;
+
+        void AddComponent(TValue from, TValue to)
+        {
+            result.Add(
+                backend.Construct(
+                    IntervalBoundary.Inclusive(from),
+                    IntervalBoundary.Inclusive(to),
+                    comparer));
+        }
+    }
+
     static bool CanCoalesce<TValue, TComponent>(
         in TComponent left,
         in TComponent right,

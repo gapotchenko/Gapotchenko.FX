@@ -11,6 +11,19 @@ namespace Gapotchenko.FX.Math.Intervals;
 
 partial class MultiInterval<TValue, TComponent>
 {
+    public static MultiInterval<TValue> FromValues(
+        IEnumerable<TValue> values,
+        IComparer<TValue>? comparer,
+        Backend backend)
+    {
+        comparer ??= Comparer<TValue>.Default;
+
+        return CreateRepresentation(
+            MultiIntervalEngine.NormalizeValues(values, comparer, backend),
+            comparer,
+            backend);
+    }
+
     public static MultiInterval<TValue> CreateRepresentation(
         IReadOnlyList<TComponent> components,
         IComparer<TValue>? comparer,
@@ -29,7 +42,7 @@ partial class MultiInterval<TValue, TComponent>
         }
 
         int rangeCount = components.Count - degenerateCount;
-        return PreferSparse(degenerateCount, rangeCount) ?
+        return PreferSparse(backend.ComponentCost, degenerateCount, rangeCount) ?
             Sparse.Create(
                 components,
                 degenerateCount,
@@ -39,8 +52,10 @@ partial class MultiInterval<TValue, TComponent>
             new Dense(components, comparer, backend);
     }
 
-    static bool PreferSparse(int degenerateCount, int rangeCount)
+    static bool PreferSparse(int componentCost, int degenerateCount, int rangeCount)
     {
-        return degenerateCount > rangeCount;
+        return
+            Sparse.GetMemoryCost(componentCost, rangeCount, degenerateCount) <
+            Dense.GetMemoryCost(componentCost, rangeCount, degenerateCount);
     }
 }

@@ -345,11 +345,11 @@ static class IntervalEngine
         return cFrom != 0 || cTo != 0;
     }
 
-    static void ValidateComparerCompatibility<TOther, TValue>(
+    public static void ValidateComparerCompatibility<TOther, TValue>(
         IComparer<TValue> comparer,
         in TOther other,
         [CallerArgumentExpression(nameof(other))] string? paramName = null)
-        where TOther : IIntervalOperations<TValue>
+        where TOther : IIntervalSet<TValue>
     {
         if (!comparer.Equals(other.Comparer))
         {

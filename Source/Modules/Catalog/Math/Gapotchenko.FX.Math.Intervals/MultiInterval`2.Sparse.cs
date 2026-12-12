@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using System.Runtime.CompilerServices;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
@@ -120,26 +121,9 @@ partial class MultiInterval<TValue, TComponent>
 
         public override bool Contains(TValue value)
         {
-            if (ContainsValue(value))
-                return true;
-
-            var ranges = m_Ranges;
-            int lo = 0;
-            int hi = ranges.Count - 1;
-
-            while (lo <= hi)
-            {
-                int i = lo + ((hi - lo) >> 1);
-                int c = IntervalEngine.CompareTo(ranges[i], value, Comparer);
-                if (c < 0)
-                    lo = i + 1;
-                else if (c > 0)
-                    hi = i - 1;
-                else
-                    return true;
-            }
-
-            return false;
+            return
+                ContainsValue(value) ||
+                MultiIntervalEngine.Contains(m_Ranges, value, Comparer);
         }
 
         bool ContainsValue(TValue value)
@@ -205,5 +189,14 @@ partial class MultiInterval<TValue, TComponent>
 
         public override string ToString() =>
             MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents());
+
+        public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
+        {
+            return
+                // value list + range list + comparer + this
+                IntPtr.Size * 4 +
+                (long)componentCost * rangeCount +
+                (long)Unsafe.SizeOf<TValue>() * degenerateCount;
+        }
     }
 }

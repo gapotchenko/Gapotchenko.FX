@@ -81,7 +81,7 @@ public static class MultiInterval
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        return MultiInterval<T, ValueInterval<T>>.Dense.FromValues(
+        return MultiInterval<T, ValueInterval<T>>.FromValues(
             values,
             null,
             Backends.Value<T>.Instance);
@@ -100,11 +100,11 @@ public static class MultiInterval
         ArgumentNullException.ThrowIfNull(values);
 
         return CanUseValueBackend(comparer)
-            ? MultiInterval<T, ValueInterval<T>>.Dense.FromValues(
+            ? MultiInterval<T, ValueInterval<T>>.FromValues(
                 values,
                 comparer,
                 Backends.Value<T>.Instance)
-            : MultiInterval<T, Interval<T>>.Dense.FromValues(
+            : MultiInterval<T, Interval<T>>.FromValues(
                 values,
                 comparer,
                 Backends.Reference<T>.Instance);
@@ -175,13 +175,17 @@ public static class MultiInterval
         public static class Reference<T>
         {
             public static MultiInterval<T, Interval<T>>.Backend Instance { get; } =
-                new(static (from, to, comparer) => new(from, to, comparer));
+                new(
+                    static (from, to, comparer) => new(from, to, comparer),
+                    Interval<T>.GetMemoryCost());
         }
 
         public static class Value<T>
         {
             public static MultiInterval<T, ValueInterval<T>>.Backend Instance { get; } =
-                new(static (from, to, _) => new(from, to));
+                new(
+                    static (from, to, _) => new(from, to),
+                    ValueInterval<T>.GetMemoryCost());
         }
     }
 }

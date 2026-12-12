@@ -107,26 +107,6 @@ partial class MultiInterval<TValue, TComponent>
         public static Dense Infinite(IComparer<TValue>? comparer, Backend backend) =>
             backend.Infinite(comparer);
 
-        public static MultiInterval<TValue> FromValues(
-            IEnumerable<TValue> values,
-            IComparer<TValue>? comparer,
-            Backend backend)
-        {
-            comparer ??= Comparer<TValue>.Default;
-
-            var components = new List<TComponent>();
-            foreach (var value in values)
-            {
-                var boundary = IntervalBoundary.Inclusive(value);
-                components.Add(backend.Construct(boundary, boundary, comparer));
-            }
-
-            return CreateRepresentation(
-                MultiIntervalEngine.Normalize(components, comparer, backend),
-                comparer,
-                backend);
-        }
-
         public static MultiInterval<TValue> Create<TSource>(
             IEnumerable<TSource> intervals,
             IComparer<TValue>? comparer,
@@ -139,7 +119,7 @@ partial class MultiInterval<TValue, TComponent>
                 if (interval is null)
                     throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
                 comparer ??= interval.Comparer;
-                ValidateComparerCompatibility(comparer, interval.Comparer, nameof(intervals));
+                IntervalEngine.ValidateComparerCompatibility(comparer, interval, nameof(intervals));
                 source.Add(interval);
             }
             comparer ??= Comparer<TValue>.Default;
@@ -157,13 +137,12 @@ partial class MultiInterval<TValue, TComponent>
                 backend);
         }
 
-        static void ValidateComparerCompatibility(
-            IComparer<TValue> comparer,
-            IComparer<TValue> other,
-            string? parameterName)
+        public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {
-            if (!comparer.Equals(other))
-                throw new ArgumentException("The interval uses an incompatible comparer.", parameterName);
+            return
+                // component list + comparer + this
+                IntPtr.Size * 3 +
+                ((long)rangeCount + degenerateCount) * componentCost;
         }
     }
 }
