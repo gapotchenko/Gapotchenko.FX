@@ -9,28 +9,6 @@ using Gapotchenko.FX.Linq;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
-static class MultiIntervalBackends
-{
-    public static class Reference<T>
-    {
-        public static MultiIntervalBackend<T, Interval<T>> Instance { get; } =
-            new(static (from, to, comparer) => new(from, to, comparer));
-    }
-
-    public static class Value<T>
-        where T : IEquatable<T>?, IComparable<T>?
-    {
-        public static MultiIntervalBackend<T, ValueInterval<T>> Instance { get; } =
-            new(static (from, to, _) => new(from, to));
-    }
-
-    public static class Compact<T>
-    {
-        public static MultiIntervalBackend<T, CompactValueInterval<T>> Instance { get; } =
-            new(static (from, to, _) => new(from, to));
-    }
-}
-
 /// <summary>
 /// Provides methods for creating multi-intervals.
 /// </summary>
@@ -100,10 +78,7 @@ public static class MultiInterval
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Create<T>(params IEnumerable<Interval<T>> intervals)
     {
-        return MultiInterval<T, Interval<T>>.Create(
-            intervals,
-            null,
-            MultiIntervalBackends.Reference<T>.Instance);
+        return Create<T, Interval<T>>(intervals);
     }
 
     /// <summary>
@@ -113,6 +88,8 @@ public static class MultiInterval
     public static MultiInterval<T> Create<T>(params IEnumerable<ValueInterval<T>> intervals)
         where T : IEquatable<T>?, IComparable<T>?
     {
+        ArgumentNullException.ThrowIfNull(intervals);
+
         return MultiInterval<T, ValueInterval<T>>.Create(
             intervals,
             Comparer<T>.Default,
@@ -143,7 +120,6 @@ public static class MultiInterval
         comparer ??= Comparer<TValue>.Default;
 
         return
-            typeof(TInterval).IsValueType &&
             CanUseCompactBackendForValueInterval(comparer) ?
                 MultiInterval<TValue, CompactValueInterval<TValue>>.Create<TInterval>(
                     intervals,
@@ -165,7 +141,30 @@ public static class MultiInterval
     static bool CanUseCompactBackendForValueInterval<T>(IComparer<T> comparer)
     {
         return
-            typeof(IComparable<T>).IsAssignableFrom(typeof(T)) &&
+            (typeof(IComparable<T>).IsAssignableFrom(typeof(T)) ||
+                typeof(IComparable).IsAssignableFrom(typeof(T))) &&
             comparer.Equals(Comparer<T>.Default);
+    }
+}
+
+static class MultiIntervalBackends
+{
+    public static class Reference<T>
+    {
+        public static MultiIntervalBackend<T, Interval<T>> Instance { get; } =
+            new(static (from, to, comparer) => new(from, to, comparer));
+    }
+
+    public static class Value<T>
+        where T : IEquatable<T>?, IComparable<T>?
+    {
+        public static MultiIntervalBackend<T, ValueInterval<T>> Instance { get; } =
+            new(static (from, to, _) => new(from, to));
+    }
+
+    public static class Compact<T>
+    {
+        public static MultiIntervalBackend<T, CompactValueInterval<T>> Instance { get; } =
+            new(static (from, to, _) => new(from, to));
     }
 }

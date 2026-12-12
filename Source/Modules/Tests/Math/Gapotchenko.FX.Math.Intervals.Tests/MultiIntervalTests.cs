@@ -63,6 +63,16 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_Factory_NonGenericComparable_SelectsCompactBackend()
+    {
+        var set = MultiInterval.Infinite<WarningId>();
+
+        Assert.IsTrue(set.Contains(WarningId.First));
+        Assert.IsTrue(set.Contains(WarningId.Last));
+        Assert.AreNotEqual(typeof(Interval<WarningId>), set.Components.Single().GetType());
+    }
+
+    [TestMethod]
     [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_Algebra(Backend backend)
     {
@@ -364,5 +374,11 @@ public sealed class MultiIntervalTests
         Interval,
         ValueInterval,
         CompactValueInterval
+    }
+
+    enum WarningId
+    {
+        First,
+        Last
     }
 }
