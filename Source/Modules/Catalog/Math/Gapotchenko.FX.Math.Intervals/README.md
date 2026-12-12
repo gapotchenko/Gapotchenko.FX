@@ -191,6 +191,65 @@ This is not an obstacle for most specializing types, but this is a formal restri
 Another scenario where you may prefer `Interval<T>` type better is when you need to pass it as a reference to many places in code.
 This may save some CPU time and memory in cases where `T` type is sufficiently large because passing the interval by reference avoids copying.
 
+## MultiInterval&lt;T&gt;
+
+`MultiInterval<T>` represents a finite union of continuous intervals.
+It is useful when a set of values has gaps and therefore cannot be represented by one continuous interval.
+
+For example, a set of disabled compiler warning identifiers can be defined as follows:
+
+``` C#
+var disabledWarnings = MultiInterval.Create(
+    ValueInterval.Inclusive(100, 199),
+    ValueInterval.Degenerate(219),
+    ValueInterval.Inclusive(300, 399));
+
+if (disabledWarnings.Contains(warningId))
+    Console.WriteLine($"Warning {warningId} is disabled.");
+```
+
+The components of a multi-interval are normalized automatically.
+They are ordered, non-empty, mutually disjoint, and maximally coalesced:
+
+``` C#
+var numbers = MultiInterval.Create(
+    ValueInterval.Inclusive(1, 3),
+    ValueInterval.Inclusive(3, 5),
+    ValueInterval.Inclusive(10, 12));
+
+// The resulting components are [1,5] and [10,12].
+```
+
+Multi-intervals are immutable mathematical values.
+Set algebra operations produce new multi-intervals leaving their operands unchanged:
+
+``` C#
+var first = MultiInterval.Create(
+    ValueInterval.Inclusive(1, 5),
+    ValueInterval.Inclusive(10, 15));
+
+var second = MultiInterval.Create(
+    ValueInterval.Inclusive(4, 12));
+
+var union = first.Union(second);              // [1,15]
+var intersection = first.Intersect(second);   // [4,5] ∪ [10,12]
+var difference = first.Except(second);        // [1,4) ∪ (12,15]
+```
+
+A continuous interval is itself an interval set and can be used directly as an operand:
+
+``` C#
+var selected = first.Intersect(ValueInterval.Inclusive(3, 11));
+// [3,5] ∪ [10,11]
+```
+
+Empty and infinite multi-intervals are conveniently available through dedicated factory methods:
+
+``` C#
+var empty = MultiInterval.Empty<int>();
+var infinite = MultiInterval.Infinite<int>();
+```
+
 ## Interval Parsing
 
 Intervals can be parsed from string representations using the standard interval notation.
