@@ -11,7 +11,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 
 partial class MultiInterval<TValue, TComponent>
 {
-    public static MultiInterval<TValue> Select(
+    public static MultiInterval<TValue> CreateRepresentation(
         IReadOnlyList<TComponent> components,
         IComparer<TValue>? comparer,
         Backend backend,

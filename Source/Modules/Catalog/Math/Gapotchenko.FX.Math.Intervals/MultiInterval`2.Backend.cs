@@ -59,6 +59,6 @@ partial class MultiInterval<TValue, TComponent>
         MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.Create(
             IReadOnlyList<TComponent> components,
             IComparer<TValue> comparer) =>
-            Select(components, comparer, this);
+            CreateRepresentation(components, comparer, this);
     }
 }

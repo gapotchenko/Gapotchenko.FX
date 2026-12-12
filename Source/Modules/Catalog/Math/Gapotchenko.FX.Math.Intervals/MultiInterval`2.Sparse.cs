@@ -13,18 +13,6 @@ partial class MultiInterval<TValue, TComponent>
 {
     public sealed class Sparse : MultiInterval<TValue>, IIntervalSet<TValue, TComponent>
     {
-        Sparse(
-            IReadOnlyList<TValue> values,
-            IReadOnlyList<TComponent> ranges,
-            IComparer<TValue> comparer,
-            Backend backend)
-        {
-            m_Values = values;
-            m_Ranges = ranges;
-            Comparer = comparer;
-            m_Backend = backend;
-        }
-
         public static Sparse Create(
             IReadOnlyList<TComponent> components,
             int degenerateCount,
@@ -50,10 +38,20 @@ partial class MultiInterval<TValue, TComponent>
                 backend);
         }
 
+        Sparse(
+            IReadOnlyList<TValue> values,
+            IReadOnlyList<TComponent> ranges,
+            IComparer<TValue> comparer,
+            Backend backend)
+        {
+            m_Values = values;
+            m_Ranges = ranges;
+            Comparer = comparer;
+            m_Backend = backend;
+        }
+
         readonly IReadOnlyList<TValue> m_Values;
-
         readonly IReadOnlyList<TComponent> m_Ranges;
-
         readonly Backend m_Backend;
 
         public override IComparer<TValue> Comparer { get; }
@@ -180,23 +178,23 @@ partial class MultiInterval<TValue, TComponent>
         public override MultiInterval<TValue> Complement() =>
             MultiIntervalEngine.Complement(this, Comparer, m_Backend);
 
-        private protected override bool IsSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.IsSubsetOf(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool IsSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.IsSubsetOf(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        private protected override bool IsProperSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.IsProperSubsetOf(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool IsProperSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.IsProperSubsetOf(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        private protected override bool IsSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.IsSupersetOf(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool IsSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.IsSupersetOf(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        private protected override bool IsProperSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.IsProperSupersetOf(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool IsProperSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.IsProperSupersetOf(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        private protected override bool OverlapsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.Overlaps(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool OverlapsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.Overlaps(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>
-            MultiIntervalEngine.SetEquals(this, EnumerateComponents(), other, components, Comparer, m_Backend);
+        private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
+            MultiIntervalEngine.SetEquals(this, EnumerateComponents(), other, otherComponents, Comparer);
 
         public override bool Equals(object? obj) =>
             obj is IIntervalSet<TValue> other &&
