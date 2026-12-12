@@ -8,57 +8,68 @@
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Provides a mutable multi-interval abstraction and its set algebra.
+/// Provides an immutable multi-interval abstraction and its set algebra.
 /// </summary>
 /// <remarks>
-/// Mutating operations preserve the canonical decomposition into non-empty,
-/// mutually disjoint, and maximally coalesced continuous interval components.
+/// A multi-interval is an interval set represented as a finite union of
+/// pairwise disjoint continuous intervals. It may have zero or one component;
+/// “multi” describes the construction and does not impose a minimum number of components.
 /// </remarks>
 /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
-public interface IMultiInterval<T> : IReadOnlyMultiInterval<T>, ICloneable<IMultiInterval<T>>
+public interface IMultiInterval<T> : IIntervalSet<T>
 {
     /// <summary>
-    /// Removes all values from the current multi-interval.
+    /// Produces the union of the current multi-interval and the specified interval set.
     /// </summary>
-    void Clear();
+    IMultiInterval<T> Union(IIntervalSet<T> other);
 
     /// <summary>
-    /// Modifies the current multi-interval to contain all values present in either the current multi-interval or the specified interval set.
+    /// Produces the intersection of the current multi-interval and the specified interval set.
     /// </summary>
-    void UnionWith(IIntervalSet<T> other);
+    IMultiInterval<T> Intersect(IIntervalSet<T> other);
 
     /// <summary>
-    /// Modifies the current multi-interval to contain only values present in both the current multi-interval and the specified interval set.
+    /// Produces the set difference between the current multi-interval and the specified interval set.
     /// </summary>
-    void IntersectWith(IIntervalSet<T> other);
+    IMultiInterval<T> Except(IIntervalSet<T> other);
 
     /// <summary>
-    /// Removes all values present in the specified interval set from the current multi-interval.
+    /// Produces the symmetric difference of the current multi-interval and the specified interval set.
     /// </summary>
-    void ExceptWith(IIntervalSet<T> other);
+    IMultiInterval<T> SymmetricExcept(IIntervalSet<T> other);
 
     /// <summary>
-    /// Modifies the current multi-interval to contain values present in either the current multi-interval or the specified interval set, but not both.
+    /// Produces the complement of the current multi-interval.
     /// </summary>
-    void SymmetricExceptWith(IIntervalSet<T> other);
+    IMultiInterval<T> Complement();
 
     /// <summary>
-    /// Replaces the current multi-interval with its complement.
+    /// Determines whether the current multi-interval is a subset of the specified interval set.
     /// </summary>
-    void ComplementWith();
+    bool IsSubsetOf(IIntervalSet<T> other);
 
-    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Union(IIntervalSet{T})"/>
-    new IMultiInterval<T> Union(IIntervalSet<T> other);
+    /// <summary>
+    /// Determines whether the current multi-interval is a proper subset of the specified interval set.
+    /// </summary>
+    bool IsProperSubsetOf(IIntervalSet<T> other);
 
-    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Intersect(IIntervalSet{T})"/>
-    new IMultiInterval<T> Intersect(IIntervalSet<T> other);
+    /// <summary>
+    /// Determines whether the current multi-interval is a superset of the specified interval set.
+    /// </summary>
+    bool IsSupersetOf(IIntervalSet<T> other);
 
-    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Except(IIntervalSet{T})"/>
-    new IMultiInterval<T> Except(IIntervalSet<T> other);
+    /// <summary>
+    /// Determines whether the current multi-interval is a proper superset of the specified interval set.
+    /// </summary>
+    bool IsProperSupersetOf(IIntervalSet<T> other);
 
-    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.SymmetricExcept(IIntervalSet{T})"/>
-    new IMultiInterval<T> SymmetricExcept(IIntervalSet<T> other);
+    /// <summary>
+    /// Determines whether the current multi-interval and the specified interval set overlap.
+    /// </summary>
+    bool Overlaps(IIntervalSet<T> other);
 
-    /// <inheritdoc cref="IReadOnlyMultiInterval{T}.Complement"/>
-    new IMultiInterval<T> Complement();
+    /// <summary>
+    /// Determines whether the current multi-interval and the specified interval set represent the same set of values.
+    /// </summary>
+    bool SetEquals(IIntervalSet<T> other);
 }

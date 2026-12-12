@@ -11,29 +11,26 @@ using System.Text;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
-delegate TComponent MultiIntervalComponentConstructor<T, out TComponent>(
-    IntervalBoundary<T> from,
-    IntervalBoundary<T> to,
-    IComparer<T> comparer)
-    where TComponent : IInterval<T>;
-
 sealed class MultiInterval<T, TComponent> : MultiInterval<T>
     where TComponent : IInterval<T>
 {
-    MultiInterval(
+    public MultiInterval(
         IReadOnlyList<TComponent> components,
         IComparer<T> comparer,
-        MultiIntervalComponentConstructor<T, TComponent> constructor)
+        MultiIntervalBackend<T, TComponent> backend,
+        bool normalize = false)
     {
-        m_Components = components;
         Comparer = comparer;
-        m_Constructor = constructor;
+        m_Backend = backend;
+        m_Components = normalize ? Normalize((List<TComponent>)components) : components;
     }
 
     MultiInterval<T, TComponent> New(IReadOnlyList<TComponent> components) =>
-        new(components, Comparer, m_Constructor);
+        components.Count == 0 ?
+            m_Backend.Empty(Comparer) :
+            new(components, Comparer, m_Backend);
 
-    readonly MultiIntervalComponentConstructor<T, TComponent> m_Constructor;
+    readonly MultiIntervalBackend<T, TComponent> m_Backend;
 
     public override IComparer<T> Comparer { get; }
 
@@ -47,7 +44,7 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    IReadOnlyList<TComponent> m_Components;
+    readonly IReadOnlyList<TComponent> m_Components;
 
     public override bool IsEmpty => m_Components.Count == 0;
 
@@ -80,32 +77,12 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         return false;
     }
 
-    public override MultiInterval<T> Clone() =>
-        new MultiInterval<T, TComponent>(m_Components, Comparer, m_Constructor);
-
-    public override void Clear() => m_Components = [];
-
-    private protected override void UnionWithCore<TIntervalSet>(in TIntervalSet other) =>
-        ReplaceWith((MultiInterval<T, TComponent>)UnionCore(other));
-
-    private protected override void IntersectWithCore<TIntervalSet>(in TIntervalSet other) =>
-        ReplaceWith((MultiInterval<T, TComponent>)IntersectCore(other));
-
-    private protected override void ExceptWithCore<TIntervalSet>(in TIntervalSet other) =>
-        ReplaceWith((MultiInterval<T, TComponent>)ExceptCore(other));
-
-    private protected override void SymmetricExceptWithCore<TIntervalSet>(in TIntervalSet other) =>
-        ReplaceWith((MultiInterval<T, TComponent>)SymmetricExceptCore(other));
-
-    public override void ComplementWith() =>
-        ReplaceWith((MultiInterval<T, TComponent>)Complement());
-
     private protected override MultiInterval<T> UnionCore<TIntervalSet>(in TIntervalSet other)
     {
         ValidateOperand(other);
 
         if (other.IsEmpty || IsThis(other))
-            return Clone();
+            return this;
 
         var components = new List<TComponent>(m_Components.Count + 1);
         components.AddRange(m_Components);
@@ -120,10 +97,12 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
     {
         ValidateOperand(other);
 
-        if (IsEmpty || other.IsEmpty)
-            return New([]);
+        if (IsEmpty)
+            return this;
+        if (other.IsEmpty)
+            return other is MultiInterval<T> multiInterval ? multiInterval : New([]);
         if (IsThis(other))
-            return Clone();
+            return this;
 
         var x = m_Components;
         var y = Materialize(other);
@@ -157,7 +136,7 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         ValidateOperand(other);
 
         if (IsEmpty || other.IsEmpty)
-            return Clone();
+            return this;
         if (IsThis(other))
             return New([]);
 
@@ -193,7 +172,7 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
 
     public override MultiInterval<T> Complement()
     {
-        var infinite = Infinite(Comparer, m_Constructor);
+        var infinite = m_Backend.Infinite(Comparer);
         return infinite.Except(this);
     }
 
@@ -263,10 +242,8 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         return builder.ToString();
     }
 
-    void ReplaceWith(MultiInterval<T, TComponent> value) => m_Components = value.m_Components;
-
     TComponent ConstructComponent(IntervalBoundary<T> from, IntervalBoundary<T> to) =>
-        m_Constructor(from, to, Comparer);
+        m_Backend.Construct(from, to, Comparer);
 
     void ValidateOperand<TIntervalSet>(
         in TIntervalSet other,
@@ -473,21 +450,18 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
 
     public static MultiInterval<T, TComponent> Empty(
         IComparer<T> comparer,
-        MultiIntervalComponentConstructor<T, TComponent> constructor) =>
-        new([], comparer, constructor);
+        MultiIntervalBackend<T, TComponent> backend) =>
+        backend.Empty(comparer);
 
     public static MultiInterval<T, TComponent> Infinite(
         IComparer<T> comparer,
-        MultiIntervalComponentConstructor<T, TComponent> constructor) =>
-        new(
-            [constructor(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer)],
-            comparer,
-            constructor);
+        MultiIntervalBackend<T, TComponent> backend) =>
+        backend.Infinite(comparer);
 
     public static MultiInterval<T, TComponent> Create<TSource>(
         IEnumerable<TSource> intervals,
         IComparer<T>? comparer,
-        MultiIntervalComponentConstructor<T, TComponent> constructor)
+        MultiIntervalBackend<T, TComponent> backend)
         where TSource : IInterval<T>
     {
         ArgumentNullException.ThrowIfNull(intervals);
@@ -503,14 +477,61 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         }
 
         comparer ??= Comparer<T>.Default;
-        var result = new MultiInterval<T, TComponent>([], comparer, constructor);
         var components = new List<TComponent>(source.Count);
         foreach (var interval in source)
         {
             if (!interval.IsEmpty)
-                components.Add(result.ConstructComponent(interval.From, interval.To));
+                components.Add(backend.Construct(interval.From, interval.To, comparer));
         }
-        result.m_Components = result.Normalize(components);
-        return result;
+        if (components.Count == 0)
+            return backend.Empty(comparer);
+        return new MultiInterval<T, TComponent>(components, comparer, backend, normalize: true);
     }
 }
+
+sealed class MultiIntervalBackend<T, TComponent>
+    where TComponent : IInterval<T>
+{
+    public MultiIntervalBackend(MultiIntervalComponentConstructor<T, TComponent> constructor)
+    {
+        m_Constructor = constructor;
+        var comparer = Comparer<T>.Default;
+        m_DefaultEmpty = new([], comparer, this);
+        m_DefaultInfinite = new(
+            [Construct(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer)],
+            comparer,
+            this);
+    }
+
+    readonly MultiIntervalComponentConstructor<T, TComponent> m_Constructor;
+
+    readonly MultiInterval<T, TComponent> m_DefaultEmpty;
+
+    readonly MultiInterval<T, TComponent> m_DefaultInfinite;
+
+    public TComponent Construct(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T> comparer) =>
+        m_Constructor(from, to, comparer);
+
+    public MultiInterval<T, TComponent> Empty(IComparer<T> comparer)
+    {
+        return FX.Empty.Nullify(comparer) is null
+            ? m_DefaultEmpty
+            : new([], comparer, this);
+    }
+
+    public MultiInterval<T, TComponent> Infinite(IComparer<T> comparer)
+    {
+        return FX.Empty.Nullify(comparer) is null
+            ? m_DefaultInfinite
+            : new(
+                [Construct(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer)],
+                comparer,
+                this);
+    }
+}
+
+delegate TComponent MultiIntervalComponentConstructor<T, out TComponent>(
+    IntervalBoundary<T> from,
+    IntervalBoundary<T> to,
+    IComparer<T> comparer)
+    where TComponent : IInterval<T>;

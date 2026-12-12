@@ -22,6 +22,9 @@ public sealed class MultiIntervalTests
         Assert.IsTrue(infinite.IsInfinite);
         Assert.IsTrue(infinite.Contains(int.MinValue));
         Assert.IsTrue(infinite.Contains(int.MaxValue));
+        Assert.AreSame(empty, MultiInterval.Empty<int>());
+        Assert.AreSame(infinite, MultiInterval.Infinite<int>());
+        Assert.AreSame(referenceEmpty, MultiInterval.Empty<string>());
     }
 
     [TestMethod]
@@ -65,7 +68,7 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.CompactValueInterval)]
     public void MultiInterval_Algebra(Backend backend)
     {
-        IMultiInterval<int> set = CreateA(backend);
+        var set = CreateA(backend);
         var other = ValueInterval.Inclusive<int>(1, 5);
 
         AssertComponents(set.Union(other), Interval.Inclusive<int>(0, 6));
@@ -122,12 +125,12 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.CompactValueInterval)]
     public void MultiInterval_Normalization(Backend backend)
     {
-        IMultiInterval<int> coalesced = Create(
+        var coalesced = Create(
             backend,
             Interval.Inclusive<int>(4, 6),
             Interval.ExclusiveInclusive<int>(2, 4),
             Interval.Inclusive<int>(0, 2));
-        IMultiInterval<int> withHole = Create(
+        var withHole = Create(
             backend,
             Interval.InclusiveExclusive<int>(0, 2),
             Interval.ExclusiveInclusive<int>(2, 4));
@@ -158,8 +161,8 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.CompactValueInterval)]
     public void MultiInterval_SetEquals(Backend backend)
     {
-        IMultiInterval<int> a = CreateA(backend);
-        IMultiInterval<int> b = Create(
+        var a = CreateA(backend);
+        var b = Create(
             backend,
             Interval.Inclusive<int>(4, 6),
             Interval.Inclusive<int>(0, 1),
@@ -176,10 +179,10 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.CompactValueInterval)]
     public void MultiInterval_SymmetricExcept_And_Relations(Backend backend)
     {
-        IMultiInterval<int> set = CreateA(backend);
+        var set = CreateA(backend);
         var other = ValueInterval.Inclusive<int>(1, 5);
         var subset = ValueInterval.Inclusive<int>(1, 2);
-        IMultiInterval<int> multiInterval = Create(backend, Interval.Inclusive<int>(1, 2));
+        var multiInterval = Create(backend, Interval.Inclusive<int>(1, 2));
 
         AssertComponents(
             set.SymmetricExcept(other),
@@ -197,18 +200,18 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.Interval)]
     [DataRow(Backend.ValueInterval)]
     [DataRow(Backend.CompactValueInterval)]
-    public void MultiInterval_Mutation(Backend backend)
+    public void MultiInterval_FunctionalComposition(Backend backend)
     {
-        IMultiInterval<int> set = Create(backend);
+        var set = Create(backend);
 
-        set.UnionWith(ValueInterval.Inclusive<int>(1, 3));
-        set.UnionWith(ValueInterval.Inclusive<int>(5, 7));
+        set = set.Union(ValueInterval.Inclusive<int>(1, 3));
+        set = set.Union(ValueInterval.Inclusive<int>(5, 7));
         AssertComponents(
             set,
             Interval.Inclusive<int>(1, 3),
             Interval.Inclusive<int>(5, 7));
 
-        set.ComplementWith();
+        set = set.Complement();
         Assert.IsTrue(set.Contains(0));
         Assert.IsFalse(set.Contains(2));
         Assert.IsTrue(set.Contains(4));
@@ -219,71 +222,70 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.Interval)]
     [DataRow(Backend.ValueInterval)]
     [DataRow(Backend.CompactValueInterval)]
-    public void MultiInterval_Mutation_Algebra(Backend backend)
+    public void MultiInterval_FunctionalAlgebra(Backend backend)
     {
-        IMultiInterval<int> set = CreateA(backend);
+        var set = CreateA(backend);
 
-        set.UnionWith(CreateB(backend));
+        set = set.Union(CreateB(backend));
         AssertComponents(set, Interval.Inclusive<int>(0, 6));
 
-        set.IntersectWith(ValueInterval.Inclusive<int>(1, 5));
+        set = set.Intersect(ValueInterval.Inclusive<int>(1, 5));
         AssertComponents(set, Interval.Inclusive<int>(1, 5));
 
-        set.ExceptWith(ValueInterval.Inclusive<int>(2, 4));
+        set = set.Except(ValueInterval.Inclusive<int>(2, 4));
         AssertComponents(
             set,
             Interval.InclusiveExclusive<int>(1, 2),
             Interval.ExclusiveInclusive<int>(4, 5));
 
-        set.SymmetricExceptWith(ValueInterval.Inclusive<int>(0, 2));
+        set = set.SymmetricExcept(ValueInterval.Inclusive<int>(0, 2));
         AssertComponents(
             set,
             Interval.InclusiveExclusive<int>(0, 1),
             Interval.Inclusive<int>(2, 2),
             Interval.ExclusiveInclusive<int>(4, 5));
 
-        set.ComplementWith();
+        set = set.Complement();
         AssertComponents(
             set,
             Interval.ToExclusive<int>(0),
             Interval.InclusiveExclusive<int>(1, 2),
             Interval.ExclusiveInclusive<int>(2, 4),
             Interval.FromExclusive<int>(5));
-
-        set.Clear();
-        Assert.IsTrue(set.IsEmpty);
     }
 
     [TestMethod]
     [DataRow(Backend.Interval)]
     [DataRow(Backend.ValueInterval)]
     [DataRow(Backend.CompactValueInterval)]
-    public void MultiInterval_NonMutatingOperations_ProduceIndependentSets(Backend backend)
+    public void MultiInterval_Operations_PreserveSource(Backend backend)
     {
-        IMultiInterval<int> source = CreateA(backend);
-        var result = source.Union(source);
+        var source = CreateA(backend);
+        int sourceHashCode = source.GetHashCode();
+        var result = source.Union(ValueInterval.Inclusive<int>(1, 5));
 
-        Assert.AreNotSame(source, result);
-        result.Clear();
         AssertComponents(
             source,
             Interval.Inclusive<int>(0, 2),
             Interval.Inclusive<int>(4, 6));
+        AssertComponents(result, Interval.Inclusive<int>(0, 6));
+        Assert.AreEqual(sourceHashCode, source.GetHashCode());
     }
 
     [TestMethod]
     [DataRow(Backend.Interval)]
     [DataRow(Backend.ValueInterval)]
     [DataRow(Backend.CompactValueInterval)]
-    public void MultiInterval_Clone_ProducesIndependentSet(Backend backend)
+    public void MultiInterval_IdentityOperation_ReusesInstance(Backend backend)
     {
-        IMultiInterval<int> source = CreateA(backend);
-        var clone = source.Clone();
+        var source = CreateA(backend);
+        var empty = Create(backend);
 
-        clone.Clear();
-
-        Assert.IsTrue(clone.IsEmpty);
-        Assert.IsFalse(source.IsEmpty);
+        Assert.AreSame(source, source.Union(source));
+        Assert.AreSame(empty, empty.Intersect(source));
+        Assert.AreSame(empty, source.Intersect(empty));
+        Assert.AreSame(empty, source.Except(source));
+        Assert.AreSame(empty, source.Intersect(ValueInterval.Empty<int>()));
     }
 
     [TestMethod]
@@ -292,14 +294,11 @@ public sealed class MultiIntervalTests
     [DataRow(Backend.CompactValueInterval)]
     public void MultiInterval_InterfaceAlgebra(Backend backend)
     {
-        IReadOnlyMultiInterval<int> readOnly = CreateA(backend);
-        var readOnlyResult = readOnly.Union(CreateB(backend));
-        Assert.IsTrue(readOnlyResult.Contains(3));
+        var multiInterval = CreateA(backend);
+        var result = multiInterval.Union(CreateB(backend));
 
-        IMultiInterval<int> mutable = CreateA(backend);
-        var mutableResult = mutable.Union(CreateB(backend));
-        mutableResult.Clear();
-        Assert.IsFalse(mutable.IsEmpty);
+        Assert.IsTrue(result.Contains(3));
+        Assert.IsFalse(multiInterval.Contains(3));
     }
 
     [TestMethod]
@@ -308,19 +307,19 @@ public sealed class MultiIntervalTests
         var comparer = StringComparer.OrdinalIgnoreCase;
         var set = MultiInterval.Empty<string>(comparer);
 
-        set.UnionWith(Interval.Inclusive("a", "c", comparer));
+        set = set.Union(Interval.Inclusive("a", "c", comparer));
 
         Assert.AreSame(comparer, set.Comparer);
         Assert.IsTrue(set.Contains("B"));
     }
 
     [TestMethod]
-    public void MultiInterval_Mutation_IsTransactional()
+    public void MultiInterval_Operation_IncompatibleComparer()
     {
         var set = MultiInterval.Create(Interval.Inclusive("a", "b", StringComparer.Ordinal));
         var incompatible = Interval.Inclusive("c", "d", StringComparer.OrdinalIgnoreCase);
 
-        Assert.ThrowsExactly<ArgumentException>(() => set.UnionWith(incompatible));
+        Assert.ThrowsExactly<ArgumentException>(() => set.Union(incompatible));
 
         AssertComponents(set, Interval.Inclusive("a", "b", StringComparer.Ordinal));
         Assert.AreSame(StringComparer.Ordinal, set.Comparer);
@@ -331,7 +330,7 @@ public sealed class MultiIntervalTests
     {
         var set = CreateEmpty<int>();
 
-        set.UnionWith(ValueInterval.Degenerate<int>(42));
+        set = set.Union(ValueInterval.Degenerate<int>(42));
 
         Assert.IsTrue(set.IsDegenerate);
         Assert.IsTrue(set.Contains(42));
