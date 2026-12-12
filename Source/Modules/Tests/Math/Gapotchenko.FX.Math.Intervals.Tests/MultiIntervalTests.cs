@@ -86,7 +86,7 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    public void MultiInterval_FromValues_IntegralAndFloatingPointDomains()
+    public void MultiInterval_Normalization_ScalarConvergence()
     {
         AssertComponents(
             MultiInterval.FromValues([1, 2, 3]),
@@ -97,6 +97,25 @@ public sealed class MultiIntervalTests
             Interval.Degenerate(1.0),
             Interval.Degenerate(2.0),
             Interval.Degenerate(3.0));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Normalization_ScalarConvergence_CustomComparer()
+    {
+        var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
+
+        AssertComponents(
+            MultiInterval.FromValues([1, 2, 3], comparer),
+            Interval.Inclusive(3, 1, comparer));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Normalization_ScalarConvergence_Enum()
+    {
+        AssertComponents(
+            MultiInterval.FromValues(
+                [WarningId.First, WarningId.Second, WarningId.Last]),
+            ValueInterval.Inclusive(WarningId.First, WarningId.Last));
     }
 
     [TestMethod]
@@ -420,6 +439,7 @@ public sealed class MultiIntervalTests
     enum WarningId
     {
         First,
+        Second,
         Last
     }
 }

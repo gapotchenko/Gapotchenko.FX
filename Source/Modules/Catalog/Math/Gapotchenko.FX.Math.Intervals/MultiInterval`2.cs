@@ -334,9 +334,21 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
     {
         if (left.To.Kind is IntervalBoundaryKind.PositiveInfinity)
             return true;
+
         int c = CompareLimit(left.To, right.From);
-        return c > 0 || c == 0 &&
-            (left.To.Kind is IntervalBoundaryKind.Inclusive || right.From.Kind is IntervalBoundaryKind.Inclusive);
+        if (c > 0)
+            return true;
+        if (c == 0)
+        {
+            return
+                left.To.Kind is IntervalBoundaryKind.Inclusive ||
+                right.From.Kind is IntervalBoundaryKind.Inclusive;
+        }
+
+        return
+            left.To.Kind is IntervalBoundaryKind.Inclusive &&
+            right.From.Kind is IntervalBoundaryKind.Inclusive &&
+            IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, Comparer);
     }
 
     void Subtract(in TComponent source, in TComponent subtractor, List<TComponent> result)

@@ -624,4 +624,95 @@ static class IntervalEngine
 
         return value;
     }
+
+    public static bool AreAdjacent<TValue>(
+        TValue left,
+        TValue right,
+        IComparer<TValue> comparer)
+    {
+        return
+            IsSuccessor(left, right, comparer, ValueDomain<TValue>.NextUp) ||
+            IsSuccessor(left, right, comparer, ValueDomain<TValue>.NextDown);
+    }
+
+    static bool IsSuccessor<TValue>(
+        TValue value,
+        TValue expectedSuccessor,
+        IComparer<TValue> comparer,
+        Func<TValue, TValue>? step)
+    {
+        if (step is null)
+            return false;
+
+        var successor = step(value);
+        return
+            comparer.Compare(successor, value) > 0 &&
+            comparer.Compare(successor, expectedSuccessor) == 0;
+    }
+
+    static class ValueDomain<T>
+    {
+        public static Func<T, T>? NextUp { get; } = CreateNextUp();
+
+        public static Func<T, T>? NextDown { get; } = CreateNextDown();
+
+        static Func<T, T>? CreateNextUp()
+        {
+            var type = typeof(T);
+            bool reinterpret = type.IsEnum;
+
+            return Type.GetTypeCode(type) switch
+            {
+                TypeCode.SByte => Specialize<sbyte>(static x => unchecked((sbyte)(x + 1)), reinterpret),
+                TypeCode.Byte => Specialize<byte>(static x => unchecked((byte)(x + 1)), reinterpret),
+                TypeCode.Int16 => Specialize<short>(static x => unchecked((short)(x + 1)), reinterpret),
+                TypeCode.UInt16 => Specialize<ushort>(static x => unchecked((ushort)(x + 1)), reinterpret),
+                TypeCode.Int32 => Specialize<int>(static x => unchecked(x + 1), reinterpret),
+                TypeCode.UInt32 => Specialize<uint>(static x => unchecked(x + 1), reinterpret),
+                TypeCode.Int64 => Specialize<long>(static x => unchecked(x + 1), reinterpret),
+                TypeCode.UInt64 => Specialize<ulong>(static x => unchecked(x + 1), reinterpret),
+                TypeCode.Char => Specialize<char>(static x => unchecked((char)(x + 1))),
+                TypeCode.Single => Specialize<float>(System.MathF.BitIncrement),
+                TypeCode.Double => Specialize<double>(System.Math.BitIncrement),
+                _ => null
+            };
+        }
+
+        static Func<T, T>? CreateNextDown()
+        {
+            var type = typeof(T);
+            bool reinterpret = type.IsEnum;
+
+            return Type.GetTypeCode(type) switch
+            {
+                TypeCode.SByte => Specialize<sbyte>(static x => unchecked((sbyte)(x - 1)), reinterpret),
+                TypeCode.Byte => Specialize<byte>(static x => unchecked((byte)(x - 1)), reinterpret),
+                TypeCode.Int16 => Specialize<short>(static x => unchecked((short)(x - 1)), reinterpret),
+                TypeCode.UInt16 => Specialize<ushort>(static x => unchecked((ushort)(x - 1)), reinterpret),
+                TypeCode.Int32 => Specialize<int>(static x => unchecked(x - 1), reinterpret),
+                TypeCode.UInt32 => Specialize<uint>(static x => unchecked(x - 1), reinterpret),
+                TypeCode.Int64 => Specialize<long>(static x => unchecked(x - 1), reinterpret),
+                TypeCode.UInt64 => Specialize<ulong>(static x => unchecked(x - 1), reinterpret),
+                TypeCode.Char => Specialize<char>(static x => unchecked((char)(x - 1))),
+                TypeCode.Single => Specialize<float>(System.MathF.BitDecrement),
+                TypeCode.Double => Specialize<double>(System.Math.BitDecrement),
+                _ => null
+            };
+        }
+
+        static Func<T, T> Specialize<TSpecific>(
+            Func<TSpecific, TSpecific> operation,
+            bool reinterpret = false)
+        {
+            if (!reinterpret)
+                return (Func<T, T>)(object)operation;
+
+            return value =>
+            {
+                var specificValue = Unsafe.As<T, TSpecific>(ref value);
+                specificValue = operation(specificValue);
+                return Unsafe.As<TSpecific, T>(ref specificValue);
+            };
+        }
+    }
 }
