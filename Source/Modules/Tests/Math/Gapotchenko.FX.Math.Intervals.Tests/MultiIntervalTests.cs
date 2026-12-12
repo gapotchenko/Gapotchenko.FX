@@ -100,7 +100,7 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
-    public void MultiInterval_Normalization_ScalarConvergence_CustomComparer()
+    public void MultiInterval_Normalization_ScalarConvergence_MirroredComparer()
     {
         var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
 

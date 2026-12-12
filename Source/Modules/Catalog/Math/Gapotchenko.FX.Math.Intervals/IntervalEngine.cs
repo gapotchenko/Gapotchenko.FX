@@ -572,9 +572,7 @@ static class IntervalEngine
             case IntervalBoundaryKind.Exclusive:
                 {
                     var limit = interval.From.Value;
-
-                    var upperValue = nextUp(limit);
-                    if (comparer.Compare(upperValue, limit) <= 0)
+                    if (!TryStep(limit, comparer, direction: 1, nextUp, out var upperValue))
                     {
                         // Overflow/stall.
                         // Convergence is impossible.
@@ -603,13 +601,13 @@ static class IntervalEngine
                     var limit = interval.To.Value;
                     if (comparer.Compare(value, limit) >= 0)
                     {
-                        value = nextDown(limit);
-                        if (comparer.Compare(value, limit) >= 0)
+                        if (!TryStep(limit, comparer, direction: -1, nextDown, out var lowerValue))
                         {
                             // Underflow/stall.
                             // Convergence is impossible.
                             return default;
                         }
+                        value = lowerValue;
 
                         if (allowedMinimum.HasValue && comparer.Compare(value, allowedMinimum.Value) < 0)
                         {
@@ -631,23 +629,38 @@ static class IntervalEngine
         IComparer<TValue> comparer)
     {
         return
-            IsSuccessor(left, right, comparer, ValueDomain<TValue>.NextUp) ||
-            IsSuccessor(left, right, comparer, ValueDomain<TValue>.NextDown);
+            IsAdjacent(left, right, comparer, ValueDomain<TValue>.NextUp) ||
+            IsAdjacent(left, right, comparer, ValueDomain<TValue>.NextDown);
     }
 
-    static bool IsSuccessor<TValue>(
+    static bool IsAdjacent<TValue>(
         TValue value,
-        TValue expectedSuccessor,
+        TValue expectedAdjacent,
         IComparer<TValue> comparer,
         Func<TValue, TValue>? step)
     {
-        if (step is null)
-            return false;
-
-        var successor = step(value);
         return
-            comparer.Compare(successor, value) > 0 &&
-            comparer.Compare(successor, expectedSuccessor) == 0;
+            TryStep(value, comparer, direction: 1, step, out var adjacent) &&
+            comparer.Compare(adjacent, expectedAdjacent) == 0;
+    }
+
+    static bool TryStep<TValue>(
+        TValue value,
+        IComparer<TValue> comparer,
+        int direction,
+        Func<TValue, TValue>? step,
+        [MaybeNullWhen(false)] out TValue result)
+    {
+        if (step is not null)
+        {
+            result = step(value);
+            int c = comparer.Compare(result, value);
+            if (direction > 0 ? c > 0 : c < 0)
+                return true;
+        }
+
+        result = default;
+        return false;
     }
 
     static class ValueDomain<T>
@@ -663,15 +676,15 @@ static class IntervalEngine
 
             return Type.GetTypeCode(type) switch
             {
-                TypeCode.SByte => Specialize<sbyte>(static x => unchecked((sbyte)(x + 1)), reinterpret),
-                TypeCode.Byte => Specialize<byte>(static x => unchecked((byte)(x + 1)), reinterpret),
-                TypeCode.Int16 => Specialize<short>(static x => unchecked((short)(x + 1)), reinterpret),
-                TypeCode.UInt16 => Specialize<ushort>(static x => unchecked((ushort)(x + 1)), reinterpret),
-                TypeCode.Int32 => Specialize<int>(static x => unchecked(x + 1), reinterpret),
-                TypeCode.UInt32 => Specialize<uint>(static x => unchecked(x + 1), reinterpret),
-                TypeCode.Int64 => Specialize<long>(static x => unchecked(x + 1), reinterpret),
-                TypeCode.UInt64 => Specialize<ulong>(static x => unchecked(x + 1), reinterpret),
-                TypeCode.Char => Specialize<char>(static x => unchecked((char)(x + 1))),
+                TypeCode.SByte => Specialize<sbyte>(static x => (sbyte)(x + 1), reinterpret),
+                TypeCode.Byte => Specialize<byte>(static x => (byte)(x + 1), reinterpret),
+                TypeCode.Int16 => Specialize<short>(static x => (short)(x + 1), reinterpret),
+                TypeCode.UInt16 => Specialize<ushort>(static x => (ushort)(x + 1), reinterpret),
+                TypeCode.Int32 => Specialize<int>(static x => x + 1, reinterpret),
+                TypeCode.UInt32 => Specialize<uint>(static x => x + 1, reinterpret),
+                TypeCode.Int64 => Specialize<long>(static x => x + 1, reinterpret),
+                TypeCode.UInt64 => Specialize<ulong>(static x => x + 1, reinterpret),
+                TypeCode.Char => Specialize<char>(static x => (char)(x + 1)),
                 TypeCode.Single => Specialize<float>(System.MathF.BitIncrement),
                 TypeCode.Double => Specialize<double>(System.Math.BitIncrement),
                 _ => null
@@ -685,15 +698,15 @@ static class IntervalEngine
 
             return Type.GetTypeCode(type) switch
             {
-                TypeCode.SByte => Specialize<sbyte>(static x => unchecked((sbyte)(x - 1)), reinterpret),
-                TypeCode.Byte => Specialize<byte>(static x => unchecked((byte)(x - 1)), reinterpret),
-                TypeCode.Int16 => Specialize<short>(static x => unchecked((short)(x - 1)), reinterpret),
-                TypeCode.UInt16 => Specialize<ushort>(static x => unchecked((ushort)(x - 1)), reinterpret),
-                TypeCode.Int32 => Specialize<int>(static x => unchecked(x - 1), reinterpret),
-                TypeCode.UInt32 => Specialize<uint>(static x => unchecked(x - 1), reinterpret),
-                TypeCode.Int64 => Specialize<long>(static x => unchecked(x - 1), reinterpret),
-                TypeCode.UInt64 => Specialize<ulong>(static x => unchecked(x - 1), reinterpret),
-                TypeCode.Char => Specialize<char>(static x => unchecked((char)(x - 1))),
+                TypeCode.SByte => Specialize<sbyte>(static x => (sbyte)(x - 1), reinterpret),
+                TypeCode.Byte => Specialize<byte>(static x => (byte)(x - 1), reinterpret),
+                TypeCode.Int16 => Specialize<short>(static x => (short)(x - 1), reinterpret),
+                TypeCode.UInt16 => Specialize<ushort>(static x => (ushort)(x - 1), reinterpret),
+                TypeCode.Int32 => Specialize<int>(static x => x - 1, reinterpret),
+                TypeCode.UInt32 => Specialize<uint>(static x => x - 1, reinterpret),
+                TypeCode.Int64 => Specialize<long>(static x => x - 1, reinterpret),
+                TypeCode.UInt64 => Specialize<ulong>(static x => x - 1, reinterpret),
+                TypeCode.Char => Specialize<char>(static x => (char)(x - 1)),
                 TypeCode.Single => Specialize<float>(System.MathF.BitDecrement),
                 TypeCode.Double => Specialize<double>(System.Math.BitDecrement),
                 _ => null

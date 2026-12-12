@@ -18,6 +18,15 @@ public sealed class IntervalTests : IntervalCoreTests
 
     protected override IInterval<T> NewInterval<T>(IntervalBoundary<T> from, IntervalBoundary<T> to) => new Interval<T>(from, to);
 
+    [TestMethod]
+    public void Interval_Clamp_ScalarConvergence_IncompatibleComparer()
+    {
+        var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
+        var interval = Interval.Exclusive(20, 10, comparer);
+
+        Assert.IsFalse(interval.Clamp(21).HasValue);
+    }
+
     protected override IInterval<T> InfiniteInterval<T>() => Interval.Infinite<T>();
 
     protected override IInterval<T> EmptyInterval<T>() => Interval.Empty<T>();
