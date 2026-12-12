@@ -5,13 +5,16 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
-using System.Collections;
-
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
 /// Provides the abstraction interface for a set of values represented as a union of continuous intervals.
 /// </summary>
+/// <remarks>
+/// This interface defines the common observable representation of an
+/// interval set and serves as an operand contract. Algebraic construction
+/// operations are provided by concrete implementations.
+/// </remarks>
 public interface IIntervalSet : IEmptiable
 {
     /// <summary>
