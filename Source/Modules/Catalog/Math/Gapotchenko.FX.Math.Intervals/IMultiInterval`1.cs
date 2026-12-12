@@ -8,8 +8,12 @@
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Provides a mutable interval set abstraction.
+/// Provides a mutable multi-interval abstraction and its set algebra.
 /// </summary>
+/// <remarks>
+/// Mutating operations preserve the canonical decomposition into non-empty,
+/// mutually disjoint, and maximally coalesced continuous interval components.
+/// </remarks>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
 public interface IMultiInterval<T> : IReadOnlyMultiInterval<T>, ICloneable<IMultiInterval<T>>
 {

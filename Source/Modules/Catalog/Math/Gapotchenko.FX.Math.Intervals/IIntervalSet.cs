@@ -8,12 +8,13 @@
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Provides the abstraction interface for a set of values represented as a union of continuous intervals.
+/// Provides an observable abstraction of an interval set:
+/// a set of values represented as a finite union of continuous intervals.
 /// </summary>
 /// <remarks>
-/// This interface defines the common observable representation of an
-/// interval set and serves as an operand contract. Algebraic construction
-/// operations are provided by concrete implementations.
+/// This foundational interface describes the value and canonical decomposition
+/// of an interval set and serves as an operand contract. Algebraic construction
+/// operations are provided by multi-interval abstractions.
 /// </remarks>
 public interface IIntervalSet : IEmptiable
 {
@@ -27,8 +28,9 @@ public interface IIntervalSet : IEmptiable
     /// ordered by their boundaries in ascending order.
     /// </summary>
     /// <remarks>
-    /// The components are non-empty, mutually disjoint, and maximally coalesced.
-    /// The sequence is empty when the represented set is empty.
+    /// The sequence is finite. Its components are non-empty, mutually disjoint,
+    /// and maximally coalesced. The sequence is empty when the represented set
+    /// is empty.
     /// </remarks>
     IEnumerable<IInterval> Components { get; }
 

@@ -10,8 +10,8 @@ using System.Runtime.CompilerServices;
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Represents an interval set, also known as a multi interval,
-/// as a union of disjoint continuous intervals.
+/// Represents a mutable interval set in multi-interval form:
+/// a finite union of pairwise disjoint continuous intervals.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
 [DebuggerDisplay("{ToString(),nq}")]

@@ -8,8 +8,13 @@
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Provides a read-only interval set abstraction.
+/// Provides a read-only multi-interval abstraction and its set algebra.
 /// </summary>
+/// <remarks>
+/// A multi-interval is an interval set represented as a finite union of
+/// pairwise disjoint continuous intervals. It may have zero or one component;
+/// “multi” describes the construction and does not impose a minimum number of components.
+/// </remarks>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
 public interface IReadOnlyMultiInterval<T> : IIntervalSet<T>
 {
