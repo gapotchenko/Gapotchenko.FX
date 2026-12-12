@@ -203,7 +203,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return
             IntervalBoundaryEngine.CompareBoundaries(interval.From, other.To, comparer) <= 0 &&
@@ -245,7 +245,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return constructor(
             IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 ? interval.From : other.From,
@@ -262,7 +262,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return constructor(
             IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 ? interval.From : other.From,
@@ -278,7 +278,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return
             IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 &&
@@ -294,7 +294,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return
             IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 &&
@@ -310,7 +310,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
         if (cFrom < 0)
@@ -332,7 +332,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalOperations<TValue>
     {
-        ValidateComparerCompatibility(comparer, other, otherParamName);
+        ValidateComparerCompatibility(other, comparer, otherParamName);
 
         int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
         if (cFrom > 0)
@@ -346,8 +346,8 @@ static class IntervalEngine
     }
 
     public static void ValidateComparerCompatibility<TOther, TValue>(
-        IComparer<TValue> comparer,
         in TOther other,
+        IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? paramName = null)
         where TOther : IIntervalSet<TValue>
     {

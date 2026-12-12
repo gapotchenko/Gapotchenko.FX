@@ -158,25 +158,6 @@ static partial class MultiIntervalEngine
             IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, comparer);
     }
 
-    static void ValidateComparerCompatibility<TValue>(
-        IComparer<TValue> comparer,
-        IComparer<TValue> other,
-        string? parameterName)
-    {
-        if (!comparer.Equals(other))
-            throw new ArgumentException("The interval uses an incompatible comparer.", parameterName);
-    }
-
-    static void ValidateOperand<TValue, TIntervalSet>(
-        in TIntervalSet other,
-        IComparer<TValue> comparer,
-        [CallerArgumentExpression(nameof(other))] string? parameterName = null)
-        where TIntervalSet : IIntervalSet<TValue>
-    {
-        if (!comparer.Equals(other.Comparer))
-            throw new ArgumentException("The interval set uses an incompatible comparer.", parameterName);
-    }
-
     static bool IsSameInstance<TValue, TIntervalSet>(MultiInterval<TValue> source, in TIntervalSet other)
         where TIntervalSet : IIntervalSet<TValue>
     {
@@ -225,15 +206,16 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(source, other))
             return source;
 
-        ValidateOperand(other, sourceComparer);
+        IntervalEngine.ValidateComparerCompatibility(other, sourceComparer);
 
         if (other.IsEmpty)
             return source;
 
-        var result = new List<TComponent>();
-        result.AddRange(sourceComponents);
-        AddComponents(result, otherComponents, sourceComparer, backend);
-        return backend.CreateRepresentation(Normalize(result, sourceComparer, backend), sourceComparer);
+        var components = sourceComponents.Concat(
+            ValidateComponents(otherComponents, sourceComparer)
+            .Select(interval => backend.ConstructComponent(interval.From, interval.To, sourceComparer)));
+
+        return backend.CreateRepresentation(Normalize(components, sourceComparer, backend), sourceComparer);
     }
 
     public static MultiInterval<TValue> Intersect<TValue, TComponent, TIntervalSet, TOtherComponent>(
@@ -250,7 +232,7 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(source, other))
             return source;
 
-        ValidateOperand(other, sourceComparer);
+        IntervalEngine.ValidateComparerCompatibility(other, sourceComparer);
 
         if (source.IsEmpty)
             return source;
@@ -296,7 +278,7 @@ static partial class MultiIntervalEngine
         where TIntervalSet : IIntervalSet<TValue>
         where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(other, sourceComparer);
+        IntervalEngine.ValidateComparerCompatibility(other, sourceComparer);
 
         if (source.IsEmpty || other.IsEmpty)
             return source;
@@ -336,8 +318,6 @@ static partial class MultiIntervalEngine
         where TIntervalSet : IIntervalSet<TValue>
         where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(other, comparer);
-
         var union = Union(source, sourceComponents, other, otherComponents, comparer, backend);
         var intersection = Intersect(source, sourceComponents, other, otherComponents, comparer, backend);
         return union.Except(intersection);
@@ -365,7 +345,7 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(source, other))
             return true;
 
-        ValidateOperand(other, comparer);
+        IntervalEngine.ValidateComparerCompatibility(other, comparer);
 
         return AreComponentsSubsetOf(sourceComponents, otherComponents, comparer);
     }
@@ -398,7 +378,7 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(source, other))
             return true;
 
-        ValidateOperand(other, comparer);
+        IntervalEngine.ValidateComparerCompatibility(other, comparer);
 
         return
             AreComponentsSubsetOf(otherComponents, sourceComponents, comparer);
@@ -432,7 +412,7 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(source, other))
             return !source.IsEmpty;
 
-        ValidateOperand(other, comparer);
+        IntervalEngine.ValidateComparerCompatibility(other, comparer);
 
         using var x = sourceComponents.GetEnumerator();
         using var y = ValidateComponents(otherComponents, comparer).GetEnumerator();
@@ -524,27 +504,9 @@ static partial class MultiIntervalEngine
         {
             if (component is null)
                 throw new ArgumentException("The interval sequence contains a null interval.");
-            ValidateComparerCompatibility(comparer, component.Comparer, null);
+            IntervalEngine.ValidateComparerCompatibility(component, comparer, null);
             if (!component.IsEmpty)
                 yield return component;
-        }
-    }
-
-    static void AddComponents<TValue, TComponent, TSource>(
-        List<TComponent> destination,
-        IEnumerable<TSource> source,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TSource : IInterval<TValue>
-    {
-        foreach (var interval in source)
-        {
-            if (interval is null)
-                throw new ArgumentException("The interval sequence contains a null interval.");
-            ValidateComparerCompatibility(comparer, interval.Comparer, null);
-            if (!interval.IsEmpty)
-                destination.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
         }
     }
 

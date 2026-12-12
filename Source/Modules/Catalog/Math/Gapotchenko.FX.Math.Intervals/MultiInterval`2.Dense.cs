@@ -119,7 +119,7 @@ partial class MultiInterval<TValue, TComponent>
                 if (interval is null)
                     throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
                 comparer ??= interval.Comparer;
-                IntervalEngine.ValidateComparerCompatibility(comparer, interval, nameof(intervals));
+                IntervalEngine.ValidateComparerCompatibility(interval, comparer, nameof(intervals));
                 source.Add(interval);
             }
             comparer ??= Comparer<TValue>.Default;
