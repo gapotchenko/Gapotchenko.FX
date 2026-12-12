@@ -142,7 +142,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc cref="Hull(IInterval{T})"/>
     [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public ValueInterval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull<TOther>(other);
+    public ValueInterval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull(other);
 
 #if !TFF_DEFAULT_INTERFACE
     IInterval<T> IIntervalOperations<T>.Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);

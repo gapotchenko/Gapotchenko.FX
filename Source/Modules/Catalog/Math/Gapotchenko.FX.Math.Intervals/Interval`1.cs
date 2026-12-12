@@ -157,7 +157,7 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     /// <inheritdoc cref="Hull(IInterval{T})"/>
     [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public Interval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull<TOther>(other);
+    public Interval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull(other);
 
 #if !TFF_DEFAULT_INTERFACE
     IInterval<T> IIntervalOperations<T>.Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
