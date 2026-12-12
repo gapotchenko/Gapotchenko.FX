@@ -13,7 +13,7 @@ public sealed class IntervalSetTests
     [TestMethod]
     public void IntervalSet_Constructor_Empty()
     {
-        var set = new IntervalSet<int>([]);
+        var set = new IntervalSet<int>();
 
         Assert.IsTrue(set.IsEmpty);
         Assert.IsEmpty(set.Components);
@@ -96,7 +96,7 @@ public sealed class IntervalSetTests
     [TestMethod]
     public void IntervalSet_IsDegenerate()
     {
-        IIntervalSet empty = new IntervalSet<int>([]);
+        IIntervalSet empty = new IntervalSet<int>();
         IIntervalSet singleton = new IntervalSet<int>([Interval.Degenerate(1)]);
         IIntervalSet twoPoints = new IntervalSet<int>(
             [
@@ -282,11 +282,11 @@ public sealed class IntervalSetTests
     public void IntervalSet_InterfaceAlgebra()
     {
         IReadOnlyMultiInterval<int> readOnly = CreateA();
-        IReadOnlyMultiInterval<int> readOnlyResult = readOnly.Union(CreateB());
+        var readOnlyResult = readOnly.Union(CreateB());
         Assert.IsTrue(readOnlyResult.Contains(3));
 
         IMultiInterval<int> mutable = CreateA();
-        IMultiInterval<int> mutableResult = mutable.Union(CreateB());
+        var mutableResult = mutable.Union(CreateB());
         mutableResult.Clear();
         Assert.IsFalse(mutable.IsEmpty);
     }
@@ -294,7 +294,7 @@ public sealed class IntervalSetTests
     [TestMethod]
     public void IntervalSet_Operations_AcceptIntervalView()
     {
-        var set = new IntervalSet<int>([]);
+        var set = new IntervalSet<int>();
 
         set.UnionWith(Interval.Inclusive(1, 3));
 

@@ -66,7 +66,7 @@ partial class EnumerableEx
         }
         else
         {
-            TSource result = defaultValue;
+            var result = defaultValue;
 
             foreach (var i in source)
                 if (predicate == null || predicate(i))

@@ -67,7 +67,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     /// <returns>An instance of an IDictionary that can be used for testing.</returns>
     protected virtual IDictionary NonGenericIDictionaryFactory(int count)
     {
-        IDictionary collection = NonGenericIDictionaryFactory();
+        var collection = NonGenericIDictionaryFactory();
         AddToCollection(collection, count);
         return collection;
     }
@@ -163,7 +163,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
                 IDictionary casted = ((IDictionary)enumerable);
                 if (casted.Count > 0)
                 {
-                    IEnumerator keys = casted.Keys.GetEnumerator();
+                    var keys = casted.Keys.GetEnumerator();
                     keys.MoveNext();
                     casted[keys.Current] = CreateTValue(12);
                     return true;
@@ -178,7 +178,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
                 IDictionary casted = ((IDictionary)enumerable);
                 if (casted.Count > 0)
                 {
-                    IEnumerator keys = casted.Keys.GetEnumerator();
+                    var keys = casted.Keys.GetEnumerator();
                     keys.MoveNext();
                     casted.Remove(keys.Current);
                     return true;
@@ -216,7 +216,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_IsFixedSize_Validity(int count)
     {
-        IDictionary collection = NonGenericIDictionaryFactory(count);
+        var collection = NonGenericIDictionaryFactory(count);
         Assert.Equal(ExpectedIsFixedSize, collection.IsFixedSize);
     }
 
@@ -228,7 +228,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_IsReadOnly_Validity(int count)
     {
-        IDictionary collection = NonGenericIDictionaryFactory(count);
+        var collection = NonGenericIDictionaryFactory(count);
         Assert.Equal(IsReadOnly, collection.IsReadOnly);
     }
 
@@ -240,7 +240,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_ItemGet_NullKey(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         if (!NullAllowed)
         {
             Assert.Throws<ArgumentNullException>(() => dictionary[null]);
@@ -257,7 +257,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_ItemGet_MissingNonNullKey_ThrowsKeyNotFoundException(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         object missingKey = GetNewKey(dictionary);
         Assert.Null(dictionary[missingKey]);
     }
@@ -268,7 +268,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (NullAllowed)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = null;
             if (dictionary.Contains(missingKey))
                 dictionary.Remove(missingKey);
@@ -280,7 +280,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_ItemGet_PresenobjectReturnsCorrecobject(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         foreach (DictionaryEntry pair in dictionary)
         {
             Assert.Equal(pair.Value, dictionary[pair.Key]);
@@ -297,7 +297,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             if (!NullAllowed)
             {
                 Assert.Throws<ArgumentNullException>(() => dictionary[null] = CreateTValue(3));
@@ -317,7 +317,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             Assert.Throws<NotSupportedException>(() => dictionary[missingKey] = CreateTValue(5312));
         }
@@ -329,7 +329,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             dictionary[missingKey] = CreateTValue(543);
             Assert.Equal(count + 1, dictionary.Count);
@@ -342,7 +342,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object existingKey = GetNewKey(dictionary);
             dictionary.Add(existingKey, CreateTValue(5342));
             object newValue = CreateTValue(1234);
@@ -360,7 +360,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Keys_ContainsAllCorrectobjects(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         object[] expected = new object[count];
         dictionary.Keys.CopyTo(expected, 0);
         int i = 0;
@@ -374,8 +374,8 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
-            ICollection keys = dictionary.Keys;
+            var dictionary = NonGenericIDictionaryFactory(count);
+            var keys = dictionary.Keys;
             int previousCount = keys.Count;
             dictionary.Clear();
             if (IDictionary_NonGeneric_Keys_Values_ModifyingTheDictionaryUpdatesTheCollection)
@@ -395,9 +395,9 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
-            ICollection keys = dictionary.Keys;
-            IEnumerator keysEnum = keys.GetEnumerator();
+            var dictionary = NonGenericIDictionaryFactory(count);
+            var keys = dictionary.Keys;
+            var keysEnum = keys.GetEnumerator();
             dictionary.Add(GetNewKey(dictionary), CreateTValue(3432));
             if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : IDictionary_NonGeneric_Keys_Values_ParentDictionaryModifiedInvalidates)
             {
@@ -420,7 +420,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Keys_Enumeration_Reset(int count)
     {
-        IEnumerator enumerator = NonGenericIDictionaryFactory(count).Keys.GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).Keys.GetEnumerator();
         if (IDictionary_NonGeneric_Keys_Values_Enumeration_ResetImplemented)
             enumerator.Reset();
         else
@@ -435,7 +435,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Values_ContainsAllCorrecobjects(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         object[] expected = new object[count];
         dictionary.Values.CopyTo(expected, 0);
         int i = 0;
@@ -449,12 +449,12 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             List<DictionaryEntry> entries = new List<DictionaryEntry>();
 
             foreach (DictionaryEntry pair in dictionary)
                 entries.Add(pair);
-            foreach (DictionaryEntry pair in entries)
+            foreach (var pair in entries)
             {
                 object missingKey = GetNewKey(dictionary);
                 dictionary.Add(missingKey, (pair.Value));
@@ -469,8 +469,8 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
-            ICollection values = dictionary.Values;
+            var dictionary = NonGenericIDictionaryFactory(count);
+            var values = dictionary.Values;
             int previousCount = values.Count;
             dictionary.Clear();
             if (IDictionary_NonGeneric_Keys_Values_ModifyingTheDictionaryUpdatesTheCollection)
@@ -490,9 +490,9 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
-            ICollection values = dictionary.Values;
-            IEnumerator valuesEnum = values.GetEnumerator();
+            var dictionary = NonGenericIDictionaryFactory(count);
+            var values = dictionary.Values;
+            var valuesEnum = values.GetEnumerator();
             dictionary.Add(GetNewKey(dictionary), CreateTValue(3432));
             if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : IDictionary_NonGeneric_Keys_Values_ParentDictionaryModifiedInvalidates)
             {
@@ -516,7 +516,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Values_Enumeration_Reset(int count)
     {
-        IEnumerator enumerator = NonGenericIDictionaryFactory(count).Values.GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).Values.GetEnumerator();
         if (IDictionary_NonGeneric_Keys_Values_Enumeration_ResetImplemented)
             enumerator.Reset();
         else
@@ -533,7 +533,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             Assert.Throws<NotSupportedException>(() => dictionary.Add(CreateTKey(0), CreateTValue(0)));
         }
     }
@@ -542,7 +542,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Add_NullKey_NullValue(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         object missingKey = null;
         object value = null;
         if (NullAllowed && !IsReadOnly)
@@ -561,7 +561,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Add_NullKey_NonNullValue(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         object missingKey = null;
         object value = CreateTValue(1456);
         if (NullAllowed && !IsReadOnly)
@@ -582,7 +582,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             object value = null;
             dictionary.Add(missingKey, value);
@@ -597,7 +597,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             object value = CreateTValue(1342);
             dictionary.Add(missingKey, value);
@@ -612,7 +612,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, CreateTValue(34251));
             Assert.Throws<ArgumentException>(() => dictionary.Add(missingKey, CreateTValue(134)));
@@ -627,7 +627,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Remove_NullKey(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         if (!IsReadOnly)
         {
             if (!NullAllowed)
@@ -650,7 +650,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             foreach (DictionaryEntry entry in dictionary)
             {
                 Assert.Throws<NotSupportedException>(() => dictionary.Remove(entry.Key));
@@ -667,7 +667,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Clear(int count)
     {
-        IDictionary collection = NonGenericIDictionaryFactory(count);
+        var collection = NonGenericIDictionaryFactory(count);
         if (IsReadOnly)
         {
             Assert.Throws<NotSupportedException>(() => collection.Clear());
@@ -700,7 +700,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             Assert.False(dictionary.Contains(missingKey));
         }
@@ -712,7 +712,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (!IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, CreateTValue(34251));
             Assert.True(dictionary.Contains(missingKey));
@@ -723,7 +723,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_Contains_NullKeyNotContainedInDictionary(int count)
     {
-        IDictionary dictionary = NonGenericIDictionaryFactory(count);
+        var dictionary = NonGenericIDictionaryFactory(count);
         if (NullAllowed)
         {
             // returns false
@@ -745,7 +745,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     {
         if (NullAllowed && !IsReadOnly)
         {
-            IDictionary dictionary = NonGenericIDictionaryFactory(count);
+            var dictionary = NonGenericIDictionaryFactory(count);
             object missingKey = null;
             if (!dictionary.Contains(missingKey))
                 dictionary.Add(missingKey, CreateTValue(5341));
@@ -761,7 +761,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_IDictionaryEnumerator_Current_FromStartToFinish(int count)
     {
-        IDictionaryEnumerator enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
         for (int i = 0; i < 2; i++)
         {
             int counter = 0;
@@ -770,7 +770,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
                 object current = enumerator.Current;
                 object key = enumerator.Key;
                 object value = enumerator.Value;
-                DictionaryEntry entry = enumerator.Entry;
+                var entry = enumerator.Entry;
                 Assert.Equal(current, entry);
                 Assert.Equal(key, entry.Key);
                 Assert.Equal(value, entry.Value);
@@ -789,7 +789,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_IDictionaryEnumerator_Reset_BeforeIteration_Support(int count)
     {
-        IDictionaryEnumerator enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
         if (ResetImplemented)
             enumerator.Reset();
         else
@@ -800,7 +800,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_NonGeneric_IDictionaryEnumerator_Current_ReturnsSameValueOnRepeatedCalls(int count)
     {
-        IDictionaryEnumerator enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
         while (enumerator.MoveNext())
         {
             object current = enumerator.Current;
@@ -815,7 +815,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     public virtual void IDictionary_NonGeneric_IDictionaryEnumerator_Current_BeforeFirstMoveNext_UndefinedBehavior(int count)
     {
         object current, key, value, entry;
-        IDictionaryEnumerator enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
         if (Enumerator_Current_UndefinedOperation_Throws)
         {
             Assert.Throws<InvalidOperationException>(() => enumerator.Current);
@@ -837,7 +837,7 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
     public virtual void IDictionary_NonGeneric_IDictionaryEnumerator_Current_AfterEndOfEnumerable_UndefinedBehavior(int count)
     {
         object current, key, value, entry;
-        IDictionaryEnumerator enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
+        var enumerator = NonGenericIDictionaryFactory(count).GetEnumerator();
         while (enumerator.MoveNext()) ;
         if (Enumerator_Current_UndefinedOperation_Throws)
         {
@@ -862,8 +862,8 @@ public abstract partial class IDictionary_NonGeneric_Tests : ICollection_NonGene
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
             object current, key, value, entry;
-            IDictionary enumerable = NonGenericIDictionaryFactory(count);
-            IDictionaryEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIDictionaryFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             if (ModifyEnumerable(enumerable))
             {
                 if (Enumerator_Current_UndefinedOperation_Throws)

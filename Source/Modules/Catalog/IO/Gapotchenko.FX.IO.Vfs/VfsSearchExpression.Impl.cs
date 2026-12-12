@@ -104,7 +104,7 @@ partial struct VfsSearchExpression
             if (expression.Length == 1)
                 return true;
 
-            ReadOnlySpan<char> expressionEnd = expression.Slice(1);
+            var expressionEnd = expression.Slice(1);
 
             // [MS - FSA] 2.1.4.4 Algorithm for Determining if a FileName Is in an Expression
             // https://msdn.microsoft.com/en-us/library/ff469270.aspx

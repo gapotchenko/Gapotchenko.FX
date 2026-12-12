@@ -364,7 +364,7 @@ partial class ReadOnlySpanPolyfills
         // need to skip past all of those here as well, including any that occur at the beginning of the last entry,
         // which is why we enter the loop if remove empty entries is set, even if we've already added enough entries.
         int separatorIndex = 0;
-        Span<Range> destinationMinusOne = destination.Slice(0, destination.Length - 1);
+        var destinationMinusOne = destination.Slice(0, destination.Length - 1);
         while (separatorIndex < separatorList.Length && (rangeCount < destinationMinusOne.Length || !keepEmptyEntries))
         {
             endExclusive = separatorList[separatorIndex];
@@ -600,7 +600,7 @@ partial class ReadOnlySpanPolyfills
             int pos = _pos;
 
             // Workaround for https://github.com/dotnet/runtime/issues/72004
-            Span<T> span = _span;
+            var span = _span;
             if ((uint)pos < (uint)span.Length)
             {
                 span[pos] = item;
@@ -631,7 +631,7 @@ partial class ReadOnlySpanPolyfills
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose()
         {
-            T[]? toReturn = _arrayFromPool;
+            var toReturn = _arrayFromPool;
             if (toReturn != null)
             {
                 _arrayFromPool = null;
@@ -657,10 +657,10 @@ partial class ReadOnlySpanPolyfills
                 nextCapacity = Math.Max(Math.Max(_span.Length + 1, arrayMaxLength), _span.Length);
             }
 
-            T[] array = ArrayPool<T>.Shared.Rent(nextCapacity);
+            var array = ArrayPool<T>.Shared.Rent(nextCapacity);
             _span.CopyTo(array);
 
-            T[]? toReturn = _arrayFromPool;
+            var toReturn = _arrayFromPool;
             _span = _arrayFromPool = array;
             if (toReturn != null)
             {

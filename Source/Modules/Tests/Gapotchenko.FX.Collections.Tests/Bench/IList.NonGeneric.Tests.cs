@@ -35,7 +35,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     /// <returns>An instance of an IList that can be used for testing.</returns>
     protected virtual IList NonGenericIListFactory(int count)
     {
-        IList collection = NonGenericIListFactory();
+        var collection = NonGenericIListFactory();
         AddToCollection(collection, count);
         return collection;
     }
@@ -190,7 +190,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_IsFixedSize_Validity(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         Assert.Equal(ExpectedFixedSize, collection.IsFixedSize);
     }
 
@@ -202,7 +202,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_IsReadOnly_Validity(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         Assert.Equal(IsReadOnly, collection.IsReadOnly);
     }
 
@@ -214,7 +214,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_ItemGet_NegativeIndex_ThrowsException(int count)
     {
-        IList list = NonGenericIListFactory(count);
+        var list = NonGenericIListFactory(count);
         Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[-1]);
         Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[int.MinValue]);
     }
@@ -223,7 +223,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_ItemGet_IndexGreaterThanListCount_ThrowsException(int count)
     {
-        IList list = NonGenericIListFactory(count);
+        var list = NonGenericIListFactory(count);
         Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[count]);
         Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[count + 1]);
     }
@@ -232,7 +232,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_ItemGet_ValidGetWithinListBounds(int count)
     {
-        IList list = NonGenericIListFactory(count);
+        var list = NonGenericIListFactory(count);
         object result;
         Assert.All(Enumerable.Range(0, count), index => result = list[index]);
     }
@@ -247,7 +247,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(0);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[-1] = validAdd);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[int.MinValue] = validAdd);
@@ -261,7 +261,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(0);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[count] = validAdd);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list[count + 1] = validAdd);
@@ -275,7 +275,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (IsReadOnly)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             Assert.Throws<NotSupportedException>(() => list[count / 2] = CreateT(321432));
             Assert.Equal(count, list.Count);
         }
@@ -287,7 +287,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count > 0 && !IsReadOnly)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             list[0] = value;
             Assert.Equal(value, list[0]);
@@ -300,7 +300,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count > 0 && !IsReadOnly && NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             list[0] = value;
             Assert.Equal(value, list[0]);
@@ -313,7 +313,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count > 0 && !IsReadOnly)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             int lastIndex = count > 0 ? count - 1 : 0;
             list[lastIndex] = value;
@@ -327,7 +327,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count > 0 && !IsReadOnly && NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             int lastIndex = count > 0 ? count - 1 : 0;
             list[lastIndex] = value;
@@ -341,7 +341,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count >= 2 && !IsReadOnly && DuplicateValuesAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             list[0] = value;
             list[1] = value;
@@ -358,7 +358,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, value =>
             {
-                IList list = NonGenericIListFactory(count);
+                var list = NonGenericIListFactory(count);
                 Assert.Throws<ArgumentException>(() => list[count / 2] = value);
             });
         }
@@ -374,7 +374,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (NullAllowed && !IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             collection.Add(null);
             Assert.Equal(count + 1, collection.Count);
         }
@@ -388,7 +388,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                IList collection = NonGenericIListFactory(count);
+                var collection = NonGenericIListFactory(count);
                 collection.Add(invalidValue);
                 for (int i = 0; i < count; i++)
                     collection.Add(CreateT(i));
@@ -405,7 +405,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                IList collection = NonGenericIListFactory(0);
+                var collection = NonGenericIListFactory(0);
                 collection.Add(invalidValue);
                 for (int i = 0; i < count; i++)
                     collection.Add(CreateT(i));
@@ -422,7 +422,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                IList collection = NonGenericIListFactory(count);
+                var collection = NonGenericIListFactory(count);
                 collection.Add(invalidValue);
                 Assert.Equal(count, collection.Count);
             });
@@ -437,7 +437,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             if (DuplicateValuesAllowed)
             {
-                IList collection = NonGenericIListFactory(count);
+                var collection = NonGenericIListFactory(count);
                 object duplicateValue = CreateT(700);
                 collection.Add(duplicateValue);
                 collection.Add(duplicateValue);
@@ -452,7 +452,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             collection.Clear();
             AddToCollection(collection, 5);
             Assert.Equal(5, collection.Count);
@@ -466,7 +466,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize)
         {
             int seed = 840;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object[] items = new object[count];
             collection.CopyTo(items, 0);
             object toAdd = CreateT(seed++);
@@ -489,7 +489,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object[] arr = new object[count];
             collection.CopyTo(arr, 0);
             for (int i = 0; i < count; i++)
@@ -505,7 +505,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (IsReadOnly || ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             Assert.Throws<NotSupportedException>(() => collection.Add(CreateT(0)));
             Assert.Equal(count, collection.Count);
         }
@@ -518,7 +518,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize)
         {
             int seed = 840;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object toAdd = CreateT(seed++);
             while (collection.Contains(toAdd))
                 toAdd = CreateT(seed++);
@@ -536,7 +536,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_Clear(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         if (IsReadOnly || ExpectedFixedSize)
         {
             Assert.Throws<NotSupportedException>(() => collection.Clear());
@@ -557,7 +557,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_Contains_ValidValueOnCollectionNotContainingThatValue(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         int seed = 4315;
         object item = CreateT(seed++);
         while (collection.Contains(item))
@@ -569,7 +569,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_IList_NonGeneric_Contains_ValidValueOnCollectionContainingThatValue(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         foreach (object item in collection)
             Assert.True(collection.Contains(item));
     }
@@ -578,7 +578,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_Contains_NullOnCollectionNotContainingNull(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         if (NullAllowed)
             Assert.False(collection.Contains(null));
     }
@@ -587,7 +587,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_Contains_NullOnCollectionContainingNull(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         if (NullAllowed && !IsReadOnly && !ExpectedFixedSize)
         {
             collection.Add(null);
@@ -601,7 +601,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (DuplicateValuesAllowed && !IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object item = CreateT(12);
             collection.Add(item);
             collection.Add(item);
@@ -613,7 +613,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     [MemberData(nameof(ValidCollectionSizes))]
     public void IList_NonGeneric_Contains_InvalidValue_ThrowsArgumentException(int count)
     {
-        IList collection = NonGenericIListFactory(count);
+        var collection = NonGenericIListFactory(count);
         Assert.All(InvalidValues, invalidValue =>
             Assert.Throws<ArgumentException>(() => collection.Contains(invalidValue))
         );
@@ -629,7 +629,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             if (list.Contains(value))
             {
@@ -647,7 +647,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (count > 0 && NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             if (!list.Contains(value))
             {
@@ -666,7 +666,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (count > 0 && !IsReadOnly && !ExpectedFixedSize && DuplicateValuesAllowed)
         {
             // IndexOf should always return the lowest index for which a matching element is found
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(12345);
             list[0] = value;
             list[count / 2] = value;
@@ -679,7 +679,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     public void IList_NonGeneric_IndexOf_EachValueNoDuplicates(int count)
     {
         // Assumes no duplicate elements contained in the list returned by NonGenericIListFactory
-        IList list = NonGenericIListFactory(count);
+        var list = NonGenericIListFactory(count);
         Assert.All(Enumerable.Range(0, count), index =>
         {
             Assert.Equal(index, list.IndexOf(list[index]));
@@ -694,7 +694,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, value =>
             {
-                IList list = NonGenericIListFactory(count);
+                var list = NonGenericIListFactory(count);
                 Assert.Throws<ArgumentException>(() => list.IndexOf(value));
             });
         }
@@ -706,7 +706,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
 
             object[] arr = new object[count];
             list.CopyTo(arr, 0);
@@ -732,7 +732,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(0);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.Insert(-1, validAdd));
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.Insert(int.MinValue, validAdd));
@@ -747,7 +747,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(12350);
             list.Insert(count, validAdd);
             Assert.Equal(count + 1, list.Count);
@@ -761,7 +761,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (IsReadOnly || ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             Assert.Throws<NotSupportedException>(() => list.Insert(count / 2, CreateT(321432)));
             Assert.Equal(count, list.Count);
         }
@@ -773,7 +773,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             list.Insert(0, value);
             Assert.Equal(value, list[0]);
@@ -787,7 +787,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize && NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             list.Insert(0, value);
             Assert.Equal(value, list[0]);
@@ -801,7 +801,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             int lastIndex = count > 0 ? count - 1 : 0;
             list.Insert(lastIndex, value);
@@ -816,7 +816,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize && NullAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = null;
             int lastIndex = count > 0 ? count - 1 : 0;
             list.Insert(lastIndex, value);
@@ -831,7 +831,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize && DuplicateValuesAllowed)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(123452);
             list.Insert(0, value);
             list.Insert(1, value);
@@ -849,7 +849,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         {
             Assert.All(InvalidValues, value =>
             {
-                IList list = NonGenericIListFactory(count);
+                var list = NonGenericIListFactory(count);
                 Assert.Throws<ArgumentException>(() => list.Insert(count / 2, value));
             });
         }
@@ -865,7 +865,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (IsReadOnly || ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             Assert.Throws<NotSupportedException>(() => collection.Remove(CreateT(34543)));
         }
     }
@@ -877,7 +877,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize && NullAllowed && !Enumerable.Contains(InvalidValues, null))
         {
             int seed = count * 21;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object value = null;
             while (collection.Contains(value))
             {
@@ -896,7 +896,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize)
         {
             int seed = count * 251;
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object value = CreateT(seed++);
             while (list.Contains(value) || Enumerable.Contains(InvalidValues, value))
                 value = CreateT(seed++);
@@ -920,7 +920,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize && NullAllowed && !Enumerable.Contains(InvalidValues, null))
         {
             int seed = count * 21;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object value = null;
             if (!collection.Contains(value))
             {
@@ -939,7 +939,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize)
         {
             int seed = count * 251;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object value = CreateT(seed++);
             if (!collection.Contains(value))
             {
@@ -958,7 +958,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
         if (!IsReadOnly && !ExpectedFixedSize && DuplicateValuesAllowed)
         {
             int seed = count * 90;
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object value = CreateT(seed++);
             collection.Add(value);
             collection.Add(value);
@@ -975,7 +975,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             object[] arr = new object[count];
             collection.CopyTo(arr, 0);
             Assert.All(arr, value =>
@@ -992,7 +992,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
+            var collection = NonGenericIListFactory(count);
             Assert.All(InvalidValues, value =>
             {
                 Assert.Throws<ArgumentException>(() => collection.Remove(value));
@@ -1011,7 +1011,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(0);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.RemoveAt(-1));
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.RemoveAt(int.MinValue));
@@ -1025,7 +1025,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             object validAdd = CreateT(0);
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.RemoveAt(count));
             Assert.Throws(IList_NonGeneric_Item_InvalidIndex_ThrowType, () => list.RemoveAt(count + 1));
@@ -1039,7 +1039,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             Assert.Throws<NotSupportedException>(() => list.RemoveAt(count / 2));
             Assert.Equal(count, list.Count);
         }
@@ -1051,7 +1051,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             Assert.Equal(count, list.Count);
             Assert.All(Enumerable.Range(0, count).Reverse(), index =>
             {
@@ -1067,7 +1067,7 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList list = NonGenericIListFactory(count);
+            var list = NonGenericIListFactory(count);
             Assert.All(Enumerable.Range(0, count), index =>
             {
                 list.RemoveAt(0);
@@ -1087,8 +1087,8 @@ public abstract class IList_NonGeneric_Tests : ICollection_NonGeneric_Tests
     {
         if (!IsReadOnly && !ExpectedFixedSize)
         {
-            IList collection = NonGenericIListFactory(count);
-            IEnumerator enumerator = collection.GetEnumerator();
+            var collection = NonGenericIListFactory(count);
+            var enumerator = collection.GetEnumerator();
             while (enumerator.MoveNext()) ; // Go to end of enumerator
 
             if (Enumerator_Current_UndefinedOperation_Throws)

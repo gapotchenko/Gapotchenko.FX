@@ -137,7 +137,7 @@ static class ProcessMemory
         long resultLength = 0;
         int result;
 
-        IntPtr hMemInfo = Marshal.AllocHGlobal(memInfoLength + memInfoAlign * 2);
+        var hMemInfo = Marshal.AllocHGlobal(memInfoLength + memInfoAlign * 2);
         try
         {
             // Align to 64 bits.

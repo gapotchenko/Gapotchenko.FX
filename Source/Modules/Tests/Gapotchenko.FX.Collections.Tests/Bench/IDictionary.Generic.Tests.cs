@@ -43,7 +43,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     /// <returns>An instance of an IDictionary{TKey, TValue} that can be used for testing.</returns>
     protected virtual IDictionary<TKey, TValue> GenericIDictionaryFactory(int count)
     {
-        IDictionary<TKey, TValue> collection = GenericIDictionaryFactory();
+        var collection = GenericIDictionaryFactory();
         AddToCollection(collection, count);
         return collection;
     }
@@ -68,7 +68,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     protected TKey GetNewKey(IDictionary<TKey, TValue> dictionary)
     {
         int seed = 840;
-        TKey missingKey = CreateTKey(seed++);
+        var missingKey = CreateTKey(seed++);
         while (dictionary.ContainsKey(missingKey) || missingKey.Equals(default(TKey)))
             missingKey = CreateTKey(seed++);
         return missingKey;
@@ -142,7 +142,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
         int initialCount = casted.Count;
         while ((casted.Count - initialCount) < numberOfItemsToAdd)
         {
-            KeyValuePair<TKey, TValue> toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (casted.ContainsKey(toAdd.Key) || Enumerable.Contains(InvalidValues, toAdd))
                 toAdd = CreateT(seed++);
             collection.Add(toAdd);
@@ -189,7 +189,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
                 IDictionary<TKey, TValue> casted = ((IDictionary<TKey, TValue>)enumerable);
                 if (casted.Count() > 0)
                 {
-                    IEnumerator<TKey> keys = casted.Keys.GetEnumerator();
+                    var keys = casted.Keys.GetEnumerator();
                     keys.MoveNext();
                     casted[keys.Current] = CreateTValue(12);
                     return true;
@@ -204,7 +204,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
                 IDictionary<TKey, TValue> casted = ((IDictionary<TKey, TValue>)enumerable);
                 if (casted.Count() > 0)
                 {
-                    IEnumerator<TKey> keys = casted.Keys.GetEnumerator();
+                    var keys = casted.Keys.GetEnumerator();
                     keys.MoveNext();
                     casted.Remove(keys.Current);
                     return true;
@@ -261,14 +261,14 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             if (!DefaultValueAllowed)
             {
                 Assert.Throws<ArgumentNullException>(() => dictionary[default(TKey)]);
             }
             else
             {
-                TValue value = CreateTValue(3452);
+                var value = CreateTValue(3452);
                 dictionary[default(TKey)] = value;
                 Assert.Equal(value, dictionary[default(TKey)]);
             }
@@ -279,8 +279,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_ItemGet_MissingNonDefaultKey_ThrowsKeyNotFoundException(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        TKey missingKey = GetNewKey(dictionary);
+        var dictionary = GenericIDictionaryFactory(count);
+        var missingKey = GetNewKey(dictionary);
         Assert.Throws<KeyNotFoundException>(() => dictionary[missingKey]);
     }
 
@@ -290,7 +290,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (DefaultValueAllowed)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             TKey missingKey = default(TKey);
             while (dictionary.ContainsKey(missingKey))
                 dictionary.Remove(missingKey);
@@ -302,8 +302,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_ItemGet_PresentKeyReturnsCorrectValue(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        foreach (KeyValuePair<TKey, TValue> pair in dictionary)
+        var dictionary = GenericIDictionaryFactory(count);
+        foreach (var pair in dictionary)
         {
             Assert.Equal(pair.Value, dictionary[pair.Key]);
         }
@@ -319,14 +319,14 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             if (!DefaultValueAllowed)
             {
                 Assert.Throws<ArgumentNullException>(() => dictionary[default(TKey)] = CreateTValue(3));
             }
             else
             {
-                TValue value = CreateTValue(3452);
+                var value = CreateTValue(3452);
                 dictionary[default(TKey)] = value;
                 Assert.Equal(value, dictionary[default(TKey)]);
             }
@@ -339,8 +339,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             Assert.Throws<NotSupportedException>(() => dictionary[missingKey] = CreateTValue(5312));
         }
     }
@@ -351,8 +351,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             dictionary[missingKey] = CreateTValue(543);
             Assert.Equal(count + 1, dictionary.Count);
         }
@@ -364,10 +364,10 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey existingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var existingKey = GetNewKey(dictionary);
             dictionary.Add(existingKey, CreateTValue(5342));
-            TValue newValue = CreateTValue(1234);
+            var newValue = CreateTValue(1234);
             dictionary[existingKey] = newValue;
             Assert.Equal(count + 1, dictionary.Count);
             Assert.Equal(newValue, dictionary[existingKey]);
@@ -382,8 +382,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Keys_ContainsAllCorrectKeys(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        IEnumerable<TKey> expected = dictionary.Select((pair) => pair.Key);
+        var dictionary = GenericIDictionaryFactory(count);
+        var expected = dictionary.Select((pair) => pair.Key);
         Assert.True(expected.SequenceEqual(dictionary.Keys));
     }
 
@@ -393,8 +393,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            ICollection<TKey> keys = dictionary.Keys;
+            var dictionary = GenericIDictionaryFactory(count);
+            var keys = dictionary.Keys;
             int previousCount = keys.Count;
             if (count > 0)
                 Assert.NotEmpty(keys);
@@ -416,9 +416,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            ICollection<TKey> keys = dictionary.Keys;
-            IEnumerator<TKey> keysEnum = keys.GetEnumerator();
+            var dictionary = GenericIDictionaryFactory(count);
+            var keys = dictionary.Keys;
+            var keysEnum = keys.GetEnumerator();
             dictionary.Add(GetNewKey(dictionary), CreateTValue(3432));
             if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : IDictionary_Generic_Keys_Values_Enumeration_ThrowsInvalidOperation_WhenParentModified)
             {
@@ -440,8 +440,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Keys_IsReadOnly(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        ICollection<TKey> keys = dictionary.Keys;
+        var dictionary = GenericIDictionaryFactory(count);
+        var keys = dictionary.Keys;
         Assert.True(keys.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => keys.Add(CreateTKey(11)));
         Assert.Throws<NotSupportedException>(() => keys.Clear());
@@ -452,9 +452,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Keys_Enumeration_Reset(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        ICollection<TKey> keys = dictionary.Keys;
-        IEnumerator<TKey> enumerator = keys.GetEnumerator();
+        var dictionary = GenericIDictionaryFactory(count);
+        var keys = dictionary.Keys;
+        var enumerator = keys.GetEnumerator();
         if (IDictionary_Generic_Keys_Values_Enumeration_ResetImplemented)
             enumerator.Reset();
         else
@@ -469,8 +469,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Values_ContainsAllCorrectValues(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        IEnumerable<TValue> expected = dictionary.Select((pair) => pair.Value);
+        var dictionary = GenericIDictionaryFactory(count);
+        var expected = dictionary.Select((pair) => pair.Value);
         Assert.True(expected.SequenceEqual(dictionary.Values));
     }
 
@@ -480,11 +480,11 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             int seed = 431;
-            foreach (KeyValuePair<TKey, TValue> pair in dictionary.ToList())
+            foreach (var pair in dictionary.ToList())
             {
-                TKey missingKey = CreateTKey(seed++);
+                var missingKey = CreateTKey(seed++);
                 while (dictionary.ContainsKey(missingKey))
                     missingKey = CreateTKey(seed++);
                 dictionary.Add(missingKey, pair.Value);
@@ -497,8 +497,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Values_ModifyingTheDictionaryUpdatesTheCollection(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        ICollection<TValue> values = dictionary.Values;
+        var dictionary = GenericIDictionaryFactory(count);
+        var values = dictionary.Values;
         int previousCount = values.Count;
         if (count > 0)
             Assert.NotEmpty(values);
@@ -523,9 +523,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            ICollection<TValue> values = dictionary.Values;
-            IEnumerator<TValue> valuesEnum = values.GetEnumerator();
+            var dictionary = GenericIDictionaryFactory(count);
+            var values = dictionary.Values;
+            var valuesEnum = values.GetEnumerator();
             dictionary.Add(GetNewKey(dictionary), CreateTValue(3432));
             if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : IDictionary_Generic_Keys_Values_Enumeration_ThrowsInvalidOperation_WhenParentModified)
             {
@@ -547,8 +547,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Values_IsReadOnly(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        ICollection<TValue> values = dictionary.Values;
+        var dictionary = GenericIDictionaryFactory(count);
+        var values = dictionary.Values;
         Assert.True(values.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => values.Add(CreateTValue(11)));
         Assert.Throws<NotSupportedException>(() => values.Clear());
@@ -559,9 +559,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Values_Enumeration_Reset(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        ICollection<TValue> values = dictionary.Values;
-        IEnumerator<TValue> enumerator = values.GetEnumerator();
+        var dictionary = GenericIDictionaryFactory(count);
+        var values = dictionary.Values;
+        var enumerator = values.GetEnumerator();
         if (IDictionary_Generic_Keys_Values_Enumeration_ResetImplemented)
             enumerator.Reset();
         else
@@ -578,7 +578,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             Assert.Throws<NotSupportedException>(() => dictionary.Add(CreateTKey(0), CreateTValue(0)));
         }
     }
@@ -587,7 +587,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Add_DefaultKey_DefaultValue(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+        var dictionary = GenericIDictionaryFactory(count);
         TKey missingKey = default(TKey);
         TValue value = default(TValue);
         if (DefaultValueAllowed && !IsReadOnly)
@@ -606,9 +606,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_Add_DefaultKey_NonDefaultValue(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+        var dictionary = GenericIDictionaryFactory(count);
         TKey missingKey = default(TKey);
-        TValue value = CreateTValue(1456);
+        var value = CreateTValue(1456);
         if (DefaultValueAllowed && !IsReadOnly)
         {
             dictionary.Add(missingKey, value);
@@ -627,8 +627,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             TValue value = default(TValue);
             dictionary.Add(missingKey, value);
             Assert.Equal(count + 1, dictionary.Count);
@@ -642,9 +642,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
-            TValue value = CreateTValue(1342);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
+            var value = CreateTValue(1342);
             dictionary.Add(missingKey, value);
             Assert.Equal(count + 1, dictionary.Count);
             Assert.Equal(value, dictionary[missingKey]);
@@ -657,9 +657,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             int seed = 321;
-            TValue duplicate = CreateTValue(seed++);
+            var duplicate = CreateTValue(seed++);
             while (dictionary.Values.Contains(duplicate))
                 duplicate = CreateTValue(seed++);
             dictionary.Add(GetNewKey(dictionary), duplicate);
@@ -674,8 +674,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, CreateTValue(34251));
             Assert.Throws<ArgumentException>(() => dictionary.Add(missingKey, CreateTValue(134)));
         }
@@ -687,7 +687,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(new EqualityComparerConstantHashCode<TKey>(EqualityComparer<TKey>.Default));
+            var dictionary = GenericIDictionaryFactory(new EqualityComparerConstantHashCode<TKey>(EqualityComparer<TKey>.Default));
             if (dictionary != null)
             {
                 AddToCollection(dictionary, count);
@@ -706,8 +706,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             Assert.False(dictionary.ContainsKey(missingKey));
         }
     }
@@ -718,8 +718,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, CreateTValue(34251));
             Assert.True(dictionary.ContainsKey(missingKey));
         }
@@ -729,7 +729,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_ContainsKey_DefaultKeyNotContainedInDictionary(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+        var dictionary = GenericIDictionaryFactory(count);
         if (DefaultValueAllowed)
         {
             // returns false
@@ -751,7 +751,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (DefaultValueAllowed && !IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             TKey missingKey = default(TKey);
             if (!dictionary.ContainsKey(missingKey))
                 dictionary.Add(missingKey, CreateTValue(5341));
@@ -769,7 +769,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             Assert.Throws<NotSupportedException>(() => dictionary.Remove(CreateTKey(0)));
         }
     }
@@ -780,7 +780,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             Assert.All(dictionary.Keys.ToList(), key =>
             {
                 Assert.True(dictionary.Remove(key));
@@ -795,8 +795,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             Assert.False(dictionary.Remove(missingKey));
             Assert.Equal(count, dictionary.Count);
         }
@@ -808,8 +808,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, CreateTValue(34251));
             Assert.True(dictionary.Remove(missingKey));
             Assert.Equal(count, dictionary.Count);
@@ -822,7 +822,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             if (DefaultValueAllowed)
             {
                 TKey missingKey = default(TKey);
@@ -844,7 +844,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (DefaultValueAllowed && !IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             TKey missingKey = default(TKey);
             dictionary.TryAdd(missingKey, CreateTValue(5341));
             Assert.True(dictionary.Remove(missingKey));
@@ -862,11 +862,11 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
             return;
         }
 
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory();
+        var dictionary = GenericIDictionaryFactory();
 
         // If TKey or TValue is a value type, the test will be meaningless for that part of it,
         // but it will still pass.
-        KeyValuePair<WeakReference<object>, WeakReference<object>> wr = PopulateAndRemove(dictionary, useRemove);
+        var wr = PopulateAndRemove(dictionary, useRemove);
         Assert.True(SpinWait.SpinUntil(() =>
         {
             GC.Collect();
@@ -879,7 +879,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
         KeyValuePair<WeakReference<object>, WeakReference<object>> PopulateAndRemove(IDictionary<TKey, TValue> collection, bool useRemove)
         {
             AddToCollection(collection, 1);
-            KeyValuePair<TKey, TValue> item = collection.First();
+            var item = collection.First();
 
             if (useRemove)
             {
@@ -904,9 +904,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_TryGetValue_ValidKeyNotContainedInDictionary(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        TKey missingKey = GetNewKey(dictionary);
-        TValue value = CreateTValue(5123);
+        var dictionary = GenericIDictionaryFactory(count);
+        var missingKey = GetNewKey(dictionary);
+        var value = CreateTValue(5123);
         TValue outValue;
         Assert.False(dictionary.TryGetValue(missingKey, out outValue));
     }
@@ -918,9 +918,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
-            TValue value = CreateTValue(5123);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
+            var value = CreateTValue(5123);
             TValue outValue;
             dictionary.TryAdd(missingKey, value);
             Assert.True(dictionary.TryGetValue(missingKey, out outValue));
@@ -933,7 +933,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void IDictionary_Generic_TryGetValue_DefaultKeyNotContainedInDictionary(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+        var dictionary = GenericIDictionaryFactory(count);
         TValue outValue;
         if (DefaultValueAllowed)
         {
@@ -955,9 +955,9 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (DefaultValueAllowed && !IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+            var dictionary = GenericIDictionaryFactory(count);
             TKey missingKey = default(TKey);
-            TValue value = CreateTValue(5123);
+            var value = CreateTValue(5123);
             TValue outValue;
             dictionary.TryAdd(missingKey, value);
             Assert.True(dictionary.TryGetValue(missingKey, out outValue));
@@ -976,8 +976,8 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
             dictionary.Add(missingKey, default(TValue));
             Assert.True(dictionary.Contains(new KeyValuePair<TKey, TValue>(missingKey, default(TValue))));
         }
@@ -989,10 +989,10 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
-            TValue present = CreateTValue(324);
-            TValue missing = CreateTValue(5612);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
+            var present = CreateTValue(324);
+            var missing = CreateTValue(5612);
             while (present.Equals(missing))
                 missing = CreateTValue(5612);
             dictionary.Add(missingKey, present);
@@ -1006,10 +1006,10 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     {
         if (!IsReadOnly)
         {
-            IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-            TKey missingKey = GetNewKey(dictionary);
-            TValue present = CreateTValue(324);
-            TValue missing = CreateTValue(5612);
+            var dictionary = GenericIDictionaryFactory(count);
+            var missingKey = GetNewKey(dictionary);
+            var present = CreateTValue(324);
+            var missing = CreateTValue(5612);
             while (present.Equals(missing))
                 missing = CreateTValue(5612);
             dictionary.Add(missingKey, present);
@@ -1025,7 +1025,7 @@ public abstract partial class IDictionary_Generic_Tests<TKey, TValue> : ICollect
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_NonGeneric_CopyTo(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
+        var dictionary = GenericIDictionaryFactory(count);
         KeyValuePair<TKey, TValue>[] array = new KeyValuePair<TKey, TValue>[count];
         object[] objarray = new object[count];
         dictionary.CopyTo(array, 0);

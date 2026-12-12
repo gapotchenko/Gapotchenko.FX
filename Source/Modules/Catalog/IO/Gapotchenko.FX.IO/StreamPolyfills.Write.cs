@@ -84,7 +84,7 @@ partial class StreamPolyfills
 #if TFF_STREAM_SPAN
         return stream.WriteAsync(buffer, cancellationToken);
 #else
-        if (MemoryMarshal.TryGetArray(buffer, out ArraySegment<byte> array))
+        if (MemoryMarshal.TryGetArray(buffer, out var array))
             return new(stream.WriteAsync(array.Array!, array.Offset, array.Count, cancellationToken));
         else
             return CoreImpl(stream, buffer, cancellationToken);

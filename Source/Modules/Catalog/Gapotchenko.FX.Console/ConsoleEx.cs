@@ -56,7 +56,7 @@ public static class ConsoleEx
 #endif
     static bool IsUnicodeConsoleFont()
     {
-        IntPtr handle = NativeMethods.GetStdHandle(NativeMethods.STD_OUTPUT_HANDLE);
+        var handle = NativeMethods.GetStdHandle(NativeMethods.STD_OUTPUT_HANDLE);
         if (handle == NativeMethods.INVALID_HANDLE_VALUE)
             return false;
 

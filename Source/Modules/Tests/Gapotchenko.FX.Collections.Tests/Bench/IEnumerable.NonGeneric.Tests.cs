@@ -117,12 +117,12 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [Fact]
     public void IEnumerable_NonGeneric_GetEnumerator_EmptyCollection_UsesSingleton()
     {
-        IEnumerable enumerable = NonGenericIEnumerableFactory(0);
+        var enumerable = NonGenericIEnumerableFactory(0);
 
-        IEnumerator enumerator1 = enumerable.GetEnumerator();
+        var enumerator1 = enumerable.GetEnumerator();
         try
         {
-            IEnumerator enumerator2 = enumerable.GetEnumerator();
+            var enumerator2 = enumerable.GetEnumerator();
             try
             {
                 Assert.Equal(Enumerator_Empty_UsesSingletonInstance, ReferenceEquals(enumerator1, enumerator2));
@@ -142,7 +142,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_NonGeneric_GetEnumerator_NoExceptionsWhileGetting(int count)
     {
-        IEnumerable enumerable = NonGenericIEnumerableFactory(count);
+        var enumerable = NonGenericIEnumerableFactory(count);
         Assert.NotNull(enumerable.GetEnumerator());
     }
 
@@ -151,7 +151,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     public void IEnumerable_NonGeneric_GetEnumerator_ReturnsUniqueEnumerator(int count)
     {
         //Tests that the enumerators returned by GetEnumerator operate independently of one another
-        IEnumerable enumerable = NonGenericIEnumerableFactory(count);
+        var enumerable = NonGenericIEnumerableFactory(count);
         int iterations = 0;
         foreach (object item in enumerable)
             foreach (object item2 in enumerable)
@@ -169,7 +169,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     public void IEnumerable_NonGeneric_Enumerator_MoveNext_FromStartToFinish(int count)
     {
         int iterations = 0;
-        IEnumerator enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
         while (enumerator.MoveNext())
             iterations++;
         Assert.Equal(count, iterations);
@@ -180,7 +180,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_NonGeneric_Enumerator_MoveNext_AfterEndOfCollection(int count)
     {
-        IEnumerator enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
         for (int i = 0; i < count; i++)
             enumerator.MoveNext();
         Assert.False(enumerator.MoveNext());
@@ -193,8 +193,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             if (ModifyEnumerable(enumerable))
             {
                 if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : Enumerator_ModifiedDuringEnumeration_ThrowsInvalidOperationException)
@@ -215,8 +215,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
 
             for (int i = 0; i < count / 2; i++)
                 enumerator.MoveNext();
@@ -241,8 +241,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             while (enumerator.MoveNext()) ;
             if (ModifyEnumerable(enumerable))
             {
@@ -266,7 +266,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_NonGeneric_Enumerator_Current_FromStartToFinish(int count)
     {
-        IEnumerator enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
         object current;
         while (enumerator.MoveNext())
             current = enumerator.Current;
@@ -276,7 +276,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_NonGeneric_Enumerator_Current_ReturnsSameValueOnRepeatedCalls(int count)
     {
-        IEnumerator enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
         while (enumerator.MoveNext())
         {
             object current = enumerator.Current;
@@ -292,7 +292,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         // Ensures that the elements returned from enumeration are exactly the same collection of
         // elements returned from a previous enumeration
-        IEnumerable enumerable = NonGenericIEnumerableFactory(count);
+        var enumerable = NonGenericIEnumerableFactory(count);
         Dictionary<object, int> firstValues = new Dictionary<object, int>(count);
         Dictionary<object, int> secondValues = new Dictionary<object, int>(count);
         foreach (object item in enumerable)
@@ -309,8 +309,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     public virtual void Enumerator_Current_BeforeFirstMoveNext_UndefinedBehavior(int count)
     {
         object current;
-        IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-        IEnumerator enumerator = enumerable.GetEnumerator();
+        var enumerable = NonGenericIEnumerableFactory(count);
+        var enumerator = enumerable.GetEnumerator();
         if (Enumerator_Current_UndefinedOperation_Throws)
             Assert.Throws<InvalidOperationException>(() => enumerator.Current);
         else
@@ -322,8 +322,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     public virtual void Enumerator_Current_AfterEndOfEnumerable_UndefinedBehavior(int count)
     {
         object current;
-        IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-        IEnumerator enumerator = enumerable.GetEnumerator();
+        var enumerable = NonGenericIEnumerableFactory(count);
+        var enumerator = enumerable.GetEnumerator();
         while (enumerator.MoveNext()) ;
         if (Enumerator_Current_UndefinedOperation_Throws)
             Assert.Throws<InvalidOperationException>(() => enumerator.Current);
@@ -338,8 +338,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
             object current;
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             if (ModifyEnumerable(enumerable))
             {
                 if (Enumerator_Current_UndefinedOperation_Throws)
@@ -358,7 +358,7 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_NonGeneric_Enumerator_Reset_BeforeIteration_Support(int count)
     {
-        IEnumerator enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = NonGenericIEnumerableFactory(count).GetEnumerator();
         if (ResetImplemented)
             enumerator.Reset();
         else
@@ -371,8 +371,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             if (ModifyEnumerable(enumerable))
             {
                 if (count == 0 ? Enumerator_Empty_ModifiedDuringEnumeration_ThrowsInvalidOperationException : Enumerator_ModifiedDuringEnumeration_ThrowsInvalidOperationException)
@@ -393,8 +393,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
 
             for (int i = 0; i < count / 2; i++)
                 enumerator.MoveNext();
@@ -419,8 +419,8 @@ public abstract partial class IEnumerable_NonGeneric_Tests : TestBase
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable enumerable = NonGenericIEnumerableFactory(count);
-            IEnumerator enumerator = enumerable.GetEnumerator();
+            var enumerable = NonGenericIEnumerableFactory(count);
+            var enumerator = enumerable.GetEnumerator();
             while (enumerator.MoveNext()) ;
             if (ModifyEnumerable(enumerable))
             {

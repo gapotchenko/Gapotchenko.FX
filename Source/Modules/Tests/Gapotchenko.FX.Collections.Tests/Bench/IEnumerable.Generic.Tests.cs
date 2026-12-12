@@ -125,9 +125,9 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
         Action<IEnumerator<T>, T[], int> testCode,
         int iters = 3)
     {
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(32);
-        T[] items = enumerable.ToArray();
-        IEnumerator<T> enumerator = enumerable.GetEnumerator();
+        var enumerable = GenericIEnumerableFactory(32);
+        var items = enumerable.ToArray();
+        var enumerator = enumerable.GetEnumerator();
         for (int i = 0; i < iters; i++)
         {
             testCode(enumerator, items, i);
@@ -325,10 +325,10 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         IEnumerable enumerable = GenericIEnumerableFactory(0);
 
-        IEnumerator enumerator1 = enumerable.GetEnumerator();
+        var enumerator1 = enumerable.GetEnumerator();
         try
         {
-            IEnumerator enumerator2 = enumerable.GetEnumerator();
+            var enumerator2 = enumerable.GetEnumerator();
             try
             {
                 Assert.Equal(Enumerator_Empty_UsesSingletonInstance, ReferenceEquals(enumerator1, enumerator2));
@@ -348,7 +348,7 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_Generic_GetEnumerator_NoExceptionsWhileGetting(int count)
     {
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
+        var enumerable = GenericIEnumerableFactory(count);
         enumerable.GetEnumerator().Dispose();
     }
 
@@ -357,11 +357,11 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     public void IEnumerable_Generic_GetEnumerator_ReturnsUniqueEnumerator(int count)
     {
         //Tests that the enumerators returned by GetEnumerator operate independently of one another
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
+        var enumerable = GenericIEnumerableFactory(count);
         int iterations = 0;
-        foreach (T item in enumerable)
-            foreach (T item2 in enumerable)
-                foreach (T item3 in enumerable)
+        foreach (var item in enumerable)
+            foreach (var item2 in enumerable)
+                foreach (var item3 in enumerable)
                     iterations++;
         Assert.Equal(count * count * count, iterations);
     }
@@ -375,7 +375,7 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     public void IEnumerable_Generic_Enumerator_MoveNext_FromStartToFinish(int count)
     {
         int iterations = 0;
-        using (IEnumerator<T> enumerator = GenericIEnumerableFactory(count).GetEnumerator())
+        using (var enumerator = GenericIEnumerableFactory(count).GetEnumerator())
         {
             while (enumerator.MoveNext())
                 iterations++;
@@ -392,7 +392,7 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     [MemberData(nameof(ValidCollectionSizes))]
     public virtual void Enumerator_MoveNext_AfterDisposal(int count)
     {
-        IEnumerator<T> enumerator = GenericIEnumerableFactory(count).GetEnumerator();
+        var enumerator = GenericIEnumerableFactory(count).GetEnumerator();
         for (int i = 0; i < count; i++)
             enumerator.MoveNext();
         enumerator.Dispose();
@@ -403,7 +403,7 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_Generic_Enumerator_MoveNext_AfterEndOfCollection(int count)
     {
-        using (IEnumerator<T> enumerator = GenericIEnumerableFactory(count).GetEnumerator())
+        using (var enumerator = GenericIEnumerableFactory(count).GetEnumerator())
         {
             for (int i = 0; i < count; i++)
                 enumerator.MoveNext();
@@ -418,8 +418,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -442,8 +442,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -462,8 +462,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 for (int i = 0; i < count / 2; i++)
                     enumerator.MoveNext();
@@ -488,8 +488,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 for (int i = 0; i < count / 2; i++)
                     enumerator.MoveNext();
@@ -507,8 +507,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 while (enumerator.MoveNext()) ;
                 if (ModifyEnumerable(enumerable))
@@ -532,8 +532,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 while (enumerator.MoveNext())
                     ;
@@ -606,11 +606,11 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_Generic_Enumerator_Current_ReturnsSameValueOnRepeatedCalls(int count)
     {
-        using (IEnumerator<T> enumerator = GenericIEnumerableFactory(count).GetEnumerator())
+        using (var enumerator = GenericIEnumerableFactory(count).GetEnumerator())
         {
             while (enumerator.MoveNext())
             {
-                T current = enumerator.Current;
+                var current = enumerator.Current;
                 Assert.Equal(current, enumerator.Current);
                 Assert.Equal(current, enumerator.Current);
                 Assert.Equal(current, enumerator.Current);
@@ -624,15 +624,15 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         // Ensures that the elements returned from enumeration are exactly the same collection of
         // elements returned from a previous enumeration
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
+        var enumerable = GenericIEnumerableFactory(count);
         Dictionary<T, int> firstValues = new Dictionary<T, int>(count);
         Dictionary<T, int> secondValues = new Dictionary<T, int>(count);
-        foreach (T item in enumerable)
+        foreach (var item in enumerable)
             firstValues[item] = firstValues.ContainsKey(item) ? firstValues[item]++ : 1;
-        foreach (T item in enumerable)
+        foreach (var item in enumerable)
             secondValues[item] = secondValues.ContainsKey(item) ? secondValues[item]++ : 1;
         Assert.Equal(firstValues.Count, secondValues.Count);
-        foreach (T key in firstValues.Keys)
+        foreach (var key in firstValues.Keys)
             Assert.Equal(firstValues[key], secondValues[key]);
     }
 
@@ -641,8 +641,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     public void IEnumerable_Generic_Enumerator_Current_BeforeFirstMoveNext_UndefinedBehavior(int count)
     {
         T current;
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-        using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+        var enumerable = GenericIEnumerableFactory(count);
+        using (var enumerator = enumerable.GetEnumerator())
         {
             if (count == 0 ? Enumerator_Empty_Current_UndefinedOperation_Throws : Enumerator_Current_UndefinedOperation_Throws)
                 Assert.Throws<InvalidOperationException>(() => enumerator.Current);
@@ -656,8 +656,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     public void IEnumerable_Generic_Enumerator_Current_AfterEndOfEnumerable_UndefinedBehavior(int count)
     {
         T current;
-        IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-        using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+        var enumerable = GenericIEnumerableFactory(count);
+        using (var enumerator = enumerable.GetEnumerator())
         {
             while (enumerator.MoveNext()) ;
             if (count == 0 ? Enumerator_Empty_Current_UndefinedOperation_Throws : Enumerator_Current_UndefinedOperation_Throws)
@@ -674,8 +674,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
             T current;
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -695,8 +695,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
             T current;
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -714,7 +714,7 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     [MemberData(nameof(ValidCollectionSizes))]
     public void IEnumerable_Generic_Enumerator_Reset_BeforeIteration_Support(int count)
     {
-        using (IEnumerator<T> enumerator = GenericIEnumerableFactory(count).GetEnumerator())
+        using (var enumerator = GenericIEnumerableFactory(count).GetEnumerator())
         {
             if (ResetImplemented)
                 enumerator.Reset();
@@ -729,8 +729,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -753,8 +753,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 if (ModifyEnumerable(enumerable))
                 {
@@ -770,8 +770,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 for (int i = 0; i < count / 2; i++)
                     enumerator.MoveNext();
@@ -796,8 +796,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 for (int i = 0; i < count / 2; i++)
                     enumerator.MoveNext();
@@ -815,8 +815,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorThrows), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 while (enumerator.MoveNext()) ;
                 if (ModifyEnumerable(enumerable))
@@ -840,8 +840,8 @@ public abstract partial class IEnumerable_Generic_Tests<T> : TestBase<T>
     {
         Assert.All(GetModifyEnumerables(ModifyEnumeratorAllowed), ModifyEnumerable =>
         {
-            IEnumerable<T> enumerable = GenericIEnumerableFactory(count);
-            using (IEnumerator<T> enumerator = enumerable.GetEnumerator())
+            var enumerable = GenericIEnumerableFactory(count);
+            using (var enumerator = enumerable.GetEnumerator())
             {
                 while (enumerator.MoveNext())
                     ;

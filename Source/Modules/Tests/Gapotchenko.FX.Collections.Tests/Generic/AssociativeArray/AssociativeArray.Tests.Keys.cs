@@ -96,7 +96,7 @@ public class AssociativeArray_Tests_Keys_AsICollection : ICollection_NonGeneric_
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_KeyCollection_CopyTo_ExactlyEnoughSpaceInTypeCorrectArray(int count)
     {
-        ICollection collection = NonGenericICollectionFactory(count);
+        var collection = NonGenericICollectionFactory(count);
         string[] array = new string[count];
         collection.CopyTo(array, 0);
         int i = 0;

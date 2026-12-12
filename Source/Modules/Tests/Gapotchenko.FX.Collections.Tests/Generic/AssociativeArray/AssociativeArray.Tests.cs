@@ -67,7 +67,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_Constructor_AssociativeArray(int count)
     {
-        IDictionary<TKey, TValue> source = GenericIDictionaryFactory(count);
+        var source = GenericIDictionaryFactory(count);
         IDictionary<TKey, TValue> copied = new AssociativeArray<TKey, TValue>(source);
         Assert.Equal(source, copied);
     }
@@ -76,8 +76,8 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_Constructor_IDictionary_IEqualityComparer(int count)
     {
-        IEqualityComparer<TKey> comparer = GetKeyIEqualityComparer();
-        IDictionary<TKey, TValue> source = GenericIDictionaryFactory(count);
+        var comparer = GetKeyIEqualityComparer();
+        var source = GenericIDictionaryFactory(count);
         AssociativeArray<TKey, TValue> copied = new AssociativeArray<TKey, TValue>(source, comparer);
         Assert.Equal(source, copied);
         Assert.Equal(comparer, copied.Comparer);
@@ -87,8 +87,8 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_Constructor_IEqualityComparer(int count)
     {
-        IEqualityComparer<TKey> comparer = GetKeyIEqualityComparer();
-        IDictionary<TKey, TValue> source = GenericIDictionaryFactory(count);
+        var comparer = GetKeyIEqualityComparer();
+        var source = GenericIDictionaryFactory(count);
         AssociativeArray<TKey, TValue> copied = new AssociativeArray<TKey, TValue>(source, comparer);
         Assert.Equal(source, copied);
         Assert.Equal(comparer, copied.Comparer);
@@ -108,7 +108,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_Constructor_int_IEqualityComparer(int count)
     {
-        IEqualityComparer<TKey> comparer = GetKeyIEqualityComparer();
+        var comparer = GetKeyIEqualityComparer();
         AssociativeArray<TKey, TValue> dictionary = new AssociativeArray<TKey, TValue>(count, comparer);
         Assert.Empty(dictionary);
         Assert.Equal(comparer, dictionary.Comparer);
@@ -124,7 +124,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     {
         AssociativeArray<TKey, TValue> dictionary = (AssociativeArray<TKey, TValue>)GenericIDictionaryFactory(count);
         int seed = 4315;
-        TValue notPresent = CreateTValue(seed++);
+        var notPresent = CreateTValue(seed++);
         while (dictionary.Values.Contains(notPresent))
             notPresent = CreateTValue(seed++);
         Assert.False(dictionary.ContainsValue(notPresent));
@@ -136,7 +136,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     {
         AssociativeArray<TKey, TValue> dictionary = (AssociativeArray<TKey, TValue>)GenericIDictionaryFactory(count);
         int seed = 4315;
-        KeyValuePair<TKey, TValue> notPresent = CreateT(seed++);
+        var notPresent = CreateT(seed++);
         while (dictionary.Contains(notPresent))
             notPresent = CreateT(seed++);
         dictionary.Add(notPresent.Key, notPresent.Value);
@@ -157,7 +157,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     {
         AssociativeArray<TKey, TValue> dictionary = (AssociativeArray<TKey, TValue>)GenericIDictionaryFactory(count);
         int seed = 4315;
-        TKey notPresent = CreateTKey(seed++);
+        var notPresent = CreateTKey(seed++);
         while (dictionary.ContainsKey(notPresent))
             notPresent = CreateTKey(seed++);
         dictionary.Add(notPresent, default!);
@@ -172,9 +172,9 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_IReadOnlyDictionary_Generic_Keys_ContainsAllCorrectKeys(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        IEnumerable<TKey> expected = dictionary.Select((pair) => pair.Key);
-        IEnumerable<TKey> keys = ((IReadOnlyDictionary<TKey, TValue>)dictionary).Keys;
+        var dictionary = GenericIDictionaryFactory(count);
+        var expected = dictionary.Select((pair) => pair.Key);
+        var keys = ((IReadOnlyDictionary<TKey, TValue>)dictionary).Keys;
         Assert.True(expected.SequenceEqual(keys));
     }
 
@@ -182,9 +182,9 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     [MemberData(nameof(ValidCollectionSizes))]
     public void AssociativeArray_IReadOnlyDictionary_Generic_Values_ContainsAllCorrectValues(int count)
     {
-        IDictionary<TKey, TValue> dictionary = GenericIDictionaryFactory(count);
-        IEnumerable<TValue> expected = dictionary.Select((pair) => pair.Value);
-        IEnumerable<TValue> values = ((IReadOnlyDictionary<TKey, TValue>)dictionary).Values;
+        var dictionary = GenericIDictionaryFactory(count);
+        var expected = dictionary.Select((pair) => pair.Value);
+        var values = ((IReadOnlyDictionary<TKey, TValue>)dictionary).Values;
         Assert.True(expected.SequenceEqual(values));
     }
 
@@ -199,7 +199,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     {
         AssociativeArray<TKey, TValue> dictionary = (AssociativeArray<TKey, TValue>)GenericIDictionaryFactory(count);
         TValue value;
-        TKey missingKey = GetNewKey(dictionary);
+        var missingKey = GetNewKey(dictionary);
 
         Assert.False(dictionary.Remove(missingKey, out value!));
         Assert.Equal(count, dictionary.Count);
@@ -211,9 +211,9 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
     public void AssociativeArray_RemoveKey_ValidKeyContainedInDictionary(int count)
     {
         AssociativeArray<TKey, TValue> dictionary = (AssociativeArray<TKey, TValue>)GenericIDictionaryFactory(count);
-        TKey missingKey = GetNewKey(dictionary);
+        var missingKey = GetNewKey(dictionary);
         TValue outValue;
-        TValue inValue = CreateTValue(count);
+        var inValue = CreateTValue(count);
 
         dictionary.Add(missingKey, inValue);
         Assert.True(dictionary.Remove(missingKey, out outValue!));
@@ -239,7 +239,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
         }
         else
         {
-            TValue initValue = CreateTValue(count);
+            var initValue = CreateTValue(count);
             outValue = initValue;
             Assert.Throws<ArgumentNullException>(() => dictionary.Remove(default!, out outValue!));
             Assert.Equal(initValue, outValue);
@@ -270,7 +270,7 @@ public abstract class AssociativeArray_Tests<TKey, TValue> : IDictionary_Generic
         using (var enumerator = dict.GetEnumerator())
         {
             enumerator.MoveNext();
-            TKey key = enumerator.Current.Key;
+            var key = enumerator.Current.Key;
             enumerator.MoveNext();
             dict.Remove(key);
             Assert.True(enumerator.MoveNext());

@@ -224,7 +224,7 @@ public class OrderedDictionary<TKey, TValue> :
     {
         get
         {
-            IEqualityComparer<TKey>? comparer = _comparer;
+            var comparer = _comparer;
 
 #if SYSTEM_COLLECTIONS
                 // If the key is a string, we may have substituted a non-randomized comparer during construction.
@@ -313,7 +313,7 @@ public class OrderedDictionary<TKey, TValue> :
         {
             ArgumentNullException.ThrowIfNull(key);
 
-            if (key is TKey tkey && TryGetValue(tkey, out TValue? value))
+            if (key is TKey tkey && TryGetValue(tkey, out var value))
             {
                 return value;
             }
@@ -368,7 +368,7 @@ public class OrderedDictionary<TKey, TValue> :
     {
         get
         {
-            if (!TryGetValue(key, out TValue? value))
+            if (!TryGetValue(key, out var value))
             {
                 ThrowHelper.ThrowKeyNotFound(key);
             }
@@ -439,7 +439,7 @@ public class OrderedDictionary<TKey, TValue> :
         }
 
         // As we just initialized the collection, _entries must be non-null.
-        Entry[]? entries = _entries;
+        var entries = _entries;
         Debug.Assert(entries is not null);
 
         // Grow capacity if necessary to accomodate the extra entry.
@@ -459,7 +459,7 @@ public class OrderedDictionary<TKey, TValue> :
         }
 
         // Store the new key/value pair.
-        ref Entry entry = ref entries[index];
+        ref var entry = ref entries[index];
         entry.HashCode = hashCode;
         entry.Key = key;
         entry.Value = value;
@@ -503,14 +503,14 @@ public class OrderedDictionary<TKey, TValue> :
 
         if (collection is KeyValuePair<TKey, TValue>[] array)
         {
-            foreach (KeyValuePair<TKey, TValue> pair in array)
+            foreach (var pair in array)
             {
                 Add(pair.Key, pair.Value);
             }
         }
         else
         {
-            foreach (KeyValuePair<TKey, TValue> pair in collection)
+            foreach (var pair in collection)
             {
                 Add(pair.Key, pair.Value);
             }
@@ -543,7 +543,7 @@ public class OrderedDictionary<TKey, TValue> :
     {
         int count = _count;
 
-        Entry[]? entries = _entries;
+        var entries = _entries;
         if (entries is null)
         {
             return false;
@@ -561,7 +561,7 @@ public class OrderedDictionary<TKey, TValue> :
         }
         else
         {
-            EqualityComparer<TValue> comparer = EqualityComparer<TValue>.Default;
+            var comparer = EqualityComparer<TValue>.Default;
             for (int i = 0; i < count; i++)
             {
                 if (comparer.Equals(value, entries[i].Value))
@@ -587,7 +587,7 @@ public class OrderedDictionary<TKey, TValue> :
 
         Debug.Assert(_entries is not null, "count must be positive, which means we must have entries");
 
-        ref Entry e = ref _entries[index];
+        ref var e = ref _entries[index];
         return new(e.Key, e.Value);
     }
 
@@ -609,7 +609,7 @@ public class OrderedDictionary<TKey, TValue> :
 
         uint hashCode;
         uint collisionCount = 0;
-        IEqualityComparer<TKey>? comparer = _comparer;
+        var comparer = _comparer;
 
         if (_buckets is null)
         {
@@ -620,7 +620,7 @@ public class OrderedDictionary<TKey, TValue> :
 
         int i = -1;
 
-        Entry[]? entries = _entries;
+        var entries = _entries;
         Debug.Assert(entries is not null, "expected entries to be is not null");
 
         if (typeof(TKey).IsValueType && // comparer can only be null for value types; enable JIT to eliminate entire if block for ref types
@@ -762,7 +762,7 @@ public class OrderedDictionary<TKey, TValue> :
         RemoveEntryFromBucket(index);
 
         // Shift down all entries above this one, and fix up the bucket chains to reflect the new indices.
-        Entry[]? entries = _entries;
+        var entries = _entries;
         Debug.Assert(entries is not null);
         for (int i = index + 1; i < count; i++)
         {
@@ -804,7 +804,7 @@ public class OrderedDictionary<TKey, TValue> :
         ArgumentNullException.ThrowIfNull(key);
 
         Debug.Assert(_entries is not null);
-        ref Entry e = ref _entries[index];
+        ref var e = ref _entries[index];
 
         // If the key matches the one that's already in that slot, just update the value.
         if (typeof(TKey).IsValueType && _comparer is null)
@@ -937,11 +937,11 @@ public class OrderedDictionary<TKey, TValue> :
     {
         // We're only calling this method if there's an entry to be removed, in which case
         // entries must have been initialized.
-        Entry[]? entries = _entries;
+        var entries = _entries;
         Debug.Assert(entries is not null);
 
         // Get the entry to be removed and the associated bucket.
-        Entry entry = entries[entryIndex];
+        var entry = entries[entryIndex];
         ref int bucket = ref GetBucket(entry.HashCode);
 
         if (bucket == entryIndex + 1)
@@ -958,7 +958,7 @@ public class OrderedDictionary<TKey, TValue> :
             int collisionCount = 0;
             while (true)
             {
-                ref Entry e = ref entries[i];
+                ref var e = ref entries[i];
                 if (e.Next == entryIndex)
                 {
                     e.Next = entry.Next;
@@ -990,10 +990,10 @@ public class OrderedDictionary<TKey, TValue> :
     {
         Debug.Assert(shiftAmount is 1 or -1);
 
-        Entry[]? entries = _entries;
+        var entries = _entries;
         Debug.Assert(entries is not null);
 
-        Entry entry = entries[entryIndex];
+        var entry = entries[entryIndex];
         ref int bucket = ref GetBucket(entry.HashCode);
 
         if (bucket == entryIndex + 1)
@@ -1010,7 +1010,7 @@ public class OrderedDictionary<TKey, TValue> :
             int collisionCount = 0;
             while (true)
             {
-                ref Entry e = ref entries[i];
+                ref var e = ref entries[i];
                 if (e.Next == entryIndex)
                 {
                     e.Next += shiftAmount;
@@ -1173,7 +1173,7 @@ public class OrderedDictionary<TKey, TValue> :
         ArgumentNullException.ThrowIfNull(item.Key, nameof(item));
 
         return
-            TryGetValue(item.Key, out TValue? value) &&
+            TryGetValue(item.Key, out var value) &&
             EqualityComparer<TValue>.Default.Equals(value, item.Value);
     }
 
@@ -1189,14 +1189,14 @@ public class OrderedDictionary<TKey, TValue> :
 
         for (int i = 0; i < _count; i++)
         {
-            ref Entry entry = ref _entries![i];
+            ref var entry = ref _entries![i];
             array[arrayIndex++] = new(entry.Key, entry.Value);
         }
     }
 
     /// <inheritdoc/>
     bool ICollection<KeyValuePair<TKey, TValue>>.Remove(KeyValuePair<TKey, TValue> item) =>
-        TryGetValue(item.Key, out TValue? value) &&
+        TryGetValue(item.Key, out var value) &&
         EqualityComparer<TValue>.Default.Equals(value, item.Value) &&
         Remove(item.Key);
 
@@ -1279,7 +1279,7 @@ public class OrderedDictionary<TKey, TValue> :
                     throw new ArgumentException(Resources.Argument_IncompatibleArrayType, nameof(array));
                 }
 
-                foreach (KeyValuePair<TKey, TValue> pair in this)
+                foreach (var pair in this)
                 {
                     objects[index++] = pair;
                 }
@@ -1306,7 +1306,7 @@ public class OrderedDictionary<TKey, TValue> :
     /// <inheritdoc/>
     bool IList.Contains(object? value) =>
         value is KeyValuePair<TKey, TValue> pair &&
-        TryGetValue(pair.Key, out TValue? v) &&
+        TryGetValue(pair.Key, out var v) &&
         EqualityComparer<TValue>.Default.Equals(v, pair.Value);
 
     /// <inheritdoc/>
@@ -1394,7 +1394,7 @@ public class OrderedDictionary<TKey, TValue> :
         /// <inheritdoc/>
         public bool MoveNext()
         {
-            OrderedDictionary<TKey, TValue> dictionary = _dictionary;
+            var dictionary = _dictionary;
 
             if (_version != dictionary._version)
             {
@@ -1404,7 +1404,7 @@ public class OrderedDictionary<TKey, TValue> :
             if (_index < dictionary._count)
             {
                 Debug.Assert(dictionary._entries is not null);
-                ref Entry entry = ref dictionary._entries[_index];
+                ref var entry = ref dictionary._entries[_index];
                 Current = new KeyValuePair<TKey, TValue>(entry.Key, entry.Value);
                 _index++;
                 return true;
@@ -1471,7 +1471,7 @@ public class OrderedDictionary<TKey, TValue> :
             ArgumentNullException.ThrowIfNull(array);
             ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
 
-            OrderedDictionary<TKey, TValue> dictionary = _dictionary;
+            var dictionary = _dictionary;
             int count = dictionary._count;
 
             if (array.Length - arrayIndex < count)
@@ -1479,7 +1479,7 @@ public class OrderedDictionary<TKey, TValue> :
                 throw new ArgumentException(Resources.Arg_ArrayPlusOffTooSmall, nameof(array));
             }
 
-            Entry[]? entries = dictionary._entries;
+            var entries = dictionary._entries;
             for (int i = 0; i < count; i++)
             {
                 Debug.Assert(entries is not null);
@@ -1513,7 +1513,7 @@ public class OrderedDictionary<TKey, TValue> :
                         throw new ArgumentException(Resources.Argument_IncompatibleArrayType, nameof(array));
                     }
 
-                    foreach (TKey key in this)
+                    foreach (var key in this)
                     {
                         objects[index++] = key;
                     }
@@ -1651,7 +1651,7 @@ public class OrderedDictionary<TKey, TValue> :
             ArgumentNullException.ThrowIfNull(array);
             ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
 
-            OrderedDictionary<TKey, TValue> dictionary = _dictionary;
+            var dictionary = _dictionary;
             int count = dictionary._count;
 
             if (array.Length - arrayIndex < count)
@@ -1659,7 +1659,7 @@ public class OrderedDictionary<TKey, TValue> :
                 throw new ArgumentException(Resources.Arg_ArrayPlusOffTooSmall, nameof(array));
             }
 
-            Entry[]? entries = dictionary._entries;
+            var entries = dictionary._entries;
             for (int i = 0; i < count; i++)
             {
                 Debug.Assert(entries is not null);
@@ -1702,7 +1702,7 @@ public class OrderedDictionary<TKey, TValue> :
         /// <inheritdoc/>
         int IList<TValue>.IndexOf(TValue item)
         {
-            Entry[]? entries = _dictionary._entries;
+            var entries = _dictionary._entries;
             if (entries is not null)
             {
                 int count = _dictionary._count;
@@ -1748,7 +1748,7 @@ public class OrderedDictionary<TKey, TValue> :
         /// <inheritdoc/>
         int IList.IndexOf(object? value)
         {
-            Entry[]? entries = _dictionary._entries;
+            var entries = _dictionary._entries;
             if (entries is not null)
             {
                 int count = _dictionary._count;
@@ -1815,7 +1815,7 @@ public class OrderedDictionary<TKey, TValue> :
                         throw new ArgumentException(Resources.Argument_IncompatibleArrayType, nameof(array));
                     }
 
-                    foreach (TValue value in this)
+                    foreach (var value in this)
                     {
                         objects[index++] = value;
                     }

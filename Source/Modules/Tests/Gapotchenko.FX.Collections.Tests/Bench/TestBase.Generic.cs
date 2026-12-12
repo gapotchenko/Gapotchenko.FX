@@ -140,7 +140,7 @@ public abstract class TestBase<T> : TestBase
         // Enqueue elements to reach the desired count
         while (queue.Count < count)
         {
-            T toEnqueue = CreateT(seed++);
+            var toEnqueue = CreateT(seed++);
             while (queue.Contains(toEnqueue) || match != null && match.Contains(toEnqueue)) // Don't want any unexpectedly duplicate values
                 toEnqueue = CreateT(seed++);
             queue.Enqueue(toEnqueue);
@@ -153,7 +153,7 @@ public abstract class TestBase<T> : TestBase
         if (match != null)
         {
             int actualMatchingCount = 0;
-            foreach (T lookingFor in match)
+            foreach (var lookingFor in match)
                 actualMatchingCount += queue.Contains(lookingFor) ? 1 : 0;
             Assert.Equal(numberOfMatchingElements, actualMatchingCount);
         }
@@ -189,7 +189,7 @@ public abstract class TestBase<T> : TestBase
         // Add elements to reach the desired count
         while (list.Count < count)
         {
-            T toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (list.Contains(toAdd) || match != null && match.Contains(toAdd)) // Don't want any unexpectedly duplicate values
                 toAdd = CreateT(seed++);
             list.Add(toAdd);
@@ -202,7 +202,7 @@ public abstract class TestBase<T> : TestBase
         if (match != null)
         {
             int actualMatchingCount = 0;
-            foreach (T lookingFor in match)
+            foreach (var lookingFor in match)
                 actualMatchingCount += list.Contains(lookingFor) ? 1 : 0;
             Assert.Equal(numberOfMatchingElements, actualMatchingCount);
         }
@@ -233,7 +233,7 @@ public abstract class TestBase<T> : TestBase
         // Add elements to reach the desired count
         while (set.Count < count)
         {
-            T toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (set.Contains(toAdd) || match != null && match.Contains(toAdd, GetIEqualityComparer())) // Don't want any unexpectedly duplicate values
                 toAdd = CreateT(seed++);
             set.Add(toAdd);
@@ -244,7 +244,7 @@ public abstract class TestBase<T> : TestBase
         if (match != null)
         {
             int actualMatchingCount = 0;
-            foreach (T lookingFor in match)
+            foreach (var lookingFor in match)
                 actualMatchingCount += set.Contains(lookingFor) ? 1 : 0;
             Assert.Equal(numberOfMatchingElements, actualMatchingCount);
         }
@@ -275,7 +275,7 @@ public abstract class TestBase<T> : TestBase
         // Add elements to reach the desired count
         while (set.Count < count)
         {
-            T toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (set.Contains(toAdd) || match != null && match.Contains(toAdd, GetIEqualityComparer())) // Don't want any unexpectedly duplicate values
                 toAdd = CreateT(seed++);
             set.Add(toAdd);
@@ -286,7 +286,7 @@ public abstract class TestBase<T> : TestBase
         if (match != null)
         {
             int actualMatchingCount = 0;
-            foreach (T lookingFor in match)
+            foreach (var lookingFor in match)
                 actualMatchingCount += set.Contains(lookingFor) ? 1 : 0;
             Assert.Equal(numberOfMatchingElements, actualMatchingCount);
         }
@@ -296,7 +296,7 @@ public abstract class TestBase<T> : TestBase
 
     protected IEnumerable<T> CreateLazyEnumerable(IEnumerable<T> enumerableToMatchTo, int count, int numberOfMatchingElements, int numberOfDuplicateElements)
     {
-        IEnumerable<T> list = CreateList(enumerableToMatchTo, count, numberOfMatchingElements, numberOfDuplicateElements);
+        var list = CreateList(enumerableToMatchTo, count, numberOfMatchingElements, numberOfDuplicateElements);
         return list.Select(item => item);
     }
 

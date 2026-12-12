@@ -267,7 +267,7 @@ public class PriorityQueue<TElement, TPriority>
             throw new InvalidOperationException("Queue empty.");
         }
 
-        TElement element = _nodes[0].Element;
+        var element = _nodes[0].Element;
         RemoveRootNode();
         return element;
     }
@@ -397,7 +397,7 @@ public class PriorityQueue<TElement, TPriority>
             {
                 int i = 0;
                 (TElement, TPriority)[] nodes = _nodes;
-                foreach ((TElement element, TPriority priority) in items)
+                foreach ((var element, var priority) in items)
                 {
                     if (nodes.Length == i)
                     {
@@ -420,7 +420,7 @@ public class PriorityQueue<TElement, TPriority>
         }
         else
         {
-            foreach ((TElement element, TPriority priority) in items)
+            foreach ((var element, var priority) in items)
             {
                 Enqueue(element, priority);
             }
@@ -456,7 +456,7 @@ public class PriorityQueue<TElement, TPriority>
 
             int i = 0;
             (TElement, TPriority)[] nodes = _nodes;
-            foreach (TElement element in elements)
+            foreach (var element in elements)
             {
                 if (nodes.Length == i)
                 {
@@ -477,7 +477,7 @@ public class PriorityQueue<TElement, TPriority>
         }
         else
         {
-            foreach (TElement element in elements)
+            foreach (var element in elements)
             {
                 Enqueue(element, priority);
             }
@@ -523,7 +523,7 @@ public class PriorityQueue<TElement, TPriority>
         {
             // We're removing an element from the middle of the heap.
             // Pop the last element in the collection and sift downward from the removed index.
-            (TElement Element, TPriority Priority) lastNode = nodes[newSize];
+            var lastNode = nodes[newSize];
 
             if (_comparer == null)
             {
@@ -629,7 +629,7 @@ public class PriorityQueue<TElement, TPriority>
 
         if (lastNodeIndex > 0)
         {
-            (TElement Element, TPriority Priority) lastNode = _nodes[lastNodeIndex];
+            var lastNode = _nodes[lastNodeIndex];
             if (_comparer == null)
             {
                 MoveDownDefaultComparer(lastNode, 0);
@@ -663,7 +663,7 @@ public class PriorityQueue<TElement, TPriority>
         // only for higher nodes, starting from the first node that has children.
         // It is the parent of the very last element in the array.
 
-        (TElement Element, TPriority Priority)[] nodes = _nodes;
+        var nodes = _nodes;
         int lastParentWithChildren = GetParentIndex(_size - 1);
 
         if (_comparer == null)
@@ -693,12 +693,12 @@ public class PriorityQueue<TElement, TPriority>
         Debug.Assert(_comparer is null);
         Debug.Assert(0 <= nodeIndex && nodeIndex < _size);
 
-        (TElement Element, TPriority Priority)[] nodes = _nodes;
+        var nodes = _nodes;
 
         while (nodeIndex > 0)
         {
             int parentIndex = GetParentIndex(nodeIndex);
-            (TElement Element, TPriority Priority) parent = nodes[parentIndex];
+            var parent = nodes[parentIndex];
 
             if (Comparer<TPriority>.Default.Compare(node.Priority, parent.Priority) < 0)
             {
@@ -725,13 +725,13 @@ public class PriorityQueue<TElement, TPriority>
         Debug.Assert(_comparer is not null);
         Debug.Assert(0 <= nodeIndex && nodeIndex < _size);
 
-        IComparer<TPriority> comparer = _comparer!;
-        (TElement Element, TPriority Priority)[] nodes = _nodes;
+        var comparer = _comparer!;
+        var nodes = _nodes;
 
         while (nodeIndex > 0)
         {
             int parentIndex = GetParentIndex(nodeIndex);
-            (TElement Element, TPriority Priority) parent = nodes[parentIndex];
+            var parent = nodes[parentIndex];
 
             if (comparer.Compare(node.Priority, parent.Priority) < 0)
             {
@@ -759,20 +759,20 @@ public class PriorityQueue<TElement, TPriority>
         Debug.Assert(_comparer is null);
         Debug.Assert(0 <= nodeIndex && nodeIndex < _size);
 
-        (TElement Element, TPriority Priority)[] nodes = _nodes;
+        var nodes = _nodes;
         int size = _size;
 
         int i;
         while ((i = GetFirstChildIndex(nodeIndex)) < size)
         {
             // Find the child node with the minimal priority
-            (TElement Element, TPriority Priority) minChild = nodes[i];
+            var minChild = nodes[i];
             int minChildIndex = i;
 
             int childIndexUpperBound = Math.Min(i + Arity, size);
             while (++i < childIndexUpperBound)
             {
-                (TElement Element, TPriority Priority) nextChild = nodes[i];
+                var nextChild = nodes[i];
                 if (Comparer<TPriority>.Default.Compare(nextChild.Priority, minChild.Priority) < 0)
                 {
                     minChild = nextChild;
@@ -807,21 +807,21 @@ public class PriorityQueue<TElement, TPriority>
         Debug.Assert(_comparer is not null);
         Debug.Assert(0 <= nodeIndex && nodeIndex < _size);
 
-        IComparer<TPriority> comparer = _comparer!;
-        (TElement Element, TPriority Priority)[] nodes = _nodes;
+        var comparer = _comparer!;
+        var nodes = _nodes;
         int size = _size;
 
         int i;
         while ((i = GetFirstChildIndex(nodeIndex)) < size)
         {
             // Find the child node with the minimal priority
-            (TElement Element, TPriority Priority) minChild = nodes[i];
+            var minChild = nodes[i];
             int minChildIndex = i;
 
             int childIndexUpperBound = Math.Min(i + Arity, size);
             while (++i < childIndexUpperBound)
             {
-                (TElement Element, TPriority Priority) nextChild = nodes[i];
+                var nextChild = nodes[i];
                 if (comparer.Compare(nextChild.Priority, minChild.Priority) < 0)
                 {
                     minChild = nextChild;
@@ -986,7 +986,7 @@ public class PriorityQueue<TElement, TPriority>
             /// <returns><see langword="true"/> if the enumerator was successfully advanced to the next element; <see langword="false"/> if the enumerator has passed the end of the collection.</returns>
             public bool MoveNext()
             {
-                PriorityQueue<TElement, TPriority> localQueue = _queue;
+                var localQueue = _queue;
 
                 if (_version == localQueue._version && ((uint)_index < (uint)localQueue._size))
                 {

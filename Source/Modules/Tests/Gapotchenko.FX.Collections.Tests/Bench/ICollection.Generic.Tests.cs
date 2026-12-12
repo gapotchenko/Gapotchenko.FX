@@ -36,7 +36,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     /// <returns>An instance of an ICollection{T} that can be used for testing.</returns>
     protected virtual ICollection<T> GenericICollectionFactory(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory();
+        var collection = GenericICollectionFactory();
         AddToCollection(collection, count);
         return collection;
     }
@@ -52,10 +52,10 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     protected virtual void AddToCollection(ICollection<T> collection, int numberOfItemsToAdd)
     {
         int seed = 9600;
-        IEqualityComparer<T> comparer = GetIEqualityComparer();
+        var comparer = GetIEqualityComparer();
         while (collection.Count < numberOfItemsToAdd)
         {
-            T toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (collection.Contains(toAdd, comparer) || InvalidValues.Contains(toAdd, comparer))
                 toAdd = CreateT(seed++);
             collection.Add(toAdd);
@@ -123,7 +123,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_IsReadOnly_Validity(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         Assert.Equal(IsReadOnly_ValidityValue, collection.IsReadOnly);
     }
 
@@ -135,7 +135,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Count_Validity(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         Assert.Equal(count, collection.Count);
     }
 
@@ -149,7 +149,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (DefaultValueAllowed && !IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             collection.Add(default);
             Assert.Equal(count + 1, collection.Count);
         }
@@ -163,7 +163,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                ICollection<T> collection = GenericICollectionFactory(count);
+                var collection = GenericICollectionFactory(count);
                 collection.Add(invalidValue);
                 for (int i = 0; i < count; i++)
                     collection.Add(CreateT(i));
@@ -180,7 +180,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                ICollection<T> collection = GenericICollectionFactory(0);
+                var collection = GenericICollectionFactory(0);
                 collection.Add(invalidValue);
                 for (int i = 0; i < count; i++)
                     collection.Add(CreateT(i));
@@ -197,7 +197,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         {
             Assert.All(InvalidValues, invalidValue =>
             {
-                ICollection<T> collection = GenericICollectionFactory(count);
+                var collection = GenericICollectionFactory(count);
                 collection.Add(invalidValue);
                 Assert.Equal(count, collection.Count);
             });
@@ -210,8 +210,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported && DuplicateValuesAllowed)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T duplicateValue = CreateT(700);
+            var collection = GenericICollectionFactory(count);
+            var duplicateValue = CreateT(700);
             collection.Add(duplicateValue);
             collection.Add(duplicateValue);
             Assert.Equal(count + 2, collection.Count);
@@ -224,7 +224,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             collection.Clear();
             AddToCollection(collection, 5);
             Assert.Equal(5, collection.Count);
@@ -238,9 +238,9 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
             int seed = 840;
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             List<T> items = [.. collection];
-            T toAdd = CreateT(seed++);
+            var toAdd = CreateT(seed++);
             while (collection.Contains(toAdd))
                 toAdd = CreateT(seed++);
             collection.Add(toAdd);
@@ -262,7 +262,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             List<T> itemsToRemove = [.. collection];
             for (int i = 0; i < count; i++)
                 collection.Remove(collection.ElementAt(0));
@@ -277,7 +277,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (IsReadOnly || AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             Assert.Throws<NotSupportedException>(() => collection.Add(CreateT(0)));
             Assert.Equal(count, collection.Count);
         }
@@ -290,8 +290,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
             int seed = 840;
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T toAdd = CreateT(seed++);
+            var collection = GenericICollectionFactory(count);
+            var toAdd = CreateT(seed++);
             while (collection.Contains(toAdd))
                 toAdd = CreateT(seed++);
             collection.Add(toAdd);
@@ -308,7 +308,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Clear(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         if (IsReadOnly || AddRemoveClear_ThrowsNotSupported)
         {
             Assert.Throws<NotSupportedException>(() => collection.Clear());
@@ -325,7 +325,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Clear_Repeatedly(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         if (IsReadOnly || AddRemoveClear_ThrowsNotSupported)
         {
             Assert.Throws<NotSupportedException>(() => collection.Clear());
@@ -352,9 +352,9 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
             return;
         }
 
-        ICollection<T> collection = GenericICollectionFactory();
+        var collection = GenericICollectionFactory();
 
-        WeakReference<object> wr = PopulateAndRemove(collection, useRemove);
+        var wr = PopulateAndRemove(collection, useRemove);
         Assert.True(SpinWait.SpinUntil(() =>
         {
             GC.Collect();
@@ -366,7 +366,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         WeakReference<object> PopulateAndRemove(ICollection<T> collection, bool useRemove)
         {
             AddToCollection(collection, 1);
-            T value = collection.First();
+            var value = collection.First();
 
             if (useRemove)
             {
@@ -390,9 +390,9 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Contains_ValidValueOnCollectionNotContainingThatValue(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         int seed = 4315;
-        T item = CreateT(seed++);
+        var item = CreateT(seed++);
         while (collection.Contains(item))
             item = CreateT(seed++);
         Assert.False(collection.Contains(item));
@@ -402,8 +402,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Contains_ValidValueOnCollectionContainingThatValue(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
-        foreach (T item in collection)
+        var collection = GenericICollectionFactory(count);
+        foreach (var item in collection)
             Assert.True(collection.Contains(item));
     }
 
@@ -411,7 +411,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Contains_DefaultValueOnCollectionNotContainingDefaultValue(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         if (DefaultValueAllowed)
             Assert.False(collection.Contains(default));
     }
@@ -422,7 +422,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (DefaultValueAllowed && !IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             collection.Add(default);
             Assert.True(collection.Contains(default));
         }
@@ -434,8 +434,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (DuplicateValuesAllowed && !IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T item = CreateT(12);
+            var collection = GenericICollectionFactory(count);
+            var item = CreateT(12);
             collection.Add(item);
             collection.Add(item);
             Assert.Equal(count + 2, collection.Count);
@@ -446,7 +446,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Contains_InvalidValue_ThrowsArgumentException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         Assert.All(InvalidValues, invalidValue =>
             Assert.Throws<ArgumentException>(() => collection.Contains(invalidValue))
         );
@@ -458,7 +458,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!DefaultValueAllowed && !IsReadOnly)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             if (DefaultValueWhenNotAllowed_Throws)
                 Assert.Throws<ArgumentNullException>("item", () => collection.Contains(default));
             else
@@ -474,7 +474,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_NullArray_ThrowsArgumentNullException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         Assert.Throws<ArgumentNullException>(() => collection.CopyTo(null, 0));
     }
 
@@ -482,7 +482,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_NegativeIndex_ThrowsArgumentOutOfRangeException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         T[] array = new T[count];
         Assert.Throws<ArgumentOutOfRangeException>(() => collection.CopyTo(array, -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => collection.CopyTo(array, int.MinValue));
@@ -492,7 +492,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_IndexEqualToArrayCount_ThrowsArgumentException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         T[] array = new T[count];
         if (count > 0)
             Assert.ThrowsAny<ArgumentException>(() => collection.CopyTo(array, count));
@@ -504,7 +504,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_IndexLargerThanArrayCount_ThrowsAnyArgumentException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         T[] array = new T[count];
         Assert.Throws(ICollection_Generic_CopyTo_IndexLargerThanArrayCount_ThrowType, () => collection.CopyTo(array, count + 1));
     }
@@ -515,7 +515,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (count > 0) // Want the T array to have at least 1 element
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             T[] array = new T[count];
             Assert.ThrowsAny<ArgumentException>(() => collection.CopyTo(array, 1));
         }
@@ -525,7 +525,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_ExactlyEnoughSpaceInArray(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         T[] array = new T[count];
         collection.CopyTo(array, 0);
         Assert.True(collection.SequenceEqual(array));
@@ -535,7 +535,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_CopyTo_ArrayIsLargerThanCollection(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         T[] array = new T[count * 3 / 2];
         collection.CopyTo(array, 0);
         Assert.True(collection.SequenceEqual(array.Take(count)));
@@ -551,7 +551,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (IsReadOnly || AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             Assert.Throws<NotSupportedException>(() => collection.Remove(CreateT(34543)));
         }
     }
@@ -563,7 +563,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported && DefaultValueAllowed && !InvalidValues.Contains(default))
         {
             int seed = count * 21;
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             T value = default;
             while (collection.Contains(value))
             {
@@ -582,8 +582,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
             int seed = count * 251;
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T value = CreateT(seed++);
+            var collection = GenericICollectionFactory(count);
+            var value = CreateT(seed++);
             while (collection.Contains(value) || InvalidValues.Contains(value))
                 value = CreateT(seed++);
             Assert.False(collection.Remove(value));
@@ -598,7 +598,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported && DefaultValueAllowed && !InvalidValues.Contains(default))
         {
             int seed = count * 21;
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             T value = default;
             if (!collection.Contains(value))
             {
@@ -617,8 +617,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
             int seed = count * 251;
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T value = CreateT(seed++);
+            var collection = GenericICollectionFactory(count);
+            var value = CreateT(seed++);
             if (!collection.Contains(value))
             {
                 collection.Add(value);
@@ -636,8 +636,8 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported && DuplicateValuesAllowed)
         {
             int seed = count * 90;
-            ICollection<T> collection = GenericICollectionFactory(count);
-            T value = CreateT(seed++);
+            var collection = GenericICollectionFactory(count);
+            var value = CreateT(seed++);
             collection.Add(value);
             collection.Add(value);
             count += 2;
@@ -653,7 +653,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             Assert.All(collection.ToList(), value =>
             {
                 Assert.True(collection.Remove(value));
@@ -666,7 +666,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     [MemberData(nameof(ValidCollectionSizes))]
     public void ICollection_Generic_Remove_InvalidValue_ThrowsArgumentException(int count)
     {
-        ICollection<T> collection = GenericICollectionFactory(count);
+        var collection = GenericICollectionFactory(count);
         Assert.All(InvalidValues, value =>
         {
             Assert.Throws<ArgumentException>(() => collection.Remove(value));
@@ -680,7 +680,7 @@ public abstract class ICollection_Generic_Tests<T> : IEnumerable_Generic_Tests<T
     {
         if (!DefaultValueAllowed && !IsReadOnly && !AddRemoveClear_ThrowsNotSupported)
         {
-            ICollection<T> collection = GenericICollectionFactory(count);
+            var collection = GenericICollectionFactory(count);
             if (DefaultValueWhenNotAllowed_Throws)
                 Assert.Throws<ArgumentNullException>(() => collection.Remove(default));
             else

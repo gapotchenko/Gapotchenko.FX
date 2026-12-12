@@ -219,7 +219,7 @@ static partial class ProcessEnvironment
         {
             // Getting PEB of a 32-bit process from the 64-bit host.
 
-            IntPtr ptr = IntPtr.Zero;
+            var ptr = IntPtr.Zero;
             int pbiSize = IntPtr.Size;
             int res_len = 0;
 

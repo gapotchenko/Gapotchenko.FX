@@ -19,6 +19,15 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="IntervalSet{T}"/> class
+    /// that is empty and uses the default comparer for the interval set type.
+    /// </summary>
+    public IntervalSet() :
+        this([], Comparer<T>.Default)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IntervalSet{T}"/> class
     /// from the specified sequence of intervals.
     /// </summary>
     /// <param name="intervals">The intervals forming the set.</param>
