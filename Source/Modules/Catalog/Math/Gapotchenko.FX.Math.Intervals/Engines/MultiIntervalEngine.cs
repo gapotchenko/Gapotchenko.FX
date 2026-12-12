@@ -6,7 +6,6 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Properties;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Gapotchenko.FX.Math.Intervals.Engines;
@@ -31,19 +30,7 @@ static partial class MultiIntervalEngine
         MultiInterval<TValue> CreateRepresentation(IReadOnlyList<TComponent> components, IComparer<TValue> comparer);
     }
 
-    public static string ToString<TComponent, TValue>(IEnumerable<TComponent> components)
-        where TComponent : IInterval<TValue>
-    {
-        var builder = new StringBuilder();
-        foreach (var component in components)
-        {
-            if (builder.Length != 0)
-                builder.Append(" ∪ ");
-            builder.Append(IntervalEngine.ToString<TComponent, TValue>(component, null, null));
-        }
-
-        return builder.Length == 0 ? "∅" : builder.ToString();
-    }
+    #region Normalization
 
     public static IReadOnlyList<TComponent> Normalize<TValue, TComponent>(
         IEnumerable<TComponent> components,
@@ -158,6 +145,8 @@ static partial class MultiIntervalEngine
             right.From.Kind is IntervalBoundaryKind.Inclusive &&
             IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, comparer);
     }
+
+    #endregion
 
     static bool IsSameInstance<TValue, TIntervalSet>(MultiInterval<TValue> source, in TIntervalSet other)
         where TIntervalSet : IIntervalSet<TValue>
@@ -563,4 +552,22 @@ static partial class MultiIntervalEngine
             hash.Add(IntervalEngine.GetIntervalHashCode(component, comparer));
         return hash.ToHashCode();
     }
+
+    #region Formatting
+
+    public static string ToString<TComponent, TValue>(IEnumerable<TComponent> components)
+        where TComponent : IInterval<TValue>
+    {
+        var builder = new StringBuilder();
+        foreach (var component in components)
+        {
+            if (builder.Length != 0)
+                builder.Append(" ∪ ");
+            builder.Append(IntervalEngine.ToString<TComponent, TValue>(component, null, null));
+        }
+
+        return builder.Length == 0 ? "∅" : builder.ToString();
+    }
+
+    #endregion
 }

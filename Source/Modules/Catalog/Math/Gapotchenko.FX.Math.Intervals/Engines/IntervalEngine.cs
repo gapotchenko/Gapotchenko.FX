@@ -392,6 +392,8 @@ static class IntervalEngine
         }
     }
 
+    #region Formatting
+
     public static string ToString<TInterval, TValue>(in TInterval interval, string? format, IFormatProvider? formatProvider)
         where TInterval : IIntervalOperations<TValue>
     {
@@ -507,6 +509,8 @@ static class IntervalEngine
         }
     }
 
+    #endregion
+
     public static Optional<TValue> Clamp<TValue, TInterval>(
         in TInterval interval,
         TValue value,
@@ -586,6 +590,8 @@ static class IntervalEngine
         return value;
     }
 
+    #region Adjacency
+
     public static bool AreAdjacent<TValue>(
         TValue left,
         TValue right,
@@ -600,10 +606,10 @@ static class IntervalEngine
         TValue value,
         TValue expectedAdjacent,
         IComparer<TValue> comparer,
-        Func<TValue, TValue>? step)
+        Func<TValue, TValue>? stepFunc)
     {
         return
-            TryStep(value, comparer, direction: 1, step, out var adjacent) &&
+            TryStep(value, comparer, direction: 1, stepFunc, out var adjacent) &&
             comparer.Compare(adjacent, expectedAdjacent) == 0;
     }
 
@@ -611,12 +617,12 @@ static class IntervalEngine
         TValue value,
         IComparer<TValue> comparer,
         int direction,
-        Func<TValue, TValue>? step,
+        Func<TValue, TValue>? stepFunc,
         [MaybeNullWhen(false)] out TValue result)
     {
-        if (step is not null)
+        if (stepFunc is not null)
         {
-            result = step(value);
+            result = stepFunc(value);
             int c = comparer.Compare(result, value);
             if (direction > 0 ? c > 0 : c < 0)
                 return true;
@@ -691,4 +697,6 @@ static class IntervalEngine
             };
         }
     }
+
+    #endregion
 }
