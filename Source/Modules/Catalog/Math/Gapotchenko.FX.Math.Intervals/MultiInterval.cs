@@ -69,7 +69,7 @@ public static class MultiInterval
     }
 
     /// <summary>
-    /// Creates a multi-interval from reference interval components.
+    /// Creates a multi-interval from <see cref="Interval{T}"/> components.
     /// </summary>
     public static MultiInterval<T> Create<T>(params IEnumerable<Interval<T>> intervals)
     {
@@ -80,7 +80,7 @@ public static class MultiInterval
     }
 
     /// <summary>
-    /// Creates a multi-interval from value interval components.
+    /// Creates a multi-interval from <see cref="ValueInterval{T}"/> components.
     /// </summary>
     public static MultiInterval<T> Create<T>(params IEnumerable<ValueInterval<T>> intervals)
         where T : IEquatable<T>?, IComparable<T>?

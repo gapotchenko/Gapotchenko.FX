@@ -14,36 +14,36 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// Mutating operations preserve the canonical decomposition into non-empty,
 /// mutually disjoint, and maximally coalesced continuous interval components.
 /// </remarks>
-/// <typeparam name="T">The type of values in the interval set.</typeparam>
+/// <typeparam name="T">The type of values in the multi-interval.</typeparam>
 public interface IMultiInterval<T> : IReadOnlyMultiInterval<T>, ICloneable<IMultiInterval<T>>
 {
     /// <summary>
-    /// Removes all values from the interval set.
+    /// Removes all values from the current multi-interval.
     /// </summary>
     void Clear();
 
     /// <summary>
-    /// Modifies the current interval set to contain all values present in either interval set.
+    /// Modifies the current multi-interval to contain all values present in either the current multi-interval or the specified interval set.
     /// </summary>
     void UnionWith(IIntervalSet<T> other);
 
     /// <summary>
-    /// Modifies the current interval set to contain only values present in both interval sets.
+    /// Modifies the current multi-interval to contain only values present in both the current multi-interval and the specified interval set.
     /// </summary>
     void IntersectWith(IIntervalSet<T> other);
 
     /// <summary>
-    /// Removes all values present in the specified interval set from the current interval set.
+    /// Removes all values present in the specified interval set from the current multi-interval.
     /// </summary>
     void ExceptWith(IIntervalSet<T> other);
 
     /// <summary>
-    /// Modifies the current interval set to contain values present in either interval set, but not both.
+    /// Modifies the current multi-interval to contain values present in either the current multi-interval or the specified interval set, but not both.
     /// </summary>
     void SymmetricExceptWith(IIntervalSet<T> other);
 
     /// <summary>
-    /// Replaces the current interval set with its complement.
+    /// Replaces the current multi-interval with its complement.
     /// </summary>
     void ComplementWith();
 

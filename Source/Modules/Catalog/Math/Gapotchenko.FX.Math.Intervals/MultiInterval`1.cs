@@ -29,7 +29,7 @@ public abstract class MultiInterval<T> : IMultiInterval<T>
     IEnumerable<IInterval> IIntervalSet.Components => Components;
 
     /// <summary>
-    /// Gets a value indicating whether the interval set is empty.
+    /// Gets a value indicating whether the multi-interval is empty.
     /// </summary>
     public abstract bool IsEmpty { get; }
 

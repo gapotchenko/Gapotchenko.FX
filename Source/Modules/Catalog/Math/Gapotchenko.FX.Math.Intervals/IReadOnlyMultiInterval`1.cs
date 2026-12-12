@@ -15,61 +15,61 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// pairwise disjoint continuous intervals. It may have zero or one component;
 /// “multi” describes the construction and does not impose a minimum number of components.
 /// </remarks>
-/// <typeparam name="T">The type of values in the interval set.</typeparam>
+/// <typeparam name="T">The type of values in the multi-interval.</typeparam>
 public interface IReadOnlyMultiInterval<T> : IIntervalSet<T>
 {
     /// <summary>
-    /// Produces the union of the current and specified interval sets.
+    /// Produces the union of the current multi-interval and the specified interval set.
     /// </summary>
     IReadOnlyMultiInterval<T> Union(IIntervalSet<T> other);
 
     /// <summary>
-    /// Produces the intersection of the current and specified interval sets.
+    /// Produces the intersection of the current multi-interval and the specified interval set.
     /// </summary>
     IReadOnlyMultiInterval<T> Intersect(IIntervalSet<T> other);
 
     /// <summary>
-    /// Produces the set difference between the current and specified interval sets.
+    /// Produces the set difference between the current multi-interval and the specified interval set.
     /// </summary>
     IReadOnlyMultiInterval<T> Except(IIntervalSet<T> other);
 
     /// <summary>
-    /// Produces the symmetric difference of the current and specified interval sets.
+    /// Produces the symmetric difference of the current multi-interval and the specified interval set.
     /// </summary>
     IReadOnlyMultiInterval<T> SymmetricExcept(IIntervalSet<T> other);
 
     /// <summary>
-    /// Produces the complement of the current interval set.
+    /// Produces the complement of the current multi-interval.
     /// </summary>
     IReadOnlyMultiInterval<T> Complement();
 
     /// <summary>
-    /// Determines whether the current interval set is a subset of the specified interval set.
+    /// Determines whether the current multi-interval is a subset of the specified interval set.
     /// </summary>
     bool IsSubsetOf(IIntervalSet<T> other);
 
     /// <summary>
-    /// Determines whether the current interval set is a proper subset of the specified interval set.
+    /// Determines whether the current multi-interval is a proper subset of the specified interval set.
     /// </summary>
     bool IsProperSubsetOf(IIntervalSet<T> other);
 
     /// <summary>
-    /// Determines whether the current interval set is a superset of the specified interval set.
+    /// Determines whether the current multi-interval is a superset of the specified interval set.
     /// </summary>
     bool IsSupersetOf(IIntervalSet<T> other);
 
     /// <summary>
-    /// Determines whether the current interval set is a proper superset of the specified interval set.
+    /// Determines whether the current multi-interval is a proper superset of the specified interval set.
     /// </summary>
     bool IsProperSupersetOf(IIntervalSet<T> other);
 
     /// <summary>
-    /// Determines whether the current and specified interval sets overlap.
+    /// Determines whether the current multi-interval and the specified interval set overlap.
     /// </summary>
     bool Overlaps(IIntervalSet<T> other);
 
     /// <summary>
-    /// Determines whether the current and specified interval sets represent the same set of values.
+    /// Determines whether the current multi-interval and the specified interval set represent the same set of values.
     /// </summary>
     bool SetEquals(IIntervalSet<T> other);
 }
