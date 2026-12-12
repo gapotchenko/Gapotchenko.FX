@@ -86,6 +86,20 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_FromValues_IntegralAndFloatingPointDomains()
+    {
+        AssertComponents(
+            MultiInterval.FromValues([1, 2, 3]),
+            Interval.Inclusive(1, 3));
+
+        AssertComponents(
+            MultiInterval.FromValues([1.0, 2.0, 3.0]),
+            Interval.Degenerate(1.0),
+            Interval.Degenerate(2.0),
+            Interval.Degenerate(3.0));
+    }
+
+    [TestMethod]
     public void MultiInterval_FromValues_CustomComparer()
     {
         var comparer = StringComparer.OrdinalIgnoreCase;
