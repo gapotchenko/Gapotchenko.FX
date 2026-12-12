@@ -84,6 +84,11 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         component.IsInfinite;
 
     /// <inheritdoc/>
+    public bool IsDegenerate =>
+        m_Components is [var component] &&
+        component.IsDegenerate;
+
+    /// <inheritdoc/>
     public bool Contains(T value)
     {
         var components = m_Components;

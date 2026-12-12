@@ -94,6 +94,24 @@ public sealed class IntervalSetTests
     }
 
     [TestMethod]
+    public void IntervalSet_IsDegenerate()
+    {
+        IIntervalSet empty = new IntervalSet<int>([]);
+        IIntervalSet singleton = new IntervalSet<int>([Interval.Degenerate(1)]);
+        IIntervalSet twoPoints = new IntervalSet<int>(
+            [
+                Interval.Degenerate(1),
+                Interval.Degenerate(3)
+            ]);
+        IIntervalSet continuous = new IntervalSet<int>([Interval.Inclusive(1, 3)]);
+
+        Assert.IsFalse(empty.IsDegenerate);
+        Assert.IsTrue(singleton.IsDegenerate);
+        Assert.IsFalse(twoPoints.IsDegenerate);
+        Assert.IsFalse(continuous.IsDegenerate);
+    }
+
+    [TestMethod]
     public void IntervalSet_Components_Snapshot()
     {
         var set = CreateA();

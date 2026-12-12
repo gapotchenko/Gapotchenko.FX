@@ -24,6 +24,12 @@ public interface IIntervalSet : IEmptiable
     bool IsInfinite { get; }
 
     /// <summary>
+    /// Gets a value indicating whether the represented set is degenerate.
+    /// A degenerate set contains exactly one value.
+    /// </summary>
+    bool IsDegenerate { get; }
+
+    /// <summary>
     /// Gets a sequence of continuous interval components forming the represented set,
     /// ordered by their boundaries in ascending order.
     /// </summary>

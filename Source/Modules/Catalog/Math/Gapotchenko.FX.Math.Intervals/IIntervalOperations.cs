@@ -65,16 +65,6 @@ public interface IIntervalOperations : IIntervalModel, IIntervalSet
     bool IsHalfOpen { get; }
 
     /// <summary>
-    /// <para>
-    /// Gets a value indicating whether the interval is a degenerate.
-    /// </para>
-    /// <para>
-    /// A degenerate interval <c>[x,x]</c> represents a set of exactly one element <c>{x}</c>.
-    /// </para>
-    /// </summary>
-    bool IsDegenerate { get; }
-
-    /// <summary>
     /// Determines whether this and the specified intervals are equal.
     /// </summary>
     /// <remarks>
