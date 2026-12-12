@@ -120,6 +120,9 @@
   <data name="IntervalHasInvalidFormat" xml:space="preserve">
     <value>Interval has an invalid format.</value>
   </data>
+  <data name="IntervalSequenceHasNull" xml:space="preserve">
+    <value>The interval sequence contains a null interval.</value>
+  </data>
   <data name="OneEmptyBoundaryRequiresAnother" xml:space="preserve">
     <value>If one interval boundary is empty, another should be empty too.</value>
   </data>

@@ -205,9 +205,19 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
+        return IntervalsOverlap(interval, other, comparer);
+    }
+
+    public static bool IntervalsOverlap<TInterval, TOther, TValue>(
+        in TInterval x,
+        in TOther y,
+        IComparer<TValue> comparer)
+        where TInterval : IIntervalModel<TValue>
+        where TOther : IIntervalModel<TValue>
+    {
         return
-            IntervalBoundaryEngine.CompareBoundaries(interval.From, other.To, comparer) <= 0 &&
-            IntervalBoundaryEngine.CompareReverseBoundaries(interval.To, other.From, comparer) >= 0;
+            IntervalBoundaryEngine.CompareBoundaries(x.From, y.To, comparer) <= 0 &&
+            IntervalBoundaryEngine.CompareReverseBoundaries(x.To, y.From, comparer) >= 0;
     }
 
     public static bool IntervalsEqual<TInterval, TOther, TValue>(in TInterval x, in TOther? y, IComparer<TValue> comparer)
@@ -235,6 +245,17 @@ static class IntervalEngine
         }
     }
 
+    public static int GetIntervalHashCode<TInterval, TValue>(in TInterval interval, IComparer<TValue> comparer)
+        where TInterval : IInterval<TValue>
+    {
+        if (comparer is IEqualityComparer<TValue> equalityComparer)
+            return GetIntervalHashCode(interval, equalityComparer);
+        else if (Comparer<TValue>.Default.Equals(comparer))
+            return GetIntervalHashCode(interval, (IEqualityComparer<TValue>?)null);
+        else
+            return 0;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TInterval Intersect<TInterval, TOther, TValue>(
         in TInterval interval,
@@ -248,8 +269,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return constructor(
-            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 ? interval.From : other.From,
-            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) <= 0 ? interval.To : other.To);
+            IntervalBoundaryEngine.MaxFromBoundary(interval.From, other.From, comparer),
+            IntervalBoundaryEngine.MinToBoundary(interval.To, other.To, comparer));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -265,8 +286,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return constructor(
-            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 ? interval.From : other.From,
-            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) >= 0 ? interval.To : other.To);
+            IntervalBoundaryEngine.MinFromBoundary(interval.From, other.From, comparer),
+            IntervalBoundaryEngine.MaxToBoundary(interval.To, other.To, comparer));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

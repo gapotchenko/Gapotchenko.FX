@@ -244,26 +244,7 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     public bool Equals([NotNullWhen(true)] Interval<T>? other) => IntervalEquals(other);
 
     /// <inheritdoc/>
-    public override int GetHashCode()
-    {
-        if (m_Comparer is IEqualityComparer<T> equalityComparer)
-        {
-            // If a custom IComparer<T> implements IEqualityComparer<T>, it means that both interfaces have a matching behavior. 
-            return IntervalEngine.GetIntervalHashCode(this, equalityComparer);
-        }
-        else if (Comparer<T>.Default.Equals(m_Comparer))
-        {
-            // Default IComparer<T> matches the default IEqualityComparer<T>.
-            return IntervalEngine.GetIntervalHashCode<Interval<T>, T>(this, null);
-        }
-        else
-        {
-            // Hash code cannot be calculated without IEqualityComparer<T> instance that matches IComparer<T> of this interval.
-            // To workaround that, the fixed value is returned below which is mathematically sound but not optimal.
-            // An IntervalEqualityComparer<T> instance must be used for optimal comparison of Interval<T> instances with non-default IComparer<T>. 
-            return 0;
-        }
-    }
+    public override int GetHashCode() => IntervalEngine.GetIntervalHashCode(this, m_Comparer);
 
     /// <summary>
     /// Determines whether the specified intervals are equal.

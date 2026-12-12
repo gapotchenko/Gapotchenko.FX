@@ -70,6 +70,15 @@ namespace Gapotchenko.FX.Math.Intervals.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The interval sequence contains a null interval..
+        /// </summary>
+        internal static string IntervalSequenceHasNull {
+            get {
+                return ResourceManager.GetString("IntervalSequenceHasNull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to If one interval boundary is empty, another should be empty too..
         /// </summary>
         internal static string OneEmptyBoundaryRequiresAnother {

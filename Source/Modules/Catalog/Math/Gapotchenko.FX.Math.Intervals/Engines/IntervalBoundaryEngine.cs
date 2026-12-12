@@ -19,6 +19,16 @@ static class IntervalBoundaryEngine
         IComparer<TValue> comparer) =>
         CompareBoundaries(BoundaryDirection.From, x, y, comparer);
 
+    public static IntervalBoundary<TValue> MinFromBoundary<TValue>(
+        in IntervalBoundary<TValue> x, in IntervalBoundary<TValue> y,
+        IComparer<TValue> comparer) =>
+        CompareFromBoundaries(x, y, comparer) <= 0 ? x : y;
+
+    public static IntervalBoundary<TValue> MaxFromBoundary<TValue>(
+        in IntervalBoundary<TValue> x, in IntervalBoundary<TValue> y,
+        IComparer<TValue> comparer) =>
+        CompareFromBoundaries(x, y, comparer) >= 0 ? x : y;
+
     public static int CompareToBoundaries<TValue>(
         in IntervalBoundary<TValue> x, in IntervalBoundary<TValue> y,
         IComparer<TValue> comparer) =>
@@ -28,6 +38,16 @@ static class IntervalBoundaryEngine
         in IntervalBoundary<TValue> x, TValue? y,
         IComparer<TValue> comparer) =>
         CompareBoundaries(BoundaryDirection.To, x, y, comparer);
+
+    public static IntervalBoundary<TValue> MinToBoundary<TValue>(
+        in IntervalBoundary<TValue> x, in IntervalBoundary<TValue> y,
+        IComparer<TValue> comparer) =>
+        CompareToBoundaries(x, y, comparer) <= 0 ? x : y;
+
+    public static IntervalBoundary<TValue> MaxToBoundary<TValue>(
+        in IntervalBoundary<TValue> x, in IntervalBoundary<TValue> y,
+        IComparer<TValue> comparer) =>
+        CompareToBoundaries(x, y, comparer) >= 0 ? x : y;
 
     public static int CompareBoundaries<TValue>(
         in IntervalBoundary<TValue> from, in IntervalBoundary<TValue> to,

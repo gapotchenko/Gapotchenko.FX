@@ -5,6 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
+using Gapotchenko.FX.Math.Intervals.Properties;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -74,7 +75,7 @@ static partial class MultiIntervalEngine
             var next = source[i];
             if (CanCoalesce(current, next, comparer))
             {
-                var to = IntervalBoundaryEngine.CompareToBoundaries(current.To, next.To, comparer) >= 0 ? current.To : next.To;
+                var to = IntervalBoundaryEngine.MaxToBoundary(current.To, next.To, comparer);
                 current = backend.ConstructComponent(current.From, to, comparer);
             }
             else
@@ -250,8 +251,8 @@ static partial class MultiIntervalEngine
         {
             var a = x.Current;
             var b = y.Current;
-            var from = IntervalBoundaryEngine.CompareFromBoundaries(a.From, b.From, sourceComparer) >= 0 ? a.From : b.From;
-            var to = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, sourceComparer) <= 0 ? a.To : b.To;
+            var from = IntervalBoundaryEngine.MaxFromBoundary(a.From, b.From, sourceComparer);
+            var to = IntervalBoundaryEngine.MinToBoundary(a.To, b.To, sourceComparer);
             var intersection = backend.ConstructComponent(from, to, sourceComparer);
 
             if (!IntervalEngine.IsEmpty(intersection, sourceComparer))
@@ -424,11 +425,8 @@ static partial class MultiIntervalEngine
             var a = x.Current;
             var b = y.Current;
 
-            if (IntervalBoundaryEngine.CompareBoundaries(a.From, b.To, comparer) <= 0 &&
-                IntervalBoundaryEngine.CompareReverseBoundaries(a.To, b.From, comparer) >= 0)
-            {
+            if (IntervalEngine.IntervalsOverlap(a, b, comparer))
                 return true;
-            }
 
             int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer);
             if (c <= 0)
@@ -503,7 +501,7 @@ static partial class MultiIntervalEngine
         foreach (var component in components)
         {
             if (component is null)
-                throw new ArgumentException("The interval sequence contains a null interval.");
+                throw new ArgumentException(Resources.IntervalSequenceHasNull);
             IntervalEngine.ValidateComparerCompatibility(component, comparer, null);
             if (!component.IsEmpty)
                 yield return component;
@@ -519,8 +517,8 @@ static partial class MultiIntervalEngine
         where TComponent : IInterval<TValue>
         where TSubtractor : IInterval<TValue>
     {
-        var from = IntervalBoundaryEngine.CompareFromBoundaries(source.From, subtractor.From, comparer) >= 0 ? source.From : subtractor.From;
-        var to = IntervalBoundaryEngine.CompareToBoundaries(source.To, subtractor.To, comparer) <= 0 ? source.To : subtractor.To;
+        var from = IntervalBoundaryEngine.MaxFromBoundary(source.From, subtractor.From, comparer);
+        var to = IntervalBoundaryEngine.MinToBoundary(source.To, subtractor.To, comparer);
         var intersection = backend.ConstructComponent(from, to, comparer);
         if (IntervalEngine.IsEmpty(intersection, comparer))
         {
@@ -559,34 +557,7 @@ static partial class MultiIntervalEngine
     {
         var hash = new HashCode();
         foreach (var component in components)
-            hash.Add(GetComponentHashCode(component, comparer));
+            hash.Add(IntervalEngine.GetIntervalHashCode(component, comparer));
         return hash.ToHashCode();
-    }
-
-    static int GetComponentHashCode<TValue, TComponent>(
-        in TComponent component,
-        IComparer<TValue> comparer)
-        where TComponent : IInterval<TValue>
-    {
-        if (IntervalEngine.IsEmpty(component, comparer))
-        {
-            return 0;
-        }
-        else if (comparer is IEqualityComparer<TValue> equalityComparer)
-        {
-            return HashCode.Combine(
-                component.From.GetHashCode(equalityComparer),
-                component.To.GetHashCode(equalityComparer));
-        }
-        else if (Comparer<TValue>.Default.Equals(comparer))
-        {
-            return HashCode.Combine(
-                component.From.GetHashCode(null),
-                component.To.GetHashCode(null));
-        }
-        else
-        {
-            return 0;
-        }
     }
 }

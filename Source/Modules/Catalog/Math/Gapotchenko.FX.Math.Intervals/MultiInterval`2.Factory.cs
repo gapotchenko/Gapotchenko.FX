@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Properties;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
@@ -34,7 +35,7 @@ partial class MultiInterval<TValue, TComponent>
         foreach (var interval in intervals)
         {
             if (interval is null)
-                throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
+                throw new ArgumentException(Resources.IntervalSequenceHasNull, nameof(intervals));
             comparer ??= interval.Comparer;
             IntervalEngine.ValidateComparerCompatibility(interval, comparer, nameof(intervals));
             source.Add(interval);
