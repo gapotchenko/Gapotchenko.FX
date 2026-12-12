@@ -1,4 +1,5 @@
 // Gapotchenko.FX
+//
 // Copyright © Gapotchenko and Contributors
 //
 // File introduced by: Oleksiy Gapotchenko
@@ -93,6 +94,21 @@ public sealed class IntervalSetTests
     }
 
     [TestMethod]
+    public void IntervalSet_Components_Snapshot()
+    {
+        var set = CreateA();
+        var snapshot = set.Components;
+
+        Assert.AreSame(snapshot, set.Components);
+
+        set.Clear();
+
+        Assert.AreNotSame(snapshot, set.Components);
+        Assert.HasCount(2, snapshot);
+        Assert.IsEmpty(set.Components);
+    }
+
+    [TestMethod]
     public void IntervalSet_Union()
     {
         var a = CreateA();
@@ -164,6 +180,120 @@ public sealed class IntervalSetTests
         Assert.IsTrue(a.SetEquals(b));
         Assert.AreEqual(a, b);
         Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
+    }
+
+    [TestMethod]
+    public void IntervalSet_Mutation()
+    {
+        var set = CreateA();
+
+        set.UnionWith(CreateB());
+        AssertComponents(set, Interval.Inclusive(0, 6));
+
+        set.IntersectWith(new IntervalSet<int>([Interval.Inclusive(1, 5)]));
+        AssertComponents(set, Interval.Inclusive(1, 5));
+
+        set.ExceptWith(new IntervalSet<int>([Interval.Inclusive(2, 4)]));
+        AssertComponents(
+            set,
+            Interval.InclusiveExclusive(1, 2),
+            Interval.ExclusiveInclusive(4, 5));
+
+        set.SymmetricExceptWith(new IntervalSet<int>([Interval.Inclusive(0, 2)]));
+        AssertComponents(
+            set,
+            Interval.InclusiveExclusive(0, 1),
+            Interval.Inclusive(2, 2),
+            Interval.ExclusiveInclusive(4, 5));
+
+        set.ComplementWith();
+        AssertComponents(
+            set,
+            Interval.ToExclusive(0),
+            Interval.InclusiveExclusive(1, 2),
+            Interval.ExclusiveInclusive(2, 4),
+            Interval.FromExclusive(5));
+
+        set.Clear();
+        Assert.IsTrue(set.IsEmpty);
+    }
+
+    [TestMethod]
+    public void IntervalSet_NonMutatingOperations_ProduceIndependentSets()
+    {
+        var source = CreateA();
+        var result = source.Union(source);
+
+        Assert.AreNotSame(source, result);
+        result.Clear();
+        AssertComponents(
+            source,
+            Interval.Inclusive(0, 2),
+            Interval.Inclusive(4, 6));
+    }
+
+    [TestMethod]
+    public void IntervalSet_Clone_ProducesIndependentSet()
+    {
+        var source = CreateA();
+        var clone = source.Clone();
+
+        clone.Clear();
+
+        Assert.IsTrue(clone.IsEmpty);
+        Assert.IsFalse(source.IsEmpty);
+    }
+
+    [TestMethod]
+    public void IntervalSet_Relations()
+    {
+        var set = CreateA();
+        var subset = new IntervalSet<int>([Interval.Inclusive(1, 2)]);
+        var overlapping = CreateB();
+
+        Assert.IsTrue(subset.IsSubsetOf(set));
+        Assert.IsTrue(subset.IsProperSubsetOf(set));
+        Assert.IsTrue(set.IsSupersetOf(subset));
+        Assert.IsTrue(set.IsProperSupersetOf(subset));
+        Assert.IsTrue(set.Overlaps(overlapping));
+        Assert.IsFalse(set.IsSubsetOf(overlapping));
+        Assert.IsFalse(set.SetEquals(overlapping));
+    }
+
+    [TestMethod]
+    public void IntervalSet_InterfaceAlgebra()
+    {
+        IReadOnlyIntervalSet<int> readOnly = CreateA();
+        IReadOnlyIntervalSet<int> readOnlyResult = readOnly.Union(CreateB());
+        Assert.IsTrue(readOnlyResult.Contains(3));
+
+        IIntervalSet<int> mutable = CreateA();
+        IIntervalSet<int> mutableResult = mutable.Union(CreateB());
+        mutableResult.Clear();
+        Assert.IsFalse(mutable.IsEmpty);
+    }
+
+    [TestMethod]
+    public void IntervalSet_Operations_AcceptIntervalView()
+    {
+        var set = new IntervalSet<int>([]);
+
+        set.UnionWith(Interval.Inclusive(1, 3));
+
+        AssertComponents(set, Interval.Inclusive(1, 3));
+        AssertComponents(set.Intersect(Interval.Inclusive(2, 4)), Interval.Inclusive(2, 3));
+    }
+
+    [TestMethod]
+    public void IntervalSet_Mutation_IsTransactional()
+    {
+        var set = new IntervalSet<string>([Interval.Inclusive("a", "b", StringComparer.Ordinal)]);
+        var incompatible = Interval.Inclusive("c", "d", StringComparer.OrdinalIgnoreCase);
+
+        Assert.ThrowsExactly<ArgumentException>(() => set.UnionWith(incompatible));
+
+        AssertComponents(set, Interval.Inclusive("a", "b", StringComparer.Ordinal));
+        Assert.AreSame(StringComparer.Ordinal, set.Comparer);
     }
 
     static IntervalSet<int> CreateA() =>

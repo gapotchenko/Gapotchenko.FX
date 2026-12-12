@@ -4,18 +4,18 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
-using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Represents an immutable set of values as a union of continuous intervals.
+/// Represents an interval set, also known as a disjoint interval,
+/// as a union of continuous intervals.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
-[ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
-public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet<T>>
+public sealed class IntervalSet<T> : IIntervalSet<T>, IEquatable<IntervalSet<T>>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="IntervalSet{T}"/> class
@@ -24,9 +24,9 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     /// <param name="intervals">The intervals forming the set.</param>
     /// <exception cref="ArgumentNullException"><paramref name="intervals"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// An interval is <see langword="null"/> or uses an incompatible comparer.
+    /// An interval in the <paramref name="intervals"/> sequence is <see langword="null"/> or uses an incompatible comparer.
     /// </exception>
-    public IntervalSet(IEnumerable<IInterval<T>> intervals)
+    public IntervalSet(params IEnumerable<IInterval<T>> intervals)
     {
         ArgumentNullException.ThrowIfNull(intervals);
 
@@ -38,36 +38,40 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
             if (interval is null)
                 throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
 
-            comparer ??= interval.Comparer;
-            ValidateComparerCompatibility(comparer, interval.Comparer, nameof(intervals));
+            if (comparer == null)
+                comparer = interval.Comparer;
+            else
+                ValidateComparerCompatibility(comparer, interval.Comparer, nameof(intervals));
+
             source.Add(interval);
         }
 
         Comparer = comparer ?? Comparer<T>.Default;
         m_Components = Normalize(source, Comparer);
-        Components = Array.AsReadOnly(m_Components);
     }
 
     IntervalSet(Interval<T>[] components, IComparer<T> comparer)
     {
         Comparer = comparer;
         m_Components = components;
-        Components = Array.AsReadOnly(components);
     }
 
-    readonly Interval<T>[] m_Components;
+    Interval<T>[] m_Components;
 
     /// <inheritdoc/>
     public IComparer<T> Comparer { get; }
 
-    /// <summary>
-    /// Gets the continuous interval components forming the set.
-    /// </summary>
-    public ReadOnlyCollection<Interval<T>> Components { get; }
-
     IEnumerable<IInterval<T>> IIntervalSetView<T>.Components => Components;
 
     IEnumerable<IInterval> IIntervalSetView.Components => Components;
+
+    /// <summary>
+    /// Gets the continuous interval components forming the set.
+    /// </summary>
+    public IReadOnlyList<Interval<T>> Components =>
+        m_ComponentsView ??= Array.AsReadOnly(m_Components);
+
+    IReadOnlyList<Interval<T>>? m_ComponentsView;
 
     /// <inheritdoc/>
     public bool IsEmpty => m_Components.Length == 0;
@@ -82,13 +86,15 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     /// <inheritdoc/>
     public bool Contains(T value)
     {
+        var components = m_Components;
+
         int lo = 0;
-        int hi = m_Components.Length - 1;
+        int hi = components.Length - 1;
 
         while (lo <= hi)
         {
             int i = lo + ((hi - lo) >> 1);
-            int c = m_Components[i].CompareTo(value);
+            int c = components[i].CompareTo(value);
 
             if (c < 0)
                 lo = i + 1;
@@ -106,6 +112,34 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
 #endif
 
     /// <summary>
+    /// Creates a copy of the current interval set.
+    /// </summary>
+    /// <returns>A new interval set equivalent to the current interval set.</returns>
+    public IntervalSet<T> Clone() => new(m_Components, Comparer);
+
+    IIntervalSet<T> ICloneable<IIntervalSet<T>>.Clone() => Clone();
+
+    object ICloneable.Clone() => Clone();
+
+    /// <inheritdoc/>
+    public void Clear() => ReplaceWith([]);
+
+    /// <inheritdoc/>
+    public void UnionWith(IIntervalSetView<T> other) => ReplaceWith(Union(other));
+
+    /// <inheritdoc/>
+    public void IntersectWith(IIntervalSetView<T> other) => ReplaceWith(Intersect(other));
+
+    /// <inheritdoc/>
+    public void ExceptWith(IIntervalSetView<T> other) => ReplaceWith(Except(other));
+
+    /// <inheritdoc/>
+    public void SymmetricExceptWith(IIntervalSetView<T> other) => ReplaceWith(SymmetricExcept(other));
+
+    /// <inheritdoc/>
+    public void ComplementWith() => ReplaceWith(Complement());
+
+    /// <summary>
     /// Produces the union of the current and specified interval sets.
     /// </summary>
     /// <param name="other">The interval set to produce the union with.</param>
@@ -117,7 +151,7 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
         if (IsEmpty)
             return Copy(other);
         if (other.IsEmpty || ReferenceEquals(this, other))
-            return this;
+            return Clone();
 
         return Create(
             Components.Cast<IInterval<T>>().Concat(other.Components),
@@ -136,7 +170,7 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
         if (IsEmpty || other.IsEmpty)
             return Empty(Comparer);
         if (ReferenceEquals(this, other))
-            return this;
+            return Clone();
 
         var x = m_Components;
         var y = Materialize(other);
@@ -174,7 +208,7 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
         ValidateOperand(other);
 
         if (IsEmpty || other.IsEmpty)
-            return this;
+            return Clone();
         if (ReferenceEquals(this, other))
             return Empty(Comparer);
 
@@ -210,6 +244,7 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     public IntervalSet<T> SymmetricExcept(IIntervalSetView<T> other)
     {
         ValidateOperand(other);
+
         return Union(other).Except(Intersect(other));
     }
 
@@ -217,18 +252,58 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     /// Produces the complement of the current interval set.
     /// </summary>
     /// <returns>A new interval set containing every value not present in the current set.</returns>
-    public IntervalSet<T> Complement() =>
-        Infinite(Comparer).Except(this);
+    public IntervalSet<T> Complement() => Infinite(Comparer).Except(this);
+
+    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Union(IIntervalSetView<T> other) => Union(other);
+
+    IIntervalSet<T> IIntervalSet<T>.Union(IIntervalSetView<T> other) => Union(other);
+
+    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+
+    IIntervalSet<T> IIntervalSet<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+
+    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Except(IIntervalSetView<T> other) => Except(other);
+
+    IIntervalSet<T> IIntervalSet<T>.Except(IIntervalSetView<T> other) => Except(other);
+
+    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+
+    IIntervalSet<T> IIntervalSet<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+
+    IReadOnlyIntervalSet<T> IReadOnlyIntervalSet<T>.Complement() => Complement();
+
+    IIntervalSet<T> IIntervalSet<T>.Complement() => Complement();
+
+    /// <inheritdoc/>
+    public bool IsSubsetOf(IIntervalSetView<T> other) => Except(other).IsEmpty;
+
+    /// <inheritdoc/>
+    public bool IsProperSubsetOf(IIntervalSetView<T> other) =>
+        IsSubsetOf(other) && !SetEquals(other);
+
+    /// <inheritdoc/>
+    public bool IsSupersetOf(IIntervalSetView<T> other)
+    {
+        ValidateOperand(other);
+        return Copy(other).Except(this).IsEmpty;
+    }
+
+    /// <inheritdoc/>
+    public bool IsProperSupersetOf(IIntervalSetView<T> other) =>
+        IsSupersetOf(other) && !SetEquals(other);
+
+    /// <inheritdoc/>
+    public bool Overlaps(IIntervalSetView<T> other) => !Intersect(other).IsEmpty;
 
     /// <summary>
     /// Determines whether the current and specified interval sets represent the same set of values.
     /// </summary>
     public bool SetEquals(IIntervalSetView<T>? other)
     {
-        if (other is null || !Comparer.Equals(other.Comparer))
-            return false;
         if (ReferenceEquals(this, other))
             return true;
+        if (other is null || !Comparer.Equals(other.Comparer))
+            return false;
 
         using var e = other.Components.GetEnumerator();
         foreach (var component in m_Components)
@@ -256,20 +331,33 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     }
 
     /// <inheritdoc/>
-    public override string ToString() =>
-        IsEmpty ? "∅" : string.Join(" ∪ ", m_Components.AsEnumerable());
-
-    void ValidateOperand(IIntervalSetView<T>? other)
+    public override string ToString()
     {
-        ArgumentNullException.ThrowIfNull(other);
-        ValidateComparerCompatibility(Comparer, other.Comparer, nameof(other));
+        return IsEmpty ? "∅" : string.Join(" ∪ ", m_Components.AsEnumerable());
+    }
+
+    void ValidateOperand(
+        IIntervalSetView<T>? other,
+        [CallerArgumentExpression(nameof(other))] string? parameterName = null)
+    {
+        ArgumentNullException.ThrowIfNull(other, parameterName);
+
+        ValidateComparerCompatibility(Comparer, other.Comparer, parameterName);
     }
 
     IntervalSet<T> Copy(IIntervalSetView<T> value)
     {
         if (value is IntervalSet<T> set)
-            return set;
+            return set.Clone();
         return Create(value.Components, Comparer);
+    }
+
+    void ReplaceWith(IntervalSet<T> value) => ReplaceWith(value.m_Components);
+
+    void ReplaceWith(Interval<T>[] components)
+    {
+        m_Components = components;
+        m_ComponentsView = null;
     }
 
     Interval<T>[] Materialize(IIntervalSetView<T> value)
@@ -282,8 +370,7 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     static IntervalSet<T> Create(IEnumerable<IInterval<T>> intervals, IComparer<T> comparer) =>
         new(Normalize(intervals, comparer), comparer);
 
-    static IntervalSet<T> Empty(IComparer<T> comparer) =>
-        new([], comparer);
+    static IntervalSet<T> Empty(IComparer<T> comparer) => new([], comparer);
 
     static IntervalSet<T> Infinite(IComparer<T> comparer) =>
         new(
@@ -297,9 +384,9 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
         foreach (var interval in intervals)
         {
             if (interval is null)
-                throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
+                throw new ArgumentException("The interval sequence contains a null interval.");
 
-            ValidateComparerCompatibility(comparer, interval.Comparer, nameof(intervals));
+            ValidateComparerCompatibility(comparer, interval.Comparer, null);
             if (!interval.IsEmpty)
             {
                 components.Add(
@@ -312,11 +399,12 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
         if (components.Count == 0)
             return [];
 
-        components.Sort((x, y) =>
-        {
-            int c = CompareFromBoundary(x.From, y.From, comparer);
-            return c != 0 ? c : CompareToBoundary(x.To, y.To, comparer);
-        });
+        components.Sort(
+            (x, y) =>
+            {
+                int c = CompareFromBoundary(x.From, y.From, comparer);
+                return c != 0 ? c : CompareToBoundary(x.To, y.To, comparer);
+            });
 
         var result = new List<Interval<T>>(components.Count);
         var current = components[0];
@@ -444,12 +532,12 @@ public sealed class IntervalSet<T> : IIntervalSetView<T>, IEquatable<IntervalSet
     static void ValidateComparerCompatibility(
         IComparer<T> comparer,
         IComparer<T> other,
-        string parameterName)
+        string? parameterName)
     {
         if (!comparer.Equals(other))
         {
             throw new ArgumentException(
-                "The specified interval uses an incompatible comparer.",
+                "The interval uses an incompatible comparer.",
                 parameterName);
         }
     }
