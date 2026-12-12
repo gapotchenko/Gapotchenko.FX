@@ -21,18 +21,13 @@ static partial class MultiIntervalEngine
     public interface IBackend<TValue, TComponent>
         where TComponent : IInterval<TValue>
     {
-        TComponent Construct(
-            IntervalBoundary<TValue> from,
-            IntervalBoundary<TValue> to,
-            IComparer<TValue>? comparer);
+        TComponent Construct(IntervalBoundary<TValue> from, IntervalBoundary<TValue> to, IComparer<TValue>? comparer);
 
         MultiInterval<TValue> Empty(IComparer<TValue>? comparer);
 
         MultiInterval<TValue> Infinite(IComparer<TValue>? comparer);
 
-        MultiInterval<TValue> Create(
-            IReadOnlyList<TComponent> components,
-            IComparer<TValue> comparer);
+        MultiInterval<TValue> CreateRepresentation(IReadOnlyList<TComponent> components, IComparer<TValue> comparer);
     }
 
     public static string ToString<TComponent, TValue>(IEnumerable<TComponent> components)
@@ -193,7 +188,7 @@ static partial class MultiIntervalEngine
         var result = new List<TComponent>();
         result.AddRange(sourceComponents);
         AddComponents(result, otherComponents, sourceComparer, backend);
-        return backend.Create(Normalize(result, sourceComparer, backend), sourceComparer);
+        return backend.CreateRepresentation(Normalize(result, sourceComparer, backend), sourceComparer);
     }
 
     public static MultiInterval<TValue> Intersect<TValue, TComponent, TIntervalSet, TOtherComponent>(
@@ -242,7 +237,7 @@ static partial class MultiIntervalEngine
                 hasY = y.MoveNext();
         }
 
-        return backend.Create(result, sourceComparer);
+        return backend.CreateRepresentation(result, sourceComparer);
     }
 
     public static MultiInterval<TValue> Except<TValue, TComponent, TIntervalSet, TOtherComponent>(
@@ -282,7 +277,7 @@ static partial class MultiIntervalEngine
             result.AddRange(fragments);
         }
 
-        return backend.Create(result, sourceComparer);
+        return backend.CreateRepresentation(result, sourceComparer);
     }
 
     public static MultiInterval<TValue> SymmetricExcept<TValue, TComponent, TIntervalSet, TOtherComponent>(

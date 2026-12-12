@@ -14,13 +14,9 @@ partial class MultiInterval<TValue, TComponent>
     public static MultiInterval<TValue> CreateRepresentation(
         IReadOnlyList<TComponent> components,
         IComparer<TValue>? comparer,
-        Backend backend,
-        bool normalize = false)
+        Backend backend)
     {
         comparer ??= Comparer<TValue>.Default;
-
-        if (normalize)
-            components = MultiIntervalEngine.Normalize(components, comparer, backend);
 
         if (components.Count == 0)
             return backend.Empty(comparer);

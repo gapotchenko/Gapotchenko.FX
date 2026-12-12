@@ -112,6 +112,8 @@ partial class MultiInterval<TValue, TComponent>
             IComparer<TValue>? comparer,
             Backend backend)
         {
+            comparer ??= Comparer<TValue>.Default;
+
             var components = new List<TComponent>();
             foreach (var value in values)
             {
@@ -119,7 +121,10 @@ partial class MultiInterval<TValue, TComponent>
                 components.Add(backend.Construct(boundary, boundary, comparer));
             }
 
-            return CreateRepresentation(components, comparer, backend, normalize: true);
+            return CreateRepresentation(
+                MultiIntervalEngine.Normalize(components, comparer, backend),
+                comparer,
+                backend);
         }
 
         public static MultiInterval<TValue> Create<TSource>(
@@ -146,7 +151,10 @@ partial class MultiInterval<TValue, TComponent>
                     components.Add(backend.Construct(interval.From, interval.To, comparer));
             }
 
-            return CreateRepresentation(components, comparer, backend, normalize: true);
+            return CreateRepresentation(
+                MultiIntervalEngine.Normalize(components, comparer, backend),
+                comparer,
+                backend);
         }
 
         static void ValidateComparerCompatibility(

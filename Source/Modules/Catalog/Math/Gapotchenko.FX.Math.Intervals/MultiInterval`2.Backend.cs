@@ -16,6 +16,7 @@ partial class MultiInterval<TValue, TComponent>
         public Backend(MultiIntervalEngine.Constructor<TValue, TComponent> constructor)
         {
             m_Constructor = constructor;
+
             var comparer = Comparer<TValue>.Default;
             m_DefaultEmpty = new([], comparer, this);
             m_DefaultInfinite = new(
@@ -56,9 +57,11 @@ partial class MultiInterval<TValue, TComponent>
         MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.Infinite(IComparer<TValue>? comparer) =>
             Infinite(comparer);
 
-        MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.Create(
+        MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.CreateRepresentation(
             IReadOnlyList<TComponent> components,
-            IComparer<TValue> comparer) =>
-            CreateRepresentation(components, comparer, this);
+            IComparer<TValue> comparer)
+        {
+            return CreateRepresentation(components, comparer, this);
+        }
     }
 }
