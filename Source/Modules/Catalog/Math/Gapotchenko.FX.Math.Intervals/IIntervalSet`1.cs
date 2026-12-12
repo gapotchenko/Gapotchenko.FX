@@ -11,11 +11,6 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <typeparam name="T">The type of values in the represented set.</typeparam>
 public interface IIntervalSet<T> : IIntervalSet
 {
-#if TFF_DEFAULT_INTERFACE
-    bool IIntervalSet.IsDegenerate =>
-        IntervalEngine.IsDegenerate<IIntervalSet<T>, T>(this);
-#endif
-
     /// <summary>
     /// Gets the <see cref="IComparer{T}"/> object used to order values and determine membership in the represented set.
     /// </summary>

@@ -164,16 +164,6 @@ static class IntervalEngine
             comparer.Compare(interval.From.Value, interval.To.Value) == 0;
     }
 
-    public static bool IsDegenerate<TIntervalSet, TValue>(in TIntervalSet intervalSet)
-        where TIntervalSet : IIntervalSet<TValue>
-    {
-        using var e = intervalSet.Components.GetEnumerator();
-        return
-            e.MoveNext() &&
-            IsDegenerate(e.Current, intervalSet.Comparer) &&
-            !e.MoveNext();
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool Contains<TInterval, TValue>(in TInterval interval, TValue value, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>

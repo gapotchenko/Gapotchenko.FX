@@ -56,6 +56,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         m_Components = components;
     }
 
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     Interval<T>[] m_Components;
 
     /// <inheritdoc/>
@@ -71,6 +72,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     public IReadOnlyList<Interval<T>> Components =>
         m_ComponentsView ??= Array.AsReadOnly(m_Components);
 
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     IReadOnlyList<Interval<T>>? m_ComponentsView;
 
     /// <inheritdoc/>
@@ -338,7 +340,9 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// <inheritdoc/>
     public override string ToString()
     {
-        return IsEmpty ? "∅" : string.Join(" ∪ ", m_Components.AsEnumerable());
+        return IsEmpty
+            ? "∅"
+            : string.Join(" ∪ ", m_Components.AsEnumerable());
     }
 
     void ValidateOperand(
@@ -354,7 +358,8 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     {
         if (value is IntervalSet<T> set)
             return set.Clone();
-        return Create(value.Components, Comparer);
+        else
+            return Create(value.Components, Comparer);
     }
 
     void ReplaceWith(IntervalSet<T> value) => ReplaceWith(value.m_Components);
@@ -369,7 +374,8 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     {
         if (value is IntervalSet<T> set)
             return set.m_Components;
-        return Normalize(value.Components, Comparer);
+        else
+            return Normalize(value.Components, Comparer);
     }
 
     static IntervalSet<T> Create(IEnumerable<IInterval<T>> intervals, IComparer<T> comparer) =>
