@@ -107,36 +107,6 @@ partial class MultiInterval<TValue, TComponent>
         public static Dense Infinite(IComparer<TValue>? comparer, Backend backend) =>
             backend.Infinite(comparer);
 
-        public static MultiInterval<TValue> Create<TSource>(
-            IEnumerable<TSource> intervals,
-            IComparer<TValue>? comparer,
-            Backend backend)
-            where TSource : IInterval<TValue>
-        {
-            var source = new List<TSource>();
-            foreach (var interval in intervals)
-            {
-                if (interval is null)
-                    throw new ArgumentException("The interval sequence contains a null interval.", nameof(intervals));
-                comparer ??= interval.Comparer;
-                IntervalEngine.ValidateComparerCompatibility(interval, comparer, nameof(intervals));
-                source.Add(interval);
-            }
-            comparer ??= Comparer<TValue>.Default;
-
-            var components = new List<TComponent>(source.Count);
-            foreach (var interval in source)
-            {
-                if (!interval.IsEmpty)
-                    components.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
-            }
-
-            return CreateRepresentation(
-                MultiIntervalEngine.Normalize(components, comparer, backend),
-                comparer,
-                backend);
-        }
-
         public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {
             return

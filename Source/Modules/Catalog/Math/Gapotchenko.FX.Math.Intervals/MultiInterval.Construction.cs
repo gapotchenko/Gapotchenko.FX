@@ -124,7 +124,7 @@ partial class MultiInterval
     {
         ArgumentNullException.ThrowIfNull(intervals);
 
-        return MultiInterval<T, ValueInterval<T>>.Dense.Create(
+        return MultiInterval<T, ValueInterval<T>>.Create(
             intervals,
             Comparer<T>.Default,
             Backends.Value<T>.Instance);
@@ -154,11 +154,11 @@ partial class MultiInterval
 
         return
             CanUseValueBackend(comparer) ?
-                MultiInterval<TValue, ValueInterval<TValue>>.Dense.Create(
+                MultiInterval<TValue, ValueInterval<TValue>>.Create(
                     intervals,
                     comparer,
                     Backends.Value<TValue>.Instance) :
-                MultiInterval<TValue, Interval<TValue>>.Dense.Create(
+                MultiInterval<TValue, Interval<TValue>>.Create(
                     intervals,
                     comparer,
                     Backends.Reference<TValue>.Instance);
