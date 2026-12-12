@@ -59,17 +59,17 @@ public sealed class MultiIntervalTests
             ValueInterval.Inclusive(1, 3));
 
         Assert.IsTrue(set.Contains(2));
-        Assert.AreNotEqual(typeof(Interval<int>), set.Components.Single().GetType());
+        Assert.IsInstanceOfType<ValueInterval<int>>(set.Components.Single());
     }
 
     [TestMethod]
-    public void MultiInterval_Factory_NonGenericComparable_SelectsCompactBackend()
+    public void MultiInterval_Factory_NonGenericComparable_SelectsValueBackend()
     {
         var set = MultiInterval.Infinite<WarningId>();
 
         Assert.IsTrue(set.Contains(WarningId.First));
         Assert.IsTrue(set.Contains(WarningId.Last));
-        Assert.AreNotEqual(typeof(Interval<WarningId>), set.Components.Single().GetType());
+        Assert.IsInstanceOfType<ValueInterval<WarningId>>(set.Components.Single());
     }
 
     [TestMethod]
@@ -358,8 +358,7 @@ public sealed class MultiIntervalTests
     static IEnumerable<Backend> MultiInterval_Backends { get; } =
     [
         Backend.Interval,
-        Backend.ValueInterval,
-        Backend.CompactValueInterval
+        Backend.ValueInterval
     ];
 
     static IMultiInterval<int> CreateA(Backend backend)
@@ -385,7 +384,6 @@ public sealed class MultiIntervalTests
         return backend switch
         {
             Backend.ValueInterval => MultiInterval.Create(valueIntervals),
-            Backend.CompactValueInterval => MultiInterval.Create<int, ValueInterval<int>>(valueIntervals),
             _ => throw new ArgumentOutOfRangeException(nameof(backend))
         };
     }
@@ -402,8 +400,7 @@ public sealed class MultiIntervalTests
     public enum Backend
     {
         Interval,
-        ValueInterval,
-        CompactValueInterval
+        ValueInterval
     }
 
     enum WarningId

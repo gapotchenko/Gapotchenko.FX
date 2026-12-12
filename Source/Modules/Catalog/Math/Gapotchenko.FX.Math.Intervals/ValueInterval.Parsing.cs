@@ -10,7 +10,6 @@ namespace Gapotchenko.FX.Math.Intervals;
 partial class ValueInterval
 {
     internal static ValueInterval<T> Parse<T>(string input, IFormatProvider? provider = null)
-        where T : IEquatable<T>?, IComparable<T>?
     {
         return Parse<T>(input.AsSpan(), provider);
     }
@@ -25,8 +24,7 @@ partial class ValueInterval
     /// <exception cref="ArgumentException"><paramref name="provider"/> does not provide culture information.</exception>
     /// <exception cref="FormatException"><paramref name="input"/> has an invalid format.</exception>
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
-    public static ValueInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null)
-        where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null) =>
         new(IntervalParser.Parse<T>(input, provider));
     // ------------------------------------------------------------------------
 
@@ -46,7 +44,6 @@ partial class ValueInterval
         ReadOnlySpan<char> input,
         out ValueInterval<T> result,
         IFormatProvider? provider = null)
-        where T : IEquatable<T>?, IComparable<T>?
     {
         if (TryParse<T>(input, provider) is { } value)
         {
@@ -74,7 +71,6 @@ partial class ValueInterval
     /// </returns>
     /// <exception cref="ArgumentException"><paramref name="provider"/> does not provide culture information.</exception>
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
-    public static ValueInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null)
-        where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null) =>
         ValueInterval<T>.Create(IntervalParser.TryParse<T>(input, provider));
 }

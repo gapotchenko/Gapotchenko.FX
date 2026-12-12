@@ -24,7 +24,7 @@ partial class ValueInterval
     /// The corresponding limit point is not included in the interval.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> Create<T>(T from, T to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Create<T>(T from, T to) =>
         new(from, to);
 
     /// <summary>
@@ -39,7 +39,7 @@ partial class ValueInterval
     /// Represents a boundary the interval ends with.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> Create<T>(IntervalBoundary<T> from, IntervalBoundary<T> to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Create<T>(IntervalBoundary<T> from, IntervalBoundary<T> to) =>
         new(from, to);
 
     /// <summary>
@@ -57,7 +57,7 @@ partial class ValueInterval
     /// If the specified value is <see langword="null"/> then the right boundary is set to the positive infinity.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> Inclusive<T>(T? from, T? to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Inclusive<T>(T? from, T? to) =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Inclusive(from),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Inclusive(to));
@@ -78,7 +78,7 @@ partial class ValueInterval
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static ValueInterval<T> Inclusive<T>(T? from, T? to) where T : struct, IEquatable<T>, IComparable<T> =>
+    public static ValueInterval<T> Inclusive<T>(T? from, T? to) where T : struct =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Inclusive(from.Value),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Inclusive(to.Value));
@@ -98,7 +98,7 @@ partial class ValueInterval
     /// If the specified value is <see langword="null"/> then the right boundary is set to the positive infinity.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> Exclusive<T>(T? from, T? to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Exclusive<T>(T? from, T? to) =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Exclusive(from),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Exclusive(to));
@@ -119,7 +119,7 @@ partial class ValueInterval
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static ValueInterval<T> Exclusive<T>(T? from, T? to) where T : struct, IEquatable<T>, IComparable<T> =>
+    public static ValueInterval<T> Exclusive<T>(T? from, T? to) where T : struct =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Exclusive(from.Value),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Exclusive(to.Value));
@@ -139,7 +139,7 @@ partial class ValueInterval
     /// If the specified value is <see langword="null"/> then the right boundary is set to the positive infinity.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> InclusiveExclusive<T>(T? from, T? to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> InclusiveExclusive<T>(T? from, T? to) =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Inclusive(from),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Exclusive(to));
@@ -160,7 +160,7 @@ partial class ValueInterval
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static ValueInterval<T> InclusiveExclusive<T>(T? from, T? to) where T : struct, IEquatable<T>, IComparable<T> =>
+    public static ValueInterval<T> InclusiveExclusive<T>(T? from, T? to) where T : struct =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Inclusive(from.Value),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Exclusive(to.Value));
@@ -180,7 +180,7 @@ partial class ValueInterval
     /// If the specified value is <see langword="null"/> then the right boundary is set to the positive infinity.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> ExclusiveInclusive<T>(T? from, T? to) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> ExclusiveInclusive<T>(T? from, T? to) =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Exclusive(from),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Inclusive(to));
@@ -201,7 +201,7 @@ partial class ValueInterval
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static ValueInterval<T> ExclusiveInclusive<T>(T? from, T? to) where T : struct, IEquatable<T>, IComparable<T> =>
+    public static ValueInterval<T> ExclusiveInclusive<T>(T? from, T? to) where T : struct =>
         new(
             from is null ? IntervalBoundary<T>.NegativeInfinity : IntervalBoundary.Exclusive(from.Value),
             to is null ? IntervalBoundary<T>.PositiveInfinity : IntervalBoundary.Inclusive(to.Value));
@@ -216,7 +216,7 @@ partial class ValueInterval
     /// </summary>
     /// <param name="value">The value of the inclusive bounds.</param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> Degenerate<T>(T value) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Degenerate<T>(T value) =>
         new(
             IntervalBoundary.Inclusive(value),
             IntervalBoundary.Inclusive(value));
@@ -231,7 +231,7 @@ partial class ValueInterval
     /// The corresponding limit point is included in the interval.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> FromInclusive<T>(T value) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> FromInclusive<T>(T value) =>
         new(
             IntervalBoundary.Inclusive(value),
             IntervalBoundary<T>.PositiveInfinity);
@@ -246,7 +246,7 @@ partial class ValueInterval
     /// The corresponding limit point is not included in the interval.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> FromExclusive<T>(T value) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> FromExclusive<T>(T value) =>
         new(
             IntervalBoundary.Exclusive(value),
             IntervalBoundary<T>.PositiveInfinity);
@@ -261,7 +261,7 @@ partial class ValueInterval
     /// The corresponding limit point is included in the interval.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> ToInclusive<T>(T value) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> ToInclusive<T>(T value) =>
         new(
             IntervalBoundary<T>.NegativeInfinity,
             IntervalBoundary.Inclusive(value));
@@ -276,7 +276,7 @@ partial class ValueInterval
     /// The corresponding limit point is not included in the interval.
     /// </param>
     /// <returns>The new <see cref="ValueInterval{T}"/> instance.</returns>
-    public static ValueInterval<T> ToExclusive<T>(T value) where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> ToExclusive<T>(T value) =>
         new(
             IntervalBoundary<T>.NegativeInfinity,
             IntervalBoundary.Exclusive(value));
@@ -285,13 +285,13 @@ partial class ValueInterval
     /// Returns an empty <see cref="ValueInterval{T}"/>:
     /// <code>∅</code>
     /// </summary>
-    public static ValueInterval<T> Empty<T>() where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Empty<T>() =>
         ValueInterval<T>.Empty;
 
     /// <summary>
     /// Returns an infinite <see cref="ValueInterval{T}"/>:
     /// <code>(-∞,∞)</code>
     /// </summary>
-    public static ValueInterval<T> Infinite<T>() where T : IEquatable<T>?, IComparable<T>? =>
+    public static ValueInterval<T> Infinite<T>() =>
         ValueInterval<T>.Infinite;
 }

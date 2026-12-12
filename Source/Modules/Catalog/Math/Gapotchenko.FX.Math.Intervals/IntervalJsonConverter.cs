@@ -35,7 +35,6 @@ sealed class ValueIntervalJsonConverterFactory : IntervalJsonConverterFactoryBas
     }
 
     sealed class ValueIntervalJsonConverter<T> : BaseIntervalJsonConverter<ValueInterval<T>>
-         where T : IEquatable<T>?, IComparable<T>?
     {
         [return: NotNullIfNotNull(nameof(value))]
         protected override ValueInterval<T> ParseInterval(string value, IFormatProvider provider) => ValueInterval.Parse<T>(value, provider);

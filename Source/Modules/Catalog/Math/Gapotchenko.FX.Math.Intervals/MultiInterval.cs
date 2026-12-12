@@ -19,10 +19,9 @@ public static class MultiInterval
     /// </summary>
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Empty<T>()
-        where T : struct, IEquatable<T>?, IComparable<T>?
     {
         return MultiInterval<T, ValueInterval<T>>.Empty(
-            Comparer<T>.Default,
+            null,
             MultiIntervalBackends.Value<T>.Instance);
     }
 
@@ -35,12 +34,10 @@ public static class MultiInterval
     /// </param>
     public static MultiInterval<T> Empty<T>(IComparer<T>? comparer = null)
     {
-        comparer ??= Comparer<T>.Default;
-
-        return CanUseCompactBackend(comparer)
-            ? MultiInterval<T, CompactValueInterval<T>>.Empty(
+        return CanUseValueBackend(comparer)
+            ? MultiInterval<T, ValueInterval<T>>.Empty(
                 comparer,
-                MultiIntervalBackends.Compact<T>.Instance)
+                MultiIntervalBackends.Value<T>.Instance)
             : MultiInterval<T, Interval<T>>.Empty(
                 comparer,
                 MultiIntervalBackends.Reference<T>.Instance);
@@ -51,10 +48,9 @@ public static class MultiInterval
     /// </summary>
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Infinite<T>()
-        where T : struct, IEquatable<T>?, IComparable<T>?
     {
         return MultiInterval<T, ValueInterval<T>>.Infinite(
-            Comparer<T>.Default,
+            null,
             MultiIntervalBackends.Value<T>.Instance);
     }
 
@@ -67,12 +63,10 @@ public static class MultiInterval
     /// </param>
     public static MultiInterval<T> Infinite<T>(IComparer<T>? comparer = null)
     {
-        comparer ??= Comparer<T>.Default;
-
-        return CanUseCompactBackend(comparer)
-            ? MultiInterval<T, CompactValueInterval<T>>.Infinite(
+        return CanUseValueBackend(comparer)
+            ? MultiInterval<T, ValueInterval<T>>.Infinite(
                 comparer,
-                MultiIntervalBackends.Compact<T>.Instance)
+                MultiIntervalBackends.Value<T>.Instance)
             : MultiInterval<T, Interval<T>>.Infinite(
                 comparer,
                 MultiIntervalBackends.Reference<T>.Instance);
@@ -84,13 +78,12 @@ public static class MultiInterval
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     /// <param name="values">The values forming the multi-interval.</param>
     public static MultiInterval<T> FromValues<T>(IEnumerable<T> values)
-        where T : struct, IEquatable<T>?, IComparable<T>?
     {
         ArgumentNullException.ThrowIfNull(values);
 
         return MultiInterval<T, ValueInterval<T>>.FromValues(
             values,
-            Comparer<T>.Default,
+            null,
             MultiIntervalBackends.Value<T>.Instance);
     }
 
@@ -106,13 +99,11 @@ public static class MultiInterval
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        comparer ??= Comparer<T>.Default;
-
-        return CanUseCompactBackend(comparer)
-            ? MultiInterval<T, CompactValueInterval<T>>.FromValues(
+        return CanUseValueBackend(comparer)
+            ? MultiInterval<T, ValueInterval<T>>.FromValues(
                 values,
                 comparer,
-                MultiIntervalBackends.Compact<T>.Instance)
+                MultiIntervalBackends.Value<T>.Instance)
             : MultiInterval<T, Interval<T>>.FromValues(
                 values,
                 comparer,
@@ -133,7 +124,6 @@ public static class MultiInterval
     /// </summary>
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Create<T>(params IEnumerable<ValueInterval<T>> intervals)
-        where T : IEquatable<T>?, IComparable<T>?
     {
         ArgumentNullException.ThrowIfNull(intervals);
 
@@ -164,34 +154,21 @@ public static class MultiInterval
                 break;
             }
         }
-        comparer ??= Comparer<TValue>.Default;
 
         return
-            CanUseCompactBackendForValueInterval(comparer) ?
-                MultiInterval<TValue, CompactValueInterval<TValue>>.Create<TInterval>(
+            CanUseValueBackend(comparer) ?
+                MultiInterval<TValue, ValueInterval<TValue>>.Create<TInterval>(
                     intervals,
                     comparer,
-                    MultiIntervalBackends.Compact<TValue>.Instance) :
+                    MultiIntervalBackends.Value<TValue>.Instance) :
                 MultiInterval<TValue, Interval<TValue>>.Create<TInterval>(
                     intervals,
                     comparer,
                     MultiIntervalBackends.Reference<TValue>.Instance);
     }
 
-    static bool CanUseCompactBackend<T>(IComparer<T> comparer)
-    {
-        return
-            typeof(T).IsValueType &&
-            CanUseCompactBackendForValueInterval(comparer);
-    }
-
-    static bool CanUseCompactBackendForValueInterval<T>(IComparer<T> comparer)
-    {
-        return
-            (typeof(IComparable<T>).IsAssignableFrom(typeof(T)) ||
-                typeof(IComparable).IsAssignableFrom(typeof(T))) &&
-            comparer.Equals(Comparer<T>.Default);
-    }
+    static bool CanUseValueBackend<T>(IComparer<T>? comparer) =>
+        FX.Empty.Nullify(comparer) is null;
 }
 
 static class MultiIntervalBackends
@@ -203,15 +180,8 @@ static class MultiIntervalBackends
     }
 
     public static class Value<T>
-        where T : IEquatable<T>?, IComparable<T>?
     {
         public static MultiIntervalBackend<T, ValueInterval<T>> Instance { get; } =
-            new(static (from, to, _) => new(from, to));
-    }
-
-    public static class Compact<T>
-    {
-        public static MultiIntervalBackend<T, CompactValueInterval<T>> Instance { get; } =
             new(static (from, to, _) => new(from, to));
     }
 }

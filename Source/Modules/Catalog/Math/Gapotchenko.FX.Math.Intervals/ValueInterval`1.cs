@@ -17,7 +17,6 @@ namespace Gapotchenko.FX.Math.Intervals;
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
 public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, ValueInterval<T>>, IEquatable<ValueInterval<T>>
-    where T : IEquatable<T>?, IComparable<T>?
 {
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     internal static ValueInterval<T> Empty { get; } = new(IntervalBoundary<T>.Empty, IntervalBoundary<T>.Empty);

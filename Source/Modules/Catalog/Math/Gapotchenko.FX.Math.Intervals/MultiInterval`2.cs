@@ -16,11 +16,11 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
 {
     public MultiInterval(
         IReadOnlyList<TComponent> components,
-        IComparer<T> comparer,
+        IComparer<T>? comparer,
         MultiIntervalBackend<T, TComponent> backend,
         bool normalize = false)
     {
-        Comparer = comparer;
+        Comparer = comparer ?? Comparer<T>.Default;
         m_Backend = backend;
         m_Components = normalize ? Normalize((List<TComponent>)components) : components;
     }
@@ -449,18 +449,18 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
     }
 
     public static MultiInterval<T, TComponent> Empty(
-        IComparer<T> comparer,
+        IComparer<T>? comparer,
         MultiIntervalBackend<T, TComponent> backend) =>
         backend.Empty(comparer);
 
     public static MultiInterval<T, TComponent> Infinite(
-        IComparer<T> comparer,
+        IComparer<T>? comparer,
         MultiIntervalBackend<T, TComponent> backend) =>
         backend.Infinite(comparer);
 
     public static MultiInterval<T, TComponent> FromValues(
         IEnumerable<T> values,
-        IComparer<T> comparer,
+        IComparer<T>? comparer,
         MultiIntervalBackend<T, TComponent> backend)
     {
         var components = new List<TComponent>();
@@ -525,23 +525,23 @@ sealed class MultiIntervalBackend<T, TComponent>
 
     readonly MultiInterval<T, TComponent> m_DefaultInfinite;
 
-    public TComponent Construct(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T> comparer) =>
+    public TComponent Construct(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T>? comparer) =>
         m_Constructor(from, to, comparer);
 
-    public MultiInterval<T, TComponent> Empty(IComparer<T> comparer)
+    public MultiInterval<T, TComponent> Empty(IComparer<T>? comparer)
     {
         return FX.Empty.Nullify(comparer) is null
             ? m_DefaultEmpty
-            : new([], comparer, this);
+            : new([], comparer!, this);
     }
 
-    public MultiInterval<T, TComponent> Infinite(IComparer<T> comparer)
+    public MultiInterval<T, TComponent> Infinite(IComparer<T>? comparer)
     {
         return FX.Empty.Nullify(comparer) is null
             ? m_DefaultInfinite
             : new(
-                [Construct(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer)],
-                comparer,
+                [Construct(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer!)],
+                comparer!,
                 this);
     }
 }
@@ -549,5 +549,5 @@ sealed class MultiIntervalBackend<T, TComponent>
 delegate TComponent MultiIntervalComponentConstructor<T, out TComponent>(
     IntervalBoundary<T> from,
     IntervalBoundary<T> to,
-    IComparer<T> comparer)
+    IComparer<T>? comparer)
     where TComponent : IInterval<T>;

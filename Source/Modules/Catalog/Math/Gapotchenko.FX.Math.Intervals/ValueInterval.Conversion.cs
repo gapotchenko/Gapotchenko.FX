@@ -17,7 +17,6 @@ partial class ValueInterval
     /// <returns>The converted <see cref="ValueInterval{T}"/> instance.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="interval"/> is <see langword="null"/>.</exception>
     public static ValueInterval<T> From<T>(IInterval<T> interval)
-        where T : IEquatable<T>?, IComparable<T>?
     {
         ArgumentNullException.ThrowIfNull(interval);
 
@@ -28,6 +27,5 @@ partial class ValueInterval
     [EditorBrowsable(EditorBrowsableState.Never)]
     [Obsolete("ValueInterval<T> type does not need a conversion from itself.")]
     public static ValueInterval<T> From<T>(in ValueInterval<T> interval)
-        where T : IEquatable<T>?, IComparable<T>?
         => interval;
 }

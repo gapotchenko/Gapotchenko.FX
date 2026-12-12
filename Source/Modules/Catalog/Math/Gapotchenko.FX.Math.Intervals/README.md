@@ -185,8 +185,8 @@ The difference is that `ValueInterval<T>` can be allocated on stack without invo
 
 All in all, `ValueInterval<T>` is the preferred interval type to use.
 Being totally transparent and interchangeable with `Interval<T>`, it comes with certain restrictions.
-For example, `ValueInterval<T>` cannot use a custom `System.IComparer<T>`, and thus it requires `T` type to always implement `System.IComparable<T>` interface.
-This is not an obstacle for most specializing types, but this is a formal restriction that may affect your choice in favor of `Interval<T>`.
+`ValueInterval<T>` cannot use a custom `System.IComparer<T>` and always relies on `System.Collections.Generic.Comparer<T>.Default`.
+The type itself is unconstrained, but ordering operations require the default comparer to support type `T`.
 
 Another scenario where you may prefer `Interval<T>` type better is when you need to pass it as a reference to many places in code.
 This may save some CPU time and memory in cases where `T` type is sufficiently large because passing the interval by reference avoids copying.
