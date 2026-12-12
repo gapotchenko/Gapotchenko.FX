@@ -464,8 +464,6 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
         MultiIntervalBackend<T, TComponent> backend)
         where TSource : IInterval<T>
     {
-        ArgumentNullException.ThrowIfNull(intervals);
-
         var source = new List<TSource>();
         foreach (var interval in intervals)
         {
@@ -475,14 +473,15 @@ sealed class MultiInterval<T, TComponent> : MultiInterval<T>
             ValidateComparerCompatibility(comparer, interval.Comparer, nameof(intervals));
             source.Add(interval);
         }
-
         comparer ??= Comparer<T>.Default;
+
         var components = new List<TComponent>(source.Count);
         foreach (var interval in source)
         {
             if (!interval.IsEmpty)
                 components.Add(backend.Construct(interval.From, interval.To, comparer));
         }
+
         if (components.Count == 0)
             return backend.Empty(comparer);
         return new MultiInterval<T, TComponent>(components, comparer, backend, normalize: true);

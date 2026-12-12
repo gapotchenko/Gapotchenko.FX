@@ -100,10 +100,7 @@ public static class MultiInterval
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Create<T>(params IEnumerable<Interval<T>> intervals)
     {
-        return MultiInterval<T, Interval<T>>.Create(
-            intervals,
-            null,
-            MultiIntervalBackends.Reference<T>.Instance);
+        return Create<T, Interval<T>>(intervals);
     }
 
     /// <summary>
@@ -113,6 +110,8 @@ public static class MultiInterval
     public static MultiInterval<T> Create<T>(params IEnumerable<ValueInterval<T>> intervals)
         where T : IEquatable<T>?, IComparable<T>?
     {
+        ArgumentNullException.ThrowIfNull(intervals);
+
         return MultiInterval<T, ValueInterval<T>>.Create(
             intervals,
             Comparer<T>.Default,
@@ -143,7 +142,6 @@ public static class MultiInterval
         comparer ??= Comparer<TValue>.Default;
 
         return
-            typeof(TInterval).IsValueType &&
             CanUseCompactBackendForValueInterval(comparer) ?
                 MultiInterval<TValue, CompactValueInterval<TValue>>.Create<TInterval>(
                     intervals,
