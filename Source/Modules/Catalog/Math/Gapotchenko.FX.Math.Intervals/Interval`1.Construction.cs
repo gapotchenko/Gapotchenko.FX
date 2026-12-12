@@ -5,6 +5,8 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2025
 
+using Gapotchenko.FX.Math.Intervals.Engines;
+
 namespace Gapotchenko.FX.Math.Intervals;
 
 partial record Interval<T> : ICloneableInterval

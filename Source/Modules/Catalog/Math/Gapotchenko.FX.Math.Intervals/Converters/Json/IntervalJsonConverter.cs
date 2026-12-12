@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Gapotchenko.FX.Math.Intervals;
+namespace Gapotchenko.FX.Math.Intervals.Converters.Json;
 
 sealed class IntervalJsonConverterFactory : IntervalJsonConverterFactoryBase
 {

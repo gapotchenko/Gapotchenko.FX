@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 #if TFF_JSON
+using Gapotchenko.FX.Math.Intervals.Converters.Json;
 using System.Text.Json.Serialization;
 #endif
 

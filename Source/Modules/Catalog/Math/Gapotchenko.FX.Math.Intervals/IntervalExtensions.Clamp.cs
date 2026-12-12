@@ -7,6 +7,7 @@
 
 namespace Gapotchenko.FX.Math.Intervals;
 
+using Gapotchenko.FX.Math.Intervals.Engines;
 using Math = System.Math;
 
 partial class IntervalExtensions

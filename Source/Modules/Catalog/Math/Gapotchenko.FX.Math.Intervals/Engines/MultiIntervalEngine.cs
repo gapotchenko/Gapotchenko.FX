@@ -6,11 +6,147 @@
 // Year of introduction: 2026
 
 using System.Runtime.CompilerServices;
+using System.Text;
 
-namespace Gapotchenko.FX.Math.Intervals;
+namespace Gapotchenko.FX.Math.Intervals.Engines;
 
-partial class MultiIntervalEngine
+static partial class MultiIntervalEngine
 {
+    public delegate TComponent Constructor<TValue, out TComponent>(
+        IntervalBoundary<TValue> from,
+        IntervalBoundary<TValue> to,
+        IComparer<TValue>? comparer)
+        where TComponent : IInterval<TValue>;
+
+    public interface IBackend<TValue, TComponent>
+        where TComponent : IInterval<TValue>
+    {
+        TComponent Construct(
+            IntervalBoundary<TValue> from,
+            IntervalBoundary<TValue> to,
+            IComparer<TValue>? comparer);
+
+        MultiInterval<TValue> Empty(IComparer<TValue>? comparer);
+
+        MultiInterval<TValue> Infinite(IComparer<TValue>? comparer);
+
+        MultiInterval<TValue> Create(
+            IReadOnlyList<TComponent> components,
+            IComparer<TValue> comparer);
+    }
+
+    public static string ToString<TComponent, TValue>(IEnumerable<TComponent> components)
+        where TComponent : IInterval<TValue>
+    {
+        var builder = new StringBuilder();
+        foreach (var component in components)
+        {
+            if (builder.Length != 0)
+                builder.Append(" ∪ ");
+            builder.Append(IntervalEngine.ToString<TComponent, TValue>(component, null, null));
+        }
+
+        return builder.Length == 0 ? "∅" : builder.ToString();
+    }
+
+    public static IReadOnlyList<TComponent> Normalize<TValue, TComponent>(
+        IEnumerable<TComponent> components,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+    {
+        var source = new List<TComponent>();
+        foreach (var component in components)
+        {
+            if (!IntervalEngine.IsEmpty(component, comparer))
+                source.Add(component);
+        }
+
+        if (source.Count == 0)
+            return [];
+
+        source.Sort(
+            (x, y) =>
+            {
+                int c = IntervalBoundaryEngine.CompareFromBoundaries(x.From, y.From, comparer);
+                return c != 0 ? c : IntervalBoundaryEngine.CompareToBoundaries(x.To, y.To, comparer);
+            });
+
+        var result = new List<TComponent>();
+        var current = source[0];
+        for (int i = 1, n = source.Count; i < n; ++i)
+        {
+            var next = source[i];
+            if (CanCoalesce(current, next, comparer))
+            {
+                var to = IntervalBoundaryEngine.CompareToBoundaries(current.To, next.To, comparer) >= 0 ? current.To : next.To;
+                current = backend.Construct(current.From, to, comparer);
+            }
+            else
+            {
+                result.Add(current);
+                current = next;
+            }
+        }
+        result.Add(current);
+
+        return result;
+    }
+
+    static bool CanCoalesce<TValue, TComponent>(
+        in TComponent left,
+        in TComponent right,
+        IComparer<TValue> comparer)
+        where TComponent : IInterval<TValue>
+    {
+        if (left.To.Kind is IntervalBoundaryKind.PositiveInfinity)
+            return true;
+
+        int c = IntervalBoundaryEngine.CompareBoundaryLimits(left.To, right.From, comparer);
+        if (c > 0)
+            return true;
+        if (c == 0)
+        {
+            return
+                left.To.Kind is IntervalBoundaryKind.Inclusive ||
+                right.From.Kind is IntervalBoundaryKind.Inclusive;
+        }
+
+        return
+            left.To.Kind is IntervalBoundaryKind.Inclusive &&
+            right.From.Kind is IntervalBoundaryKind.Inclusive &&
+            IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, comparer);
+    }
+
+    static void ValidateComparerCompatibility<TValue>(
+        IComparer<TValue> comparer,
+        IComparer<TValue> other,
+        string? parameterName)
+    {
+        if (!comparer.Equals(other))
+            throw new ArgumentException("The interval uses an incompatible comparer.", parameterName);
+    }
+
+    static void ValidateOperand<TValue, TIntervalSet>(
+        IComparer<TValue> comparer,
+        in TIntervalSet other,
+        [CallerArgumentExpression(nameof(other))] string? parameterName = null)
+        where TIntervalSet : IIntervalSet<TValue>
+    {
+        if (!comparer.Equals(other.Comparer))
+            throw new ArgumentException("The interval set uses an incompatible comparer.", parameterName);
+    }
+
+    static bool IsSameInstance<TValue, TIntervalSet>(MultiInterval<TValue> source, in TIntervalSet other)
+        where TIntervalSet : IIntervalSet<TValue>
+    {
+        return
+            !typeof(TIntervalSet).IsValueType &&
+            ReferenceEquals(other, source);
+    }
+
+    #region Algebra
+
     public static bool Contains<TValue, TComponent>(
         IReadOnlyList<TComponent> components,
         TValue value,
@@ -86,14 +222,14 @@ partial class MultiIntervalEngine
         {
             var a = x.Current;
             var b = y.Current;
-            var from = CompareFromBoundary(a.From, b.From, comparer) >= 0 ? a.From : b.From;
-            var to = CompareToBoundary(a.To, b.To, comparer) <= 0 ? a.To : b.To;
+            var from = IntervalBoundaryEngine.CompareFromBoundaries(a.From, b.From, comparer) >= 0 ? a.From : b.From;
+            var to = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer) <= 0 ? a.To : b.To;
             var intersection = backend.Construct(from, to, comparer);
 
             if (!IntervalEngine.IsEmpty(intersection, comparer))
                 result.Add(intersection);
 
-            int c = CompareToBoundary(a.To, b.To, comparer);
+            int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer);
             if (c <= 0)
                 hasX = x.MoveNext();
             if (c >= 0)
@@ -321,8 +457,8 @@ partial class MultiIntervalEngine
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
     {
-        var from = CompareFromBoundary(source.From, subtractor.From, comparer) >= 0 ? source.From : subtractor.From;
-        var to = CompareToBoundary(source.To, subtractor.To, comparer) <= 0 ? source.To : subtractor.To;
+        var from = IntervalBoundaryEngine.CompareFromBoundaries(source.From, subtractor.From, comparer) >= 0 ? source.From : subtractor.From;
+        var to = IntervalBoundaryEngine.CompareToBoundaries(source.To, subtractor.To, comparer) <= 0 ? source.To : subtractor.To;
         var intersection = backend.Construct(from, to, comparer);
         if (IntervalEngine.IsEmpty(intersection, comparer))
         {
@@ -343,6 +479,18 @@ partial class MultiIntervalEngine
                 result.Add(right);
         }
     }
+
+    static IntervalBoundary<TValue> Complement<TValue>(IntervalBoundary<TValue> boundary)
+    {
+        return boundary.Kind switch
+        {
+            IntervalBoundaryKind.Inclusive => IntervalBoundary.Exclusive(boundary.Value),
+            IntervalBoundaryKind.Exclusive => IntervalBoundary.Inclusive(boundary.Value),
+            _ => boundary
+        };
+    }
+
+    #endregion
 
     static int GetIntervalHashCode<TValue, TComponent>(
         in TComponent component,
@@ -369,15 +517,5 @@ partial class MultiIntervalEngine
         {
             return 0;
         }
-    }
-
-    static IntervalBoundary<TValue> Complement<TValue>(IntervalBoundary<TValue> boundary)
-    {
-        return boundary.Kind switch
-        {
-            IntervalBoundaryKind.Inclusive => IntervalBoundary.Exclusive(boundary.Value),
-            IntervalBoundaryKind.Exclusive => IntervalBoundary.Inclusive(boundary.Value),
-            _ => boundary
-        };
     }
 }

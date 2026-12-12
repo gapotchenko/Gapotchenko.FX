@@ -5,6 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2025
 
+using Gapotchenko.FX.Math.Intervals.Engines;
 using System.Diagnostics;
 
 namespace Gapotchenko.FX.Math.Intervals;

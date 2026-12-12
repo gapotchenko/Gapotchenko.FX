@@ -5,6 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2022
 
+using Gapotchenko.FX.Math.Intervals.Engines;
 using Gapotchenko.FX.Runtime.CompilerServices;
 using System.Diagnostics;
 using System.Text;

@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace Gapotchenko.FX.Math.Intervals;
+namespace Gapotchenko.FX.Math.Intervals.Engines;
 
 static class IntervalEngine
 {
@@ -142,7 +142,7 @@ static class IntervalEngine
     public static bool IsEmpty<TInterval, TValue>(in TInterval interval, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {
-        return CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.To, interval.To, comparer) > 0;
+        return IntervalBoundaryEngine.CompareBoundaries(interval.From, interval.To, comparer) > 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -169,8 +169,8 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>
     {
         return
-            CompareBoundaries(BoundaryDirection.From, interval.From, value, comparer) <= 0 &&
-            CompareBoundaries(BoundaryDirection.To, interval.To, value, comparer) >= 0;
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, value, comparer) <= 0 &&
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, value, comparer) >= 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -186,28 +186,12 @@ static class IntervalEngine
     {
         if (IsEmpty(interval, comparer))
             return 0; // undefined relation, result by convention
-        else if (CompareBoundaries(BoundaryDirection.From, interval.From, value, comparer) > 0)
+        else if (IntervalBoundaryEngine.CompareFromBoundaries(interval.From, value, comparer) > 0)
             return 1; // before the left interval boundary
-        else if (CompareBoundaries(BoundaryDirection.To, interval.To, value, comparer) < 0)
+        else if (IntervalBoundaryEngine.CompareToBoundaries(interval.To, value, comparer) < 0)
             return -1; // past the right interval boundary
         else
             return 0; // contained in the interval
-    }
-
-    static int CompareBoundaries<TValue>(
-        BoundaryDirection direction,
-        in IntervalBoundary<TValue> x, TValue? y,
-        IComparer<TValue> comparer)
-    {
-        return
-            (direction, x.Kind) switch
-            {
-                (_, IntervalBoundaryKind.NegativeInfinity or IntervalBoundaryKind.Empty) => -1,
-                (_, IntervalBoundaryKind.Inclusive) => comparer.Compare(x.Value, y),
-                (BoundaryDirection.From, IntervalBoundaryKind.Exclusive) => comparer.Compare(x.Value, y) >= 0 ? 1 : -1,
-                (BoundaryDirection.To, IntervalBoundaryKind.Exclusive) => comparer.Compare(x.Value, y) <= 0 ? -1 : 1,
-                (_, IntervalBoundaryKind.PositiveInfinity) => 1
-            };
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -222,8 +206,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
         return
-            CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.To, other.To, comparer) <= 0 &&
-            CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.From, other.From, comparer) >= 0;
+            IntervalBoundaryEngine.CompareBoundaries(interval.From, other.To, comparer) <= 0 &&
+            IntervalBoundaryEngine.CompareReverseBoundaries(interval.To, other.From, comparer) >= 0;
     }
 
     public static bool IntervalsEqual<TInterval, TOther, TValue>(in TInterval x, in TOther? y, IComparer<TValue> comparer)
@@ -251,26 +235,6 @@ static class IntervalEngine
         }
     }
 
-    static int CompareBoundaries<TValue>(
-        BoundaryDirection directionX, in IntervalBoundary<TValue> boundaryX,
-        BoundaryDirection directionY, in IntervalBoundary<TValue> boundaryY,
-        IComparer<TValue> comparer)
-    {
-        int c =
-            boundaryX.HasValue && boundaryY.HasValue ?
-                comparer.Compare(boundaryX.Value, boundaryY.Value) :
-                0;
-
-        if (c == 0)
-        {
-            var orderedKindX = GetOrderedBoundaryKind(directionX, boundaryX.Kind);
-            var orderedKindY = GetOrderedBoundaryKind(directionY, boundaryY.Kind);
-            c = orderedKindX.CompareTo(orderedKindY);
-        }
-
-        return c;
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TInterval Intersect<TInterval, TOther, TValue>(
         in TInterval interval,
@@ -284,8 +248,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
         return constructor(
-            CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer) >= 0 ? interval.From : other.From,
-            CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer) <= 0 ? interval.To : other.To);
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 ? interval.From : other.From,
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) <= 0 ? interval.To : other.To);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -301,8 +265,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
         return constructor(
-            CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer) <= 0 ? interval.From : other.From,
-            CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer) >= 0 ? interval.To : other.To);
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 ? interval.From : other.From,
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) >= 0 ? interval.To : other.To);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -317,8 +281,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
         return
-            CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer) >= 0 &&
-            CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer) <= 0;
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 &&
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) <= 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -333,8 +297,8 @@ static class IntervalEngine
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
         return
-            CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer) <= 0 &&
-            CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer) >= 0;
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 &&
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) >= 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -348,11 +312,11 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
-        int cFrom = CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer);
+        int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
         if (cFrom < 0)
             return false;
 
-        int cTo = CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer);
+        int cTo = IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer);
         if (cTo > 0)
             return false;
 
@@ -370,11 +334,11 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(comparer, other, otherParamName);
 
-        int cFrom = CompareBoundaries(BoundaryDirection.From, interval.From, BoundaryDirection.From, other.From, comparer);
+        int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
         if (cFrom > 0)
             return false;
 
-        int cTo = CompareBoundaries(BoundaryDirection.To, interval.To, BoundaryDirection.To, other.To, comparer);
+        int cTo = IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer);
         if (cTo < 0)
             return false;
 
@@ -393,40 +357,6 @@ static class IntervalEngine
                 "The specified interval uses an incompatible comparer.",
                 paramName);
         }
-    }
-
-    static OrderedBoundaryKind GetOrderedBoundaryKind(BoundaryDirection direction, IntervalBoundaryKind kind)
-    {
-        return
-            (direction, kind) switch
-            {
-                (BoundaryDirection.To, IntervalBoundaryKind.Empty) => OrderedBoundaryKind.ToEmpty,
-                (_, IntervalBoundaryKind.NegativeInfinity) => OrderedBoundaryKind.NegativeInfinity,
-                (BoundaryDirection.To, IntervalBoundaryKind.Exclusive) => OrderedBoundaryKind.ToExclusive,
-                (BoundaryDirection.From, IntervalBoundaryKind.Inclusive) => OrderedBoundaryKind.FromInclusive,
-                (BoundaryDirection.To, IntervalBoundaryKind.Inclusive) => OrderedBoundaryKind.ToInclusive,
-                (BoundaryDirection.From, IntervalBoundaryKind.Exclusive) => OrderedBoundaryKind.FromExclusive,
-                (_, IntervalBoundaryKind.PositiveInfinity) => OrderedBoundaryKind.PositiveInfinity,
-                (BoundaryDirection.From, IntervalBoundaryKind.Empty) => OrderedBoundaryKind.FromEmpty
-            };
-    }
-
-    enum BoundaryDirection
-    {
-        From,
-        To
-    }
-
-    enum OrderedBoundaryKind
-    {
-        ToEmpty,
-        NegativeInfinity,
-        ToExclusive,
-        FromInclusive,
-        ToInclusive,
-        FromExclusive,
-        PositiveInfinity,
-        FromEmpty
     }
 
     public static string ToString<TInterval, TValue>(in TInterval interval, string? format, IFormatProvider? formatProvider)
