@@ -56,17 +56,14 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         }
 
         Comparer = comparer ?? Comparer<T>.Default;
-        m_Components = Normalize(source, Comparer);
+        m_Components = [.. Normalize(source, Comparer)];
     }
 
-    IntervalSet(Interval<T>[] components, IComparer<T> comparer)
+    IntervalSet(IReadOnlyList<Interval<T>> components, IComparer<T> comparer)
     {
         Comparer = comparer;
         m_Components = components;
     }
-
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    Interval<T>[] m_Components;
 
     /// <inheritdoc/>
     public IComparer<T> Comparer { get; }
@@ -78,14 +75,15 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// <summary>
     /// Gets the continuous interval components forming the set.
     /// </summary>
-    public IReadOnlyList<Interval<T>> Components =>
-        m_ComponentsView ??= Array.AsReadOnly(m_Components);
+    public IReadOnlyList<Interval<T>> Components => m_Components;
+
+    /// <summary>
+    /// Gets a value indicating whether the interval set is empty.
+    /// </summary>
+    public bool IsEmpty => m_Components.Count == 0;
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    IReadOnlyList<Interval<T>>? m_ComponentsView;
-
-    /// <inheritdoc/>
-    public bool IsEmpty => m_Components.Length == 0;
+    IReadOnlyList<Interval<T>> m_Components;
 
     /// <summary>
     /// Gets a value indicating whether the interval set contains every value.
@@ -105,7 +103,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         var components = m_Components;
 
         int lo = 0;
-        int hi = components.Length - 1;
+        int hi = components.Count - 1;
 
         while (lo <= hi)
         {
@@ -195,7 +193,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         int i = 0;
         int j = 0;
 
-        while (i < x.Length && j < y.Length)
+        while (i < x.Count && j < y.Count)
         {
             var a = x[i];
             var b = y[j];
@@ -373,13 +371,12 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
 
     void ReplaceWith(IntervalSet<T> value) => ReplaceWith(value.m_Components);
 
-    void ReplaceWith(Interval<T>[] components)
+    void ReplaceWith(IReadOnlyList<Interval<T>> components)
     {
         m_Components = components;
-        m_ComponentsView = null;
     }
 
-    Interval<T>[] Materialize(IIntervalSet<T> value)
+    IReadOnlyList<Interval<T>> Materialize(IIntervalSet<T> value)
     {
         if (value is IntervalSet<T> set)
             return set.m_Components;
@@ -388,7 +385,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     }
 
     static IntervalSet<T> Create(IEnumerable<IInterval<T>> intervals, IComparer<T> comparer) =>
-        new(Normalize(intervals, comparer), comparer);
+        new([.. Normalize(intervals, comparer)], comparer);
 
     static IntervalSet<T> Empty(IComparer<T> comparer) => new([], comparer);
 
@@ -397,7 +394,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
             [new Interval<T>(IntervalBoundary<T>.NegativeInfinity, IntervalBoundary<T>.PositiveInfinity, comparer)],
             comparer);
 
-    static Interval<T>[] Normalize(IEnumerable<IInterval<T>> intervals, IComparer<T> comparer)
+    static IReadOnlyList<Interval<T>> Normalize(IEnumerable<IInterval<T>> intervals, IComparer<T> comparer)
     {
         var components = new List<Interval<T>>();
 
@@ -445,7 +442,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         }
 
         result.Add(current);
-        return [.. result];
+        return result;
     }
 
     static bool CanCoalesce(Interval<T> left, Interval<T> right, IComparer<T> comparer)
