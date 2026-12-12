@@ -251,12 +251,14 @@ static partial class MultiIntervalEngine
         {
             var a = x.Current;
             var b = y.Current;
-            var from = IntervalBoundaryEngine.MaxFromBoundary(a.From, b.From, sourceComparer);
-            var to = IntervalBoundaryEngine.MinToBoundary(a.To, b.To, sourceComparer);
-            var intersection = backend.ConstructComponent(from, to, sourceComparer);
-
-            if (!IntervalEngine.IsEmpty(intersection, sourceComparer))
-                result.Add(intersection);
+            if (IntervalEngine.IntervalsOverlap(a, b, sourceComparer))
+            {
+                result.Add(
+                    backend.ConstructComponent(
+                        IntervalBoundaryEngine.MaxFromBoundary(a.From, b.From, sourceComparer),
+                        IntervalBoundaryEngine.MinToBoundary(a.To, b.To, sourceComparer),
+                        sourceComparer));
+            }
 
             int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, sourceComparer);
             if (c <= 0)
@@ -517,14 +519,15 @@ static partial class MultiIntervalEngine
         where TComponent : IInterval<TValue>
         where TSubtractor : IInterval<TValue>
     {
-        var from = IntervalBoundaryEngine.MaxFromBoundary(source.From, subtractor.From, comparer);
-        var to = IntervalBoundaryEngine.MinToBoundary(source.To, subtractor.To, comparer);
-        var intersection = backend.ConstructComponent(from, to, comparer);
-        if (IntervalEngine.IsEmpty(intersection, comparer))
+        if (!IntervalEngine.IntervalsOverlap(source, subtractor, comparer))
         {
             result.Add(source);
             return;
         }
+
+        var from = IntervalBoundaryEngine.MaxFromBoundary(source.From, subtractor.From, comparer);
+        var to = IntervalBoundaryEngine.MinToBoundary(source.To, subtractor.To, comparer);
+        var intersection = backend.ConstructComponent(from, to, comparer);
 
         if (intersection.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
         {

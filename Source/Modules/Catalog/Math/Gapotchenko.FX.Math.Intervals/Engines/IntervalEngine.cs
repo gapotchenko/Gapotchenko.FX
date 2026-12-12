@@ -301,9 +301,7 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
-        return
-            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 &&
-            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) <= 0;
+        return IsSubintervalOfCore(interval, other, comparer);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -317,9 +315,7 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
-        return
-            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) <= 0 &&
-            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) >= 0;
+        return IsSubintervalOfCore(other, interval, comparer);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -333,15 +329,7 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
-        int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
-        if (cFrom < 0)
-            return false;
-
-        int cTo = IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer);
-        if (cTo > 0)
-            return false;
-
-        return cFrom != 0 || cTo != 0;
+        return IsProperSubintervalOfCore(interval, other, comparer);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -355,12 +343,36 @@ static class IntervalEngine
     {
         ValidateComparerCompatibility(other, comparer, otherParamName);
 
+        return IsProperSubintervalOfCore(other, interval, comparer);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static bool IsSubintervalOfCore<TInterval, TOther, TValue>(
+        in TInterval interval,
+        in TOther other,
+        IComparer<TValue> comparer)
+        where TInterval : IIntervalModel<TValue>
+        where TOther : IIntervalModel<TValue>
+    {
+        return
+            IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer) >= 0 &&
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer) <= 0;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static bool IsProperSubintervalOfCore<TInterval, TOther, TValue>(
+        in TInterval interval,
+        in TOther other,
+        IComparer<TValue> comparer)
+        where TInterval : IIntervalModel<TValue>
+        where TOther : IIntervalModel<TValue>
+    {
         int cFrom = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
-        if (cFrom > 0)
+        if (cFrom < 0)
             return false;
 
         int cTo = IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer);
-        if (cTo < 0)
+        if (cTo > 0)
             return false;
 
         return cFrom != 0 || cTo != 0;
