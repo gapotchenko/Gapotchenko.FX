@@ -11,27 +11,27 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// Provides a read-only interval set abstraction.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
-public interface IReadOnlyMultiInterval<T> : IIntervalSetView<T>
+public interface IReadOnlyMultiInterval<T> : IIntervalSet<T>
 {
     /// <summary>
     /// Produces the union of the current and specified interval sets.
     /// </summary>
-    IReadOnlyMultiInterval<T> Union(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Union(IIntervalSet<T> other);
 
     /// <summary>
     /// Produces the intersection of the current and specified interval sets.
     /// </summary>
-    IReadOnlyMultiInterval<T> Intersect(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Intersect(IIntervalSet<T> other);
 
     /// <summary>
     /// Produces the set difference between the current and specified interval sets.
     /// </summary>
-    IReadOnlyMultiInterval<T> Except(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> Except(IIntervalSet<T> other);
 
     /// <summary>
     /// Produces the symmetric difference of the current and specified interval sets.
     /// </summary>
-    IReadOnlyMultiInterval<T> SymmetricExcept(IIntervalSetView<T> other);
+    IReadOnlyMultiInterval<T> SymmetricExcept(IIntervalSet<T> other);
 
     /// <summary>
     /// Produces the complement of the current interval set.
@@ -41,30 +41,30 @@ public interface IReadOnlyMultiInterval<T> : IIntervalSetView<T>
     /// <summary>
     /// Determines whether the current interval set is a subset of the specified interval set.
     /// </summary>
-    bool IsSubsetOf(IIntervalSetView<T> other);
+    bool IsSubsetOf(IIntervalSet<T> other);
 
     /// <summary>
     /// Determines whether the current interval set is a proper subset of the specified interval set.
     /// </summary>
-    bool IsProperSubsetOf(IIntervalSetView<T> other);
+    bool IsProperSubsetOf(IIntervalSet<T> other);
 
     /// <summary>
     /// Determines whether the current interval set is a superset of the specified interval set.
     /// </summary>
-    bool IsSupersetOf(IIntervalSetView<T> other);
+    bool IsSupersetOf(IIntervalSet<T> other);
 
     /// <summary>
     /// Determines whether the current interval set is a proper superset of the specified interval set.
     /// </summary>
-    bool IsProperSupersetOf(IIntervalSetView<T> other);
+    bool IsProperSupersetOf(IIntervalSet<T> other);
 
     /// <summary>
     /// Determines whether the current and specified interval sets overlap.
     /// </summary>
-    bool Overlaps(IIntervalSetView<T> other);
+    bool Overlaps(IIntervalSet<T> other);
 
     /// <summary>
     /// Determines whether the current and specified interval sets represent the same set of values.
     /// </summary>
-    bool SetEquals(IIntervalSetView<T> other);
+    bool SetEquals(IIntervalSet<T> other);
 }

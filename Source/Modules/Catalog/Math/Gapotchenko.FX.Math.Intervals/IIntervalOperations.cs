@@ -12,7 +12,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// This interface is not intended to be used directly, use <see cref="IInterval"/> instead.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public interface IIntervalOperations : IIntervalModel, IIntervalSetView
+public interface IIntervalOperations : IIntervalModel, IIntervalSet
 {
     /// <summary>
     /// <para>

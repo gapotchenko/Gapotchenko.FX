@@ -74,7 +74,7 @@ public abstract partial class IntervalCoreTests
         var interval = EmptyInterval<int>();
 
         Assert.IsEmpty(interval.Components);
-        Assert.IsEmpty(((IIntervalSetView)interval).Components);
+        Assert.IsEmpty(((IIntervalSet)interval).Components);
     }
 
     [TestMethod]
@@ -85,7 +85,7 @@ public abstract partial class IntervalCoreTests
         var component = interval.Components.Single();
         Assert.IsTrue(component.IntervalEquals(interval));
 
-        var untypedComponent = ((IIntervalSetView)interval).Components.Single();
+        var untypedComponent = ((IIntervalSet)interval).Components.Single();
         Assert.IsTrue(untypedComponent.IntervalEquals(interval));
     }
 

@@ -87,7 +87,7 @@ public sealed class IntervalSetTests
         Assert.IsTrue(set.Contains(4));
         Assert.IsFalse(set.Contains(7));
 
-        IIntervalSetView untyped = set;
+        IIntervalSet untyped = set;
         Assert.IsTrue(untyped.Contains(5));
         Assert.IsFalse(untyped.Contains("5"));
         Assert.IsFalse(untyped.Contains(null));

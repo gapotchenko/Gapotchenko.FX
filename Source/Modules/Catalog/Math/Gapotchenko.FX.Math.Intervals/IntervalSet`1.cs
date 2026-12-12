@@ -10,8 +10,8 @@ using System.Runtime.CompilerServices;
 namespace Gapotchenko.FX.Math.Intervals;
 
 /// <summary>
-/// Represents an interval set, also known as a disjoint interval,
-/// as a union of continuous intervals.
+/// Represents an interval set, also known as a multi interval,
+/// as a union of disjoint continuous intervals.
 /// </summary>
 /// <typeparam name="T">The type of values in the interval set.</typeparam>
 [DebuggerDisplay("{ToString(),nq}")]
@@ -61,9 +61,9 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// <inheritdoc/>
     public IComparer<T> Comparer { get; }
 
-    IEnumerable<IInterval<T>> IIntervalSetView<T>.Components => Components;
+    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => Components;
 
-    IEnumerable<IInterval> IIntervalSetView.Components => Components;
+    IEnumerable<IInterval> IIntervalSet.Components => Components;
 
     /// <summary>
     /// Gets the continuous interval components forming the set.
@@ -108,7 +108,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     }
 
 #if !TFF_DEFAULT_INTERFACE
-    bool IIntervalSetView.Contains(object? value) => IntervalEngine.ContainsUntyped<IntervalSet<T>, T>(this, value);
+    bool IIntervalSet.Contains(object? value) => IntervalEngine.ContainsUntyped<IntervalSet<T>, T>(this, value);
 #endif
 
     /// <summary>
@@ -125,16 +125,16 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     public void Clear() => ReplaceWith([]);
 
     /// <inheritdoc/>
-    public void UnionWith(IIntervalSetView<T> other) => ReplaceWith(Union(other));
+    public void UnionWith(IIntervalSet<T> other) => ReplaceWith(Union(other));
 
     /// <inheritdoc/>
-    public void IntersectWith(IIntervalSetView<T> other) => ReplaceWith(Intersect(other));
+    public void IntersectWith(IIntervalSet<T> other) => ReplaceWith(Intersect(other));
 
     /// <inheritdoc/>
-    public void ExceptWith(IIntervalSetView<T> other) => ReplaceWith(Except(other));
+    public void ExceptWith(IIntervalSet<T> other) => ReplaceWith(Except(other));
 
     /// <inheritdoc/>
-    public void SymmetricExceptWith(IIntervalSetView<T> other) => ReplaceWith(SymmetricExcept(other));
+    public void SymmetricExceptWith(IIntervalSet<T> other) => ReplaceWith(SymmetricExcept(other));
 
     /// <inheritdoc/>
     public void ComplementWith() => ReplaceWith(Complement());
@@ -144,7 +144,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// </summary>
     /// <param name="other">The interval set to produce the union with.</param>
     /// <returns>A new interval set representing the union.</returns>
-    public IntervalSet<T> Union(IIntervalSetView<T> other)
+    public IntervalSet<T> Union(IIntervalSet<T> other)
     {
         ValidateOperand(other);
 
@@ -163,7 +163,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// </summary>
     /// <param name="other">The interval set to produce the intersection with.</param>
     /// <returns>A new interval set representing the intersection.</returns>
-    public IntervalSet<T> Intersect(IIntervalSetView<T> other)
+    public IntervalSet<T> Intersect(IIntervalSet<T> other)
     {
         ValidateOperand(other);
 
@@ -203,7 +203,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// </summary>
     /// <param name="other">The interval set whose values are to be removed.</param>
     /// <returns>A new interval set representing the difference.</returns>
-    public IntervalSet<T> Except(IIntervalSetView<T> other)
+    public IntervalSet<T> Except(IIntervalSet<T> other)
     {
         ValidateOperand(other);
 
@@ -241,7 +241,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// </summary>
     /// <param name="other">The interval set to produce the symmetric difference with.</param>
     /// <returns>A new interval set representing the symmetric difference.</returns>
-    public IntervalSet<T> SymmetricExcept(IIntervalSetView<T> other)
+    public IntervalSet<T> SymmetricExcept(IIntervalSet<T> other)
     {
         ValidateOperand(other);
 
@@ -254,51 +254,51 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     /// <returns>A new interval set containing every value not present in the current set.</returns>
     public IntervalSet<T> Complement() => Infinite(Comparer).Except(this);
 
-    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Union(IIntervalSetView<T> other) => Union(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Union(IIntervalSet<T> other) => Union(other);
 
-    IMultiInterval<T> IMultiInterval<T>.Union(IIntervalSetView<T> other) => Union(other);
+    IMultiInterval<T> IMultiInterval<T>.Union(IIntervalSet<T> other) => Union(other);
 
-    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Intersect(IIntervalSet<T> other) => Intersect(other);
 
-    IMultiInterval<T> IMultiInterval<T>.Intersect(IIntervalSetView<T> other) => Intersect(other);
+    IMultiInterval<T> IMultiInterval<T>.Intersect(IIntervalSet<T> other) => Intersect(other);
 
-    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Except(IIntervalSetView<T> other) => Except(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Except(IIntervalSet<T> other) => Except(other);
 
-    IMultiInterval<T> IMultiInterval<T>.Except(IIntervalSetView<T> other) => Except(other);
+    IMultiInterval<T> IMultiInterval<T>.Except(IIntervalSet<T> other) => Except(other);
 
-    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+    IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.SymmetricExcept(IIntervalSet<T> other) => SymmetricExcept(other);
 
-    IMultiInterval<T> IMultiInterval<T>.SymmetricExcept(IIntervalSetView<T> other) => SymmetricExcept(other);
+    IMultiInterval<T> IMultiInterval<T>.SymmetricExcept(IIntervalSet<T> other) => SymmetricExcept(other);
 
     IReadOnlyMultiInterval<T> IReadOnlyMultiInterval<T>.Complement() => Complement();
 
     IMultiInterval<T> IMultiInterval<T>.Complement() => Complement();
 
     /// <inheritdoc/>
-    public bool IsSubsetOf(IIntervalSetView<T> other) => Except(other).IsEmpty;
+    public bool IsSubsetOf(IIntervalSet<T> other) => Except(other).IsEmpty;
 
     /// <inheritdoc/>
-    public bool IsProperSubsetOf(IIntervalSetView<T> other) =>
+    public bool IsProperSubsetOf(IIntervalSet<T> other) =>
         IsSubsetOf(other) && !SetEquals(other);
 
     /// <inheritdoc/>
-    public bool IsSupersetOf(IIntervalSetView<T> other)
+    public bool IsSupersetOf(IIntervalSet<T> other)
     {
         ValidateOperand(other);
         return Copy(other).Except(this).IsEmpty;
     }
 
     /// <inheritdoc/>
-    public bool IsProperSupersetOf(IIntervalSetView<T> other) =>
+    public bool IsProperSupersetOf(IIntervalSet<T> other) =>
         IsSupersetOf(other) && !SetEquals(other);
 
     /// <inheritdoc/>
-    public bool Overlaps(IIntervalSetView<T> other) => !Intersect(other).IsEmpty;
+    public bool Overlaps(IIntervalSet<T> other) => !Intersect(other).IsEmpty;
 
     /// <summary>
     /// Determines whether the current and specified interval sets represent the same set of values.
     /// </summary>
-    public bool SetEquals(IIntervalSetView<T>? other)
+    public bool SetEquals(IIntervalSet<T>? other)
     {
         if (ReferenceEquals(this, other))
             return true;
@@ -337,7 +337,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
     }
 
     void ValidateOperand(
-        IIntervalSetView<T>? other,
+        IIntervalSet<T>? other,
         [CallerArgumentExpression(nameof(other))] string? parameterName = null)
     {
         ArgumentNullException.ThrowIfNull(other, parameterName);
@@ -345,7 +345,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         ValidateComparerCompatibility(Comparer, other.Comparer, parameterName);
     }
 
-    IntervalSet<T> Copy(IIntervalSetView<T> value)
+    IntervalSet<T> Copy(IIntervalSet<T> value)
     {
         if (value is IntervalSet<T> set)
             return set.Clone();
@@ -360,7 +360,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
         m_ComponentsView = null;
     }
 
-    Interval<T>[] Materialize(IIntervalSetView<T> value)
+    Interval<T>[] Materialize(IIntervalSet<T> value)
     {
         if (value is IntervalSet<T> set)
             return set.m_Components;
