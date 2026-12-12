@@ -86,6 +86,40 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_RepresentationSelection_Sparse()
+    {
+        var sparse = MultiInterval.FromValues([1, 3, 5]);
+        var hybrid = MultiInterval.FromValues([1, 2, 4, 6]);
+        var dense = MultiInterval.FromValues([1, 2, 3]);
+        var constructed = MultiInterval.Create(
+            ValueInterval.Degenerate(1),
+            ValueInterval.Degenerate(3),
+            ValueInterval.Degenerate(5));
+        var algebraic = MultiInterval.Create(
+            ValueInterval.Inclusive(1, 2),
+            ValueInterval.Degenerate(4)).Union(
+                ValueInterval.Degenerate(6));
+
+        Assert.AreEqual(SparseRepresentationTypeName, sparse.GetType().Name);
+        Assert.AreEqual(SparseRepresentationTypeName, hybrid.GetType().Name);
+        Assert.AreEqual(SparseRepresentationTypeName, constructed.GetType().Name);
+        Assert.AreEqual(SparseRepresentationTypeName, algebraic.GetType().Name);
+        Assert.AreNotEqual(SparseRepresentationTypeName, dense.GetType().Name);
+        AssertComponents(
+            sparse,
+            Interval.Degenerate(1),
+            Interval.Degenerate(3),
+            Interval.Degenerate(5));
+        AssertComponents(
+            hybrid,
+            Interval.Inclusive(1, 2),
+            Interval.Degenerate(4),
+            Interval.Degenerate(6));
+    }
+
+    const string SparseRepresentationTypeName = "Sparse";
+
+    [TestMethod]
     public void MultiInterval_Normalization_ScalarConvergence()
     {
         AssertComponents(
