@@ -128,8 +128,8 @@ static partial class MultiIntervalEngine
     }
 
     static void ValidateOperand<TValue, TIntervalSet>(
-        IComparer<TValue> comparer,
         in TIntervalSet other,
+        IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? parameterName = null)
         where TIntervalSet : IIntervalSet<TValue>
     {
@@ -171,50 +171,51 @@ static partial class MultiIntervalEngine
         return false;
     }
 
-    public static MultiInterval<TValue> Union<TValue, TComponent, TIntervalSet>(
+    public static MultiInterval<TValue> Union<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
+        IEnumerable<TComponent> sourceComponents,
         in TIntervalSet other,
-        IComparer<TValue> comparer,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> sourceComparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
         where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(comparer, other);
+        ValidateOperand(other, sourceComparer);
 
         if (other.IsEmpty || IsSameInstance(source, other))
             return source;
 
         var result = new List<TComponent>();
-        result.AddRange(components);
-        if (TryGetComponent<TValue, TComponent, TIntervalSet>(other, out var component))
-            result.Add(component);
-        else
-            AddComponents(result, other.Components, comparer, backend);
-        return backend.Create(Normalize(result, comparer, backend), comparer);
+        result.AddRange(sourceComponents);
+        AddComponents(result, otherComponents, sourceComparer, backend);
+        return backend.Create(Normalize(result, sourceComparer, backend), sourceComparer);
     }
 
-    public static MultiInterval<TValue> Intersect<TValue, TComponent, TIntervalSet>(
+    public static MultiInterval<TValue> Intersect<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
+        IEnumerable<TComponent> sourceComponents,
         in TIntervalSet other,
-        IComparer<TValue> comparer,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> sourceComparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
         where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(comparer, other);
+        ValidateOperand(other, sourceComparer);
 
         if (source.IsEmpty)
             return source;
         if (other.IsEmpty)
-            return other is MultiInterval<TValue> multiInterval ? multiInterval : backend.Empty(comparer);
+            return other is MultiInterval<TValue> multiInterval ? multiInterval : backend.Empty(sourceComparer);
         if (IsSameInstance(source, other))
             return source;
 
         var result = new List<TComponent>();
-        using var x = components.GetEnumerator();
-        using var y = GetComponents(other, comparer, backend).GetEnumerator();
+        using var x = sourceComponents.GetEnumerator();
+        using var y = ConvertComponents(otherComponents, sourceComparer, backend).GetEnumerator();
         bool hasX = x.MoveNext();
         bool hasY = y.MoveNext();
 
@@ -222,43 +223,45 @@ static partial class MultiIntervalEngine
         {
             var a = x.Current;
             var b = y.Current;
-            var from = IntervalBoundaryEngine.CompareFromBoundaries(a.From, b.From, comparer) >= 0 ? a.From : b.From;
-            var to = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer) <= 0 ? a.To : b.To;
-            var intersection = backend.Construct(from, to, comparer);
+            var from = IntervalBoundaryEngine.CompareFromBoundaries(a.From, b.From, sourceComparer) >= 0 ? a.From : b.From;
+            var to = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, sourceComparer) <= 0 ? a.To : b.To;
+            var intersection = backend.Construct(from, to, sourceComparer);
 
-            if (!IntervalEngine.IsEmpty(intersection, comparer))
+            if (!IntervalEngine.IsEmpty(intersection, sourceComparer))
                 result.Add(intersection);
 
-            int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer);
+            int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, sourceComparer);
             if (c <= 0)
                 hasX = x.MoveNext();
             if (c >= 0)
                 hasY = y.MoveNext();
         }
 
-        return backend.Create(result, comparer);
+        return backend.Create(result, sourceComparer);
     }
 
-    public static MultiInterval<TValue> Except<TValue, TComponent, TIntervalSet>(
+    public static MultiInterval<TValue> Except<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
+        IEnumerable<TComponent> sourceComponents,
         in TIntervalSet other,
-        IComparer<TValue> comparer,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> sourceComparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
         where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(comparer, other);
+        ValidateOperand(other, sourceComparer);
 
         if (source.IsEmpty || other.IsEmpty)
             return source;
         if (IsSameInstance(source, other))
-            return backend.Empty(comparer);
+            return backend.Empty(sourceComparer);
 
-        var subtractors = GetComponents(other, comparer, backend).ToList();
+        var subtractors = ConvertComponents(otherComponents, sourceComparer, backend).ToList();
         var result = new List<TComponent>();
 
-        foreach (var component in components)
+        foreach (var component in sourceComponents)
         {
             var fragments = new List<TComponent> { component };
             foreach (var subtractor in subtractors)
@@ -268,27 +271,30 @@ static partial class MultiIntervalEngine
 
                 var next = new List<TComponent>(fragments.Count + 1);
                 foreach (var fragment in fragments)
-                    Subtract(fragment, subtractor, next, comparer, backend);
+                    Subtract(fragment, subtractor, next, sourceComparer, backend);
                 fragments = next;
             }
             result.AddRange(fragments);
         }
 
-        return backend.Create(result, comparer);
+        return backend.Create(result, sourceComparer);
     }
 
-    public static MultiInterval<TValue> SymmetricExcept<TValue, TComponent, TIntervalSet>(
+    public static MultiInterval<TValue> SymmetricExcept<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
+        IEnumerable<TComponent> sourceComponents,
         in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
         where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
     {
-        ValidateOperand(comparer, other);
-        var union = Union(source, components, other, comparer, backend);
-        var intersection = Intersect(source, components, other, comparer, backend);
+        ValidateOperand(other, comparer);
+
+        var union = Union(source, sourceComponents, other, otherComponents, comparer, backend);
+        var intersection = Intersect(source, sourceComponents, other, otherComponents, comparer, backend);
         return union.Except(intersection);
     }
 
@@ -296,81 +302,106 @@ static partial class MultiIntervalEngine
         MultiInterval<TValue> source,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue> =>
-        backend.Infinite(comparer).Except(source);
-
-    public static bool IsSubsetOf<TValue, TComponent, TIntervalSet>(
-        MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
-        in TIntervalSet other,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue> =>
-        Except(source, components, other, comparer, backend).IsEmpty;
-
-    public static bool IsProperSubsetOf<TValue, TComponent, TIntervalSet>(
-        MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
-        in TIntervalSet other,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue> =>
-        IsSubsetOf(source, components, other, comparer, backend) &&
-        !SetEquals(source, components, other, comparer, backend);
-
-    public static bool IsSupersetOf<TValue, TComponent, TIntervalSet>(
-        MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
-        in TIntervalSet other,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue>
     {
-        ValidateOperand(comparer, other);
-        var otherComponents = GetComponents(other, comparer, backend);
-        return backend.Create(otherComponents.ToList(), comparer).Except(source).IsEmpty;
+        return backend.Infinite(comparer).Except(source);
     }
 
-    public static bool IsProperSupersetOf<TValue, TComponent, TIntervalSet>(
+    public static bool IsSubsetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
+        IEnumerable<TComponent> sourceComponents,
         in TIntervalSet other,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue> =>
-        IsSupersetOf(source, components, other, comparer, backend) &&
-        !SetEquals(source, components, other, comparer, backend);
-
-    public static bool Overlaps<TValue, TComponent, TIntervalSet>(
-        MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
-        in TIntervalSet other,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue> =>
-        !Intersect(source, components, other, comparer, backend).IsEmpty;
-
-    public static bool SetEquals<TValue, TComponent, TIntervalSet>(
-        MultiInterval<TValue> source,
-        IEnumerable<TComponent> components,
-        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
         where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
+    {
+        return Except(source, sourceComponents, other, otherComponents, comparer, backend).IsEmpty;
+    }
+
+    public static bool IsProperSubsetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
+        MultiInterval<TValue> source,
+        IEnumerable<TComponent> sourceComponents,
+        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+        where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
+    {
+        return
+            IsSubsetOf(source, sourceComponents, other, otherComponents, comparer, backend) &&
+            !SetEquals(source, sourceComponents, other, otherComponents, comparer, backend);
+    }
+
+    public static bool IsSupersetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
+        MultiInterval<TValue> source,
+        IEnumerable<TComponent> sourceComponents,
+        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+        where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
+    {
+        ValidateOperand(other, comparer);
+
+        var convertedComponents = ConvertComponents(otherComponents, comparer, backend);
+        return backend.Create([.. convertedComponents], comparer).Except(source).IsEmpty;
+    }
+
+    public static bool IsProperSupersetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
+        MultiInterval<TValue> source,
+        IEnumerable<TComponent> components,
+        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+        where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
+    {
+        return
+            IsSupersetOf(source, components, other, otherComponents, comparer, backend) &&
+            !SetEquals(source, components, other, otherComponents, comparer, backend);
+    }
+
+    public static bool Overlaps<TValue, TComponent, TIntervalSet, TOtherComponent>(
+        MultiInterval<TValue> source,
+        IEnumerable<TComponent> components,
+        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+        where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
+    {
+        return !Intersect(source, components, other, otherComponents, comparer, backend).IsEmpty;
+    }
+
+    public static bool SetEquals<TValue, TComponent, TIntervalSet, TOtherComponent>(
+        MultiInterval<TValue> source,
+        IEnumerable<TComponent> components,
+        in TIntervalSet other,
+        IEnumerable<TOtherComponent> otherComponents,
+        IComparer<TValue> sourceComparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+        where TIntervalSet : IIntervalSet<TValue>
+        where TOtherComponent : IInterval<TValue>
     {
         if (IsSameInstance(source, other))
             return true;
-        if (!comparer.Equals(other.Comparer))
+        if (!sourceComparer.Equals(other.Comparer))
             return false;
 
         using var x = components.GetEnumerator();
-        using var y = GetComponents(other, comparer, backend).GetEnumerator();
+        using var y = ConvertComponents(otherComponents, sourceComparer, backend).GetEnumerator();
         while (true)
         {
             bool hasX = x.MoveNext();
@@ -379,7 +410,7 @@ static partial class MultiIntervalEngine
                 return false;
             if (!hasX)
                 return true;
-            if (!IntervalEngine.IntervalsEqual(x.Current, y.Current, comparer))
+            if (!IntervalEngine.IntervalsEqual(x.Current, y.Current, sourceComparer))
                 return false;
         }
     }
@@ -393,24 +424,12 @@ static partial class MultiIntervalEngine
         return hash.ToHashCode();
     }
 
-    static IEnumerable<TComponent> GetComponents<TValue, TComponent, TIntervalSet>(
-        in TIntervalSet value,
+    static IEnumerable<TComponent> ConvertComponents<TValue, TComponent, TSource>(
+        IEnumerable<TSource> source,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue>
-    {
-        if (TryGetComponent<TValue, TComponent, TIntervalSet>(value, out var component))
-            return IntervalEngine.IsEmpty(component, comparer) ? [] : [component];
-
-        return ConvertComponents(value.Components, comparer, backend);
-    }
-
-    static IEnumerable<TComponent> ConvertComponents<TValue, TComponent>(
-        IEnumerable<IInterval<TValue>> source,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
+        where TSource : IInterval<TValue>
     {
         foreach (var interval in source)
         {
@@ -422,29 +441,13 @@ static partial class MultiIntervalEngine
         }
     }
 
-    static bool TryGetComponent<TValue, TComponent, TIntervalSet>(
-        in TIntervalSet value,
-        [NotNullWhen(true)] out TComponent? component)
-        where TComponent : IInterval<TValue>
-        where TIntervalSet : IIntervalSet<TValue>
-    {
-        if (typeof(TIntervalSet) == typeof(TComponent))
-        {
-            var copy = value;
-            component = Unsafe.As<TIntervalSet, TComponent>(ref copy);
-            return true;
-        }
-
-        component = default;
-        return false;
-    }
-
-    static void AddComponents<TValue, TComponent>(
+    static void AddComponents<TValue, TComponent, TSource>(
         List<TComponent> destination,
-        IEnumerable<IInterval<TValue>> source,
+        IEnumerable<TSource> source,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
+        where TSource : IInterval<TValue>
     {
         destination.AddRange(ConvertComponents(source, comparer, backend));
     }

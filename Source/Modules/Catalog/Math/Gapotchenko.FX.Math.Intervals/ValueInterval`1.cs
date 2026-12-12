@@ -17,7 +17,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <inheritdoc cref="Interval{T}"/>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
-public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, ValueInterval<T>>, IEquatable<ValueInterval<T>>
+public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, ValueInterval<T>>, IIntervalSet<T, ValueInterval<T>>, IEquatable<ValueInterval<T>>
 {
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     internal static ValueInterval<T> Empty { get; } = new(IntervalBoundary<T>.Empty, IntervalBoundary<T>.Empty);
@@ -61,11 +61,13 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc/>
     public bool IsDegenerate => IntervalEngine.IsDegenerate(this, Comparer<T>.Default);
 
-    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
+    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => IsEmpty ? [] : [this];
 
-    IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
+    IEnumerable<ValueInterval<T>> IIntervalSet<T, ValueInterval<T>>.Components => ComponentsCore;
 
-    IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
+    IEnumerable<IInterval> IIntervalSet.Components => IsEmpty ? [] : [this];
+
+    IEnumerable<ValueInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
 
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, Comparer<T>.Default);

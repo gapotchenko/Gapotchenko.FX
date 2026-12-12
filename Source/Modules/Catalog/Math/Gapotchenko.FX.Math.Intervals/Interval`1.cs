@@ -32,7 +32,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// </remarks>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
-public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>>
+public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>>, IIntervalSet<T, Interval<T>>
 {
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     internal static Interval<T> Empty { get; } = new(IntervalBoundary<T>.Empty, IntervalBoundary<T>.Empty);
@@ -78,9 +78,11 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
 
     IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
 
+    IEnumerable<Interval<T>> IIntervalSet<T, Interval<T>>.Components => ComponentsCore;
+
     IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
 
-    IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
+    IEnumerable<Interval<T>> ComponentsCore => IsEmpty ? [] : [this];
 
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, m_Comparer);

@@ -49,56 +49,140 @@ public abstract class MultiInterval<T> : IMultiInterval<T>
 #endif
 
     /// <inheritdoc/>
-    public MultiInterval<T> Union(IIntervalSet<T> other) => Union<IIntervalSet<T>>(other);
+    public MultiInterval<T> Union(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return UnionCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="Union(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public MultiInterval<T> Union<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        UnionCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public MultiInterval<T> Union<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract MultiInterval<T> UnionCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return UnionCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="Union(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public MultiInterval<T> Union<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return UnionCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract MultiInterval<T> UnionCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public MultiInterval<T> Intersect(IIntervalSet<T> other) => Intersect<IIntervalSet<T>>(other);
+    public MultiInterval<T> Intersect(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IntersectCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="Intersect(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public MultiInterval<T> Intersect<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        IntersectCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public MultiInterval<T> Intersect<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract MultiInterval<T> IntersectCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return IntersectCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="Intersect(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public MultiInterval<T> Intersect<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IntersectCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract MultiInterval<T> IntersectCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public MultiInterval<T> Except(IIntervalSet<T> other) => Except<IIntervalSet<T>>(other);
+    public MultiInterval<T> Except(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return ExceptCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="Except(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public MultiInterval<T> Except<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        ExceptCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public MultiInterval<T> Except<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract MultiInterval<T> ExceptCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return ExceptCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="Except(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public MultiInterval<T> Except<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return ExceptCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract MultiInterval<T> ExceptCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public MultiInterval<T> SymmetricExcept(IIntervalSet<T> other) => SymmetricExcept<IIntervalSet<T>>(other);
+    public MultiInterval<T> SymmetricExcept(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return SymmetricExceptCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="SymmetricExcept(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public MultiInterval<T> SymmetricExcept<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        SymmetricExceptCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public MultiInterval<T> SymmetricExcept<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract MultiInterval<T> SymmetricExceptCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return SymmetricExceptCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="SymmetricExcept(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public MultiInterval<T> SymmetricExcept<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return SymmetricExceptCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract MultiInterval<T> SymmetricExceptCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
     public abstract MultiInterval<T> Complement();
@@ -110,80 +194,206 @@ public abstract class MultiInterval<T> : IMultiInterval<T>
     IMultiInterval<T> IMultiInterval<T>.Complement() => Complement();
 
     /// <inheritdoc/>
-    public bool IsSubsetOf(IIntervalSet<T> other) => IsSubsetOf<IIntervalSet<T>>(other);
+    public bool IsSubsetOf(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsSubsetOfCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="IsSubsetOf(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IsSubsetOf<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        IsSubsetOfCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool IsSubsetOf<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool IsSubsetOfCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return IsSubsetOfCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="IsSubsetOf(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool IsSubsetOf<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsSubsetOfCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool IsSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public bool IsProperSubsetOf(IIntervalSet<T> other) => IsProperSubsetOf<IIntervalSet<T>>(other);
+    public bool IsProperSubsetOf(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsProperSubsetOfCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="IsProperSubsetOf(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IsProperSubsetOf<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        IsProperSubsetOfCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool IsProperSubsetOf<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool IsProperSubsetOfCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return IsProperSubsetOfCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="IsProperSubsetOf(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool IsProperSubsetOf<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsProperSubsetOfCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool IsProperSubsetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public bool IsSupersetOf(IIntervalSet<T> other) => IsSupersetOf<IIntervalSet<T>>(other);
+    public bool IsSupersetOf(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsSupersetOfCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="IsSupersetOf(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IsSupersetOf<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        IsSupersetOfCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool IsSupersetOf<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool IsSupersetOfCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return IsSupersetOfCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="IsSupersetOf(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool IsSupersetOf<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsSupersetOfCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool IsSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public bool IsProperSupersetOf(IIntervalSet<T> other) => IsProperSupersetOf<IIntervalSet<T>>(other);
+    public bool IsProperSupersetOf(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsProperSupersetOfCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="IsProperSupersetOf(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IsProperSupersetOf<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        IsProperSupersetOfCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool IsProperSupersetOf<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool IsProperSupersetOfCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return IsProperSupersetOfCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="IsProperSupersetOf(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool IsProperSupersetOf<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return IsProperSupersetOfCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool IsProperSupersetOfCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public bool Overlaps(IIntervalSet<T> other) => Overlaps<IIntervalSet<T>>(other);
+    public bool Overlaps(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return OverlapsCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="Overlaps(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool Overlaps<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        OverlapsCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool Overlaps<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool OverlapsCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return OverlapsCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="Overlaps(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool Overlaps<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return OverlapsCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool OverlapsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 
     /// <inheritdoc/>
-    public bool SetEquals(IIntervalSet<T> other) => SetEquals<IIntervalSet<T>>(other);
+    public bool SetEquals(IIntervalSet<T> other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return SetEqualsCore(other, other.Components);
+    }
 
     /// <inheritdoc cref="SetEquals(IIntervalSet{T})"/>
-    /// <typeparam name="TIntervalSet">The type of the specified interval set.</typeparam>
+    /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool SetEquals<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T> =>
-        SetEqualsCore(other ?? throw new ArgumentNullException(nameof(other)));
+    public bool SetEquals<TInterval>(IIntervalSet<T, TInterval> other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
 
-    private protected abstract bool SetEqualsCore<TIntervalSet>(in TIntervalSet other)
-        where TIntervalSet : IIntervalSet<T>;
+        return SetEqualsCore(other, other.Components);
+    }
+
+    /// <inheritdoc cref="SetEquals(IIntervalSet{T})"/>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool SetEquals<TInterval>(in TInterval other)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return SetEqualsCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+    }
+
+    private protected abstract bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
+        where TIntervalSet : IIntervalSet<T>
+        where TInterval : IInterval<T>;
 }
