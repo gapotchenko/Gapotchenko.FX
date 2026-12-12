@@ -75,11 +75,17 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     /// <inheritdoc/>
     public bool IsDegenerate => IntervalEngine.IsDegenerate(this, m_Comparer);
 
+    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
+
+    IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
+
+    IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
+
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, m_Comparer);
 
 #if !TFF_DEFAULT_INTERFACE
-    bool IIntervalOperations.Contains(object? value) => IntervalEngine.ContainsUntyped<Interval<T>, T>(this, value);
+    bool IIntervalSet.Contains(object? value) => IntervalEngine.ContainsUntyped<Interval<T>, T>(this, value);
 #endif
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
@@ -142,13 +148,14 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     IInterval<T> IIntervalOperations<T>.Hull(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2026
+
     /// <inheritdoc cref="Hull(IInterval{T})"/>
-    [Obsolete("Use Hull(IInterval<T>) method instead.")]
+    [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Interval<T> Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
 
     /// <inheritdoc cref="Hull(IInterval{T})"/>
-    [Obsolete("Use Hull<TOther>(in TOther) method instead.")]
+    [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Interval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull<TOther>(other);
 

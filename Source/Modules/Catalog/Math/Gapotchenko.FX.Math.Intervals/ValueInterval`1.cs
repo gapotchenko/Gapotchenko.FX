@@ -35,7 +35,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
 
     IIntervalBoundary IIntervalModel.To => To;
 
-    IComparer<T> IIntervalOperations<T>.Comparer => Comparer<T>.Default;
+    IComparer<T> IIntervalSet<T>.Comparer => Comparer<T>.Default;
 
     /// <inheritdoc/>
     public bool IsBounded => IntervalEngine.IsBounded<ValueInterval<T>, T>(this);
@@ -61,11 +61,17 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc/>
     public bool IsDegenerate => IntervalEngine.IsDegenerate(this, Comparer<T>.Default);
 
+    IEnumerable<IInterval<T>> IIntervalSet<T>.Components => ComponentsCore;
+
+    IEnumerable<IInterval> IIntervalSet.Components => ComponentsCore;
+
+    IEnumerable<IInterval<T>> ComponentsCore => IsEmpty ? [] : [this];
+
     /// <inheritdoc/>
     public bool Contains(T value) => IntervalEngine.Contains(this, value, Comparer<T>.Default);
 
 #if !TFF_DEFAULT_INTERFACE
-    bool IIntervalOperations.Contains(object? value) => IntervalEngine.ContainsUntyped<ValueInterval<T>, T>(this, value);
+    bool IIntervalSet.Contains(object? value) => IntervalEngine.ContainsUntyped<ValueInterval<T>, T>(this, value);
 #endif
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
@@ -128,13 +134,14 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     IInterval<T> IIntervalOperations<T>.Hull(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2026
+
     /// <inheritdoc cref="Hull(IInterval{T})"/>
-    [Obsolete("Use Hull(IInterval<T>) method instead.")]
+    [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public ValueInterval<T> Union(IInterval<T> other) => Hull<IIntervalOperations<T>>(other);
 
     /// <inheritdoc cref="Hull(IInterval{T})"/>
-    [Obsolete("Use Hull<TOther>(in TOther) method instead.")]
+    [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public ValueInterval<T> Union<TOther>(in TOther other) where TOther : IIntervalOperations<T> => Hull<TOther>(other);
 

@@ -12,13 +12,8 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// </summary>
 /// <typeparam name="T">The type of interval values.</typeparam>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>, IComparable<T>
+public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>, IIntervalSet<T>, IComparable<T>
 {
-    /// <summary>
-    /// Gets the <see cref="IComparer{T}"/> object that is used to compare the values in the interval.
-    /// </summary>
-    IComparer<T> Comparer { get; }
-
     /// <summary>
     /// <para>
     /// Gets the interval interior.
@@ -40,20 +35,6 @@ public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>
     /// </para>
     /// </summary>
     IInterval<T> Enclosure { get; }
-
-    /// <summary>
-    /// Determines whether the specified value is contained within the interval.
-    /// </summary>
-    /// <param name="value">The value to check for containment.</param>
-    /// <returns>
-    /// <see langword="true"/> if the <paramref name="value"/> is contained within the interval;
-    /// otherwise, <see langword="false"/>.</returns>
-    bool Contains(T value);
-
-#if TFF_DEFAULT_INTERFACE
-    bool IIntervalOperations.Contains(object? value) =>
-        IntervalEngine.ContainsUntyped<IIntervalOperations<T>, T>(this, value);
-#endif
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2025
     /// <summary>
@@ -104,7 +85,7 @@ public interface IIntervalOperations<T> : IIntervalOperations, IIntervalModel<T>
 
 #if SOURCE_COMPATIBILITY || BINARY_COMPATIBILITY // 2026
     /// <inheritdoc cref="Hull(IInterval{T})"/>
-    [Obsolete("Use Hull(IInterval<T>) method instead.")]
+    [Obsolete("Use Hull method instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     IInterval<T> Union(IInterval<T> other)
 #if TFF_DEFAULT_INTERFACE

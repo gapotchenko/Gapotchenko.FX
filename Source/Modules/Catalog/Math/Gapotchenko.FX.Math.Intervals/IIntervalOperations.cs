@@ -12,7 +12,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// This interface is not intended to be used directly, use <see cref="IInterval"/> instead.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public interface IIntervalOperations : IIntervalModel, IEmptiable
+public interface IIntervalOperations : IIntervalModel, IIntervalSet
 {
     /// <summary>
     /// <para>
@@ -78,16 +78,6 @@ public interface IIntervalOperations : IIntervalModel, IEmptiable
     /// </para>
     /// </summary>
     bool IsDegenerate { get; }
-
-    /// <summary>
-    /// Determines whether the specified value is contained within the interval.
-    /// </summary>
-    /// <param name="value">The value to check for containment.</param>
-    /// <returns>
-    /// <see langword="true"/> if the <paramref name="value"/> is contained within the interval;
-    /// otherwise, <see langword="false"/>.
-    /// </returns>
-    bool Contains(object? value);
 
     /// <summary>
     /// Determines whether this and the specified intervals are equal.

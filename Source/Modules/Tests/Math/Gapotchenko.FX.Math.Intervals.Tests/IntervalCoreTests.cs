@@ -66,6 +66,31 @@ public abstract partial class IntervalCoreTests
 
     #endregion
 
+    #region Components
+
+    [TestMethod]
+    public void Interval_Core_Components_Empty()
+    {
+        var interval = EmptyInterval<int>();
+
+        Assert.IsEmpty(interval.Components);
+        Assert.IsEmpty(((IIntervalSet)interval).Components);
+    }
+
+    [TestMethod]
+    public void Interval_Core_Components_Single()
+    {
+        var interval = NewInterval(0, 10);
+
+        var component = interval.Components.Single();
+        Assert.IsTrue(component.IntervalEquals(interval));
+
+        var untypedComponent = ((IIntervalSet)interval).Components.Single();
+        Assert.IsTrue(untypedComponent.IntervalEquals(interval));
+    }
+
+    #endregion
+
     #region Constructor
 
     [TestMethod]

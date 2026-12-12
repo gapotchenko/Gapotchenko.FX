@@ -31,4 +31,9 @@ public interface IIntervalSet<T> : IIntervalSet
     /// determined according to the comparer used by the set.
     /// </remarks>
     bool Contains(T value);
+
+#if TFF_DEFAULT_INTERFACE
+    bool IIntervalSet.Contains(object? value) =>
+        IntervalEngine.ContainsUntyped<IIntervalSet<T>, T>(this, value);
+#endif
 }
