@@ -1,4 +1,5 @@
 // Gapotchenko.FX
+//
 // Copyright © Gapotchenko and Contributors
 //
 // File introduced by: Oleksiy Gapotchenko
@@ -168,7 +169,7 @@ public sealed class IntervalSet<T> : IMultiInterval<T>, IEquatable<IntervalSet<T
             return Clone();
 
         return Create(
-            Components.Cast<IInterval<T>>().Concat(other.Components),
+            Components.Concat(other.Components),
             Comparer);
     }
 
