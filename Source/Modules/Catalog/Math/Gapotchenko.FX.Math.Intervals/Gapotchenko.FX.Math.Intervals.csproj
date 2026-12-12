@@ -10,6 +10,7 @@
     <PackageTag Include="math;interval" />
     <CommonlyUsedPart Include="Gapotchenko.FX.Math.Intervals.Interval&lt;T&gt;" />
     <CommonlyUsedPart Include="Gapotchenko.FX.Math.Intervals.ValueInterval&lt;T&gt;" />
+    <CommonlyUsedPart Include="Gapotchenko.FX.Math.Intervals.MultiInterval&lt;T&gt;" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Linq\Gapotchenko.FX.Linq\Gapotchenko.FX.Linq.csproj" />
     <ProjectReference Include="..\Gapotchenko.FX.Math\Gapotchenko.FX.Math.csproj" />
     <ProjectReference Include="..\..\Gapotchenko.FX\Gapotchenko.FX.csproj" />
   </ItemGroup>

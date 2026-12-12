@@ -6,7 +6,7 @@
 
 Release date: not released yet
 
-- Added multi-interval support to the `Gapotchenko.FX.Math.Intervals` module via the new `IntervalSet<T>` type, providing normalized finite unions of continuous intervals with both in-place and non-mutating set algebra operations
+- Added multi-interval support to the `Gapotchenko.FX.Math.Intervals` module via the new `MultiInterval<T>` type, providing normalized finite unions of continuous intervals with both in-place and non-mutating set algebra operations
 - Renamed the continuous interval `Union` operation to `Hull` to reflect its mathematical semantics more accurately
 
 ## 2026
