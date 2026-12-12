@@ -14,11 +14,6 @@ namespace Gapotchenko.FX.Math.Intervals;
 public interface IReadOnlyIntervalSet<T> : IIntervalSetView<T>
 {
     /// <summary>
-    /// Gets a value indicating whether the interval set contains every value.
-    /// </summary>
-    bool IsInfinite { get; }
-
-    /// <summary>
     /// Produces the union of the current and specified interval sets.
     /// </summary>
     IReadOnlyIntervalSet<T> Union(IIntervalSetView<T> other);

@@ -18,6 +18,11 @@ namespace Gapotchenko.FX.Math.Intervals;
 public interface IIntervalSetView : IEmptiable
 {
     /// <summary>
+    /// Gets a value indicating whether the represented set contains every value.
+    /// </summary>
+    bool IsInfinite { get; }
+
+    /// <summary>
     /// Gets a sequence of continuous interval components forming the represented set,
     /// ordered by their boundaries in ascending order.
     /// </summary>

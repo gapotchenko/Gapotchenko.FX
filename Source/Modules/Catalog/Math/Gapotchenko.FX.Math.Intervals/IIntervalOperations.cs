@@ -65,11 +65,6 @@ public interface IIntervalOperations : IIntervalModel, IIntervalSetView
     bool IsHalfOpen { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the interval is infinite.
-    /// </summary>
-    bool IsInfinite { get; }
-
-    /// <summary>
     /// <para>
     /// Gets a value indicating whether the interval is a degenerate.
     /// </para>
