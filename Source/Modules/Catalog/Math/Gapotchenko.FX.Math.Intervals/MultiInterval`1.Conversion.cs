@@ -12,6 +12,7 @@ using System.Text.Json.Serialization;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
+[TypeConverter(typeof(MultiIntervalTypeConverter))]
 #if TFF_JSON
 [JsonConverter(typeof(MultiIntervalJsonConverterFactory))]
 #endif
