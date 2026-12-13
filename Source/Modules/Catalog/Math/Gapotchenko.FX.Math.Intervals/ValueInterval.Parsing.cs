@@ -71,4 +71,24 @@ partial class ValueInterval
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
     public static ValueInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null) =>
         ValueInterval<T>.Create(IntervalParser.TryParse<T>(input, provider));
+
+    // ------------------------------------------------------------------------
+
+    internal static bool TryParseOne<T>(
+        ReadOnlySpan<char> input,
+        out ValueInterval<T> result,
+        out int charsConsumed,
+        IFormatProvider? provider = null)
+    {
+        if (ValueInterval<T>.Create(IntervalParser.TryParseOne<T>(input, provider, out charsConsumed)) is { } value)
+        {
+            result = value;
+            return true;
+        }
+        else
+        {
+            result = default;
+            return false;
+        }
+    }
 }

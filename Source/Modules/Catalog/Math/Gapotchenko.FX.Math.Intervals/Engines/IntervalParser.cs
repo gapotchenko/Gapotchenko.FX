@@ -20,6 +20,59 @@ static class IntervalParser
     public static IntervalModel<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider) =>
         ParseCore<T>(input, provider, false);
 
+    /// <remarks>
+    /// In the absence of escape rules, discovering the end of an interval is inherently ambiguous when
+    /// a value contains interval syntax characters. The implementation therefore tries syntactically
+    /// plausible endings opportunistically. Proper escaping rules are required to eliminate this
+    /// pathological aspect for arbitrary value representations.
+    /// </remarks>
+    public static IntervalModel<T>? TryParseOne<T>(ReadOnlySpan<char> input, IFormatProvider? provider, out int charsConsumed)
+    {
+        int leadingWhitespaceLength = 0;
+        while (leadingWhitespaceLength < input.Length && char.IsWhiteSpace(input[leadingWhitespaceLength]))
+            ++leadingWhitespaceLength;
+
+        var token = input[leadingWhitespaceLength..];
+        if (token.IsEmpty)
+        {
+            charsConsumed = 0;
+            return null;
+        }
+
+        if (token[0] == '∅')
+        {
+            var model = TryParse<T>(token[..1], provider);
+            charsConsumed = model is null ? 0 : leadingWhitespaceLength + 1;
+            return model;
+        }
+
+        char opening = token[0];
+        for (int i = 1; i < token.Length; ++i)
+        {
+            bool isPotentiallyClosing =
+                opening switch
+                {
+                    '{' => token[i] == '}',
+                    '(' => token[i] is ')' or ']',
+                    '[' => token[i] is ')' or ']' or '[',
+                    ']' => token[i] is ']' or '[',
+                    _ => false
+                };
+            if (!isPotentiallyClosing)
+                continue;
+
+            int tokenLength = i + 1;
+            if (TryParse<T>(token[..tokenLength], provider) is { } model)
+            {
+                charsConsumed = leadingWhitespaceLength + tokenLength;
+                return model;
+            }
+        }
+
+        charsConsumed = 0;
+        return null;
+    }
+
     static IntervalModel<T>? ParseCore<T>(ReadOnlySpan<char> input, IFormatProvider? provider, bool throwOnError)
     {
         var type = typeof(T);

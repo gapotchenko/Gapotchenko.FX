@@ -95,7 +95,7 @@ partial class MultiInterval
             var intervals = MultiIntervalParser.TryParse(
                 input,
                 provider,
-                static (input, out result, provider, comparer) => ValueInterval.TryParse(input, out result, provider),
+                static (input, out result, out charsConsumed, provider, comparer) => ValueInterval.TryParseOne(input, out result, out charsConsumed, provider),
                 static comparer => ValueInterval.Infinite<T>(),
                 comparer);
             return intervals is null ? null : Create<T, ValueInterval<T>>(intervals);
@@ -105,7 +105,7 @@ partial class MultiInterval
             var intervals = MultiIntervalParser.TryParse(
                 input,
                 provider,
-                Interval.TryParse,
+                Interval.TryParseOne,
                 Interval.Infinite,
                 comparer);
             return intervals is null ? null : Create<T, Interval<T>>(intervals);

@@ -470,15 +470,33 @@ public sealed class MultiIntervalTests
         Assert.IsTrue(MultiInterval.Parse<int>("InF").IsInfinite);
         Assert.IsTrue(MultiInterval.Parse<int>("∞").IsInfinite);
         Assert.IsTrue(MultiInterval.Parse<int>("(-inf,inf)").IsInfinite);
-        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] | inf").IsInfinite);
+
+        Assert.IsTrue(MultiInterval.Parse<int>("(-inf,inf) | [0,2]").IsInfinite);
+        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] ∪ (-∞,∞)").IsInfinite);
 
         Assert.IsNull(MultiInterval.Parse<int>((string?)null));
+    }
 
+    [TestMethod]
+    public void MultiInterval_Parsing_GrammarSymbols()
+    {
         var symbols = MultiInterval.Create(
             ValueInterval.Degenerate('|'),
             ValueInterval.Degenerate('∪'));
+
         Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString()).SetEquals(symbols));
         Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString("U", null)).SetEquals(symbols));
+
+        Assert.IsNull(MultiInterval.TryParse<int>("inf | [0,2]"));
+        Assert.IsNull(MultiInterval.TryParse<int>("∞ ∪ [0,2]"));
+        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] | inf"));
+        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] ∪ ∞"));
+        Assert.IsNull(MultiInterval.TryParse<int>("inf|[0,2]"));
+        Assert.IsNull(MultiInterval.TryParse<int>("inf∪[0,2]"));
+        Assert.IsNull(MultiInterval.TryParse<int>("infinity"));
+        Assert.IsNull(MultiInterval.TryParse<int>("infinf"));
+        Assert.IsNull(MultiInterval.TryParse<int>("∞∞"));
+        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] [4,6]"));
     }
 
     [TestMethod]

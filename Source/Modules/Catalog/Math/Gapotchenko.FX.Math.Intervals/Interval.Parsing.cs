@@ -87,4 +87,20 @@ partial class Interval
         Interval<T>.Create(
             IntervalParser.TryParse<T>(input, provider),
             comparer);
+
+    // ------------------------------------------------------------------------
+
+    internal static bool TryParseOne<T>(
+        ReadOnlySpan<char> input,
+        [NotNullWhen(true)] out Interval<T>? result,
+        out int charsConsumed,
+        IFormatProvider? provider = null,
+        IComparer<T>? comparer = null)
+    {
+        result =
+            Interval<T>.Create(
+                IntervalParser.TryParseOne<T>(input, provider, out charsConsumed),
+                comparer);
+        return result is not null;
+    }
 }

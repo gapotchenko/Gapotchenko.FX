@@ -12,6 +12,7 @@ static class MultiIntervalParser
     public delegate bool ComponentParser<TValue, TInterval>(
         ReadOnlySpan<char> input,
         [NotNullWhen(true)] out TInterval? result,
+        out int charsConsumed,
         IFormatProvider? provider,
         IComparer<TValue>? comparer)
         where TInterval : IInterval<TValue>;
@@ -27,78 +28,82 @@ static class MultiIntervalParser
         IComparer<TValue>? comparer)
         where TInterval : IInterval<TValue>
     {
-        input = input.Trim();
-        if (input.IsEmpty)
-            return null;
+        var intervals = TryParseOne(
+            input,
+            provider,
+            tryParseComponent,
+            infiniteComponentFactory,
+            comparer,
+            out int charsConsumed);
 
-        var intervals = new List<TInterval>();
-        for (; ; )
-        {
-            int separatorIndex = FindUnionSeparator(
-                input,
-                provider,
-                tryParseComponent,
-                infiniteComponentFactory,
-                comparer,
-                out var interval);
-            if (separatorIndex != -1)
-            {
-                intervals.Add(interval!);
-                input = input[(separatorIndex + 1)..];
-                if (input.Trim().IsEmpty)
-                    return null;
-                continue;
-            }
-
-            input = input.Trim();
-            if (IsInfinity(input))
-            {
-                interval = infiniteComponentFactory(comparer);
-            }
-            else if (!tryParseComponent(input, out interval, provider, comparer))
-            {
-                return null;
-            }
-            intervals.Add(interval);
-            break;
-        }
-
-        return intervals;
+        return
+            intervals is not null && input[charsConsumed..].Trim().IsEmpty ?
+                intervals :
+                null;
     }
 
-    static int FindUnionSeparator<TValue, TInterval>(
+    static IReadOnlyList<TInterval>? TryParseOne<TValue, TInterval>(
         ReadOnlySpan<char> input,
         IFormatProvider? provider,
         ComponentParser<TValue, TInterval> tryParseComponent,
         ComponentFactory<TValue, TInterval> infiniteComponentFactory,
         IComparer<TValue>? comparer,
-        [NotNullWhen(true)] out TInterval? interval)
+        out int charsConsumed)
         where TInterval : IInterval<TValue>
     {
-        for (int i = 0; i < input.Length; ++i)
+        if (TryParseInfinity(input, out charsConsumed))
+            return [infiniteComponentFactory(comparer)];
+
+        var components = new List<TInterval>();
+
+        for (; ; )
         {
-            if (input[i] is not ('|' or '∪'))
-                continue;
-
-            var token = input[..i].Trim();
-            if (token.IsEmpty)
-                continue;
-
-            if (IsInfinity(token))
+            if (!tryParseComponent(input, out var component, out int componentLength, provider, comparer))
             {
-                interval = infiniteComponentFactory(comparer);
-                return i;
+                charsConsumed = 0;
+                return null;
             }
-            else if (tryParseComponent(token, out interval, provider, comparer))
-            {
-                return i;
-            }
+            input = input[componentLength..];
+            charsConsumed += componentLength;
+            components.Add(component);
+
+            if (!TryParseUnionSeparator(input, out int separatorLength))
+                break;
+            input = input[separatorLength..];
+            charsConsumed += separatorLength;
         }
 
-        interval = default;
-        return -1;
+        return components;
     }
 
-    static bool IsInfinity(ReadOnlySpan<char> input) =>
-        input is "∞" || input.Equals("inf", StringComparison.OrdinalIgnoreCase);
+    static bool TryParseUnionSeparator(ReadOnlySpan<char> input, out int charsConsumed)
+    {
+        int leadingWhitespaceLength = 0;
+        while (leadingWhitespaceLength < input.Length && char.IsWhiteSpace(input[leadingWhitespaceLength]))
+            ++leadingWhitespaceLength;
+        input = input[leadingWhitespaceLength..];
+
+        int tokenLength = input is ['|' or '∪', ..] ? 1 : 0;
+
+        bool success = tokenLength != 0;
+        charsConsumed = success ? leadingWhitespaceLength + tokenLength : 0;
+        return success;
+    }
+
+    static bool TryParseInfinity(ReadOnlySpan<char> input, out int charsConsumed)
+    {
+        int leadingWhitespaceLength = 0;
+        while (leadingWhitespaceLength < input.Length && char.IsWhiteSpace(input[leadingWhitespaceLength]))
+            ++leadingWhitespaceLength;
+        input = input[leadingWhitespaceLength..];
+
+        int tokenLength =
+            input.StartsWith("∞", StringComparison.Ordinal) ? 1 :
+            input.StartsWith("inf", StringComparison.OrdinalIgnoreCase) ? 3 :
+            0;
+
+        bool success = tokenLength != 0;
+        charsConsumed = success ? leadingWhitespaceLength + tokenLength : 0;
+        return success;
+    }
 }
