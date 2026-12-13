@@ -402,7 +402,8 @@ public sealed class MultiIntervalTests
         var set = MultiInterval.Create(Interval.Inclusive("a", "b", StringComparer.Ordinal));
         var incompatible = Interval.Inclusive("c", "d", StringComparer.OrdinalIgnoreCase);
 
-        Assert.ThrowsExactly<ArgumentException>(() => set.Union(incompatible));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => set.Union(incompatible));
+        Assert.AreEqual("other", exception.ParamName);
 
         AssertComponents(set, Interval.Inclusive("a", "b", StringComparer.Ordinal));
         Assert.AreSame(StringComparer.Ordinal, set.Comparer);
