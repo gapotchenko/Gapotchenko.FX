@@ -1166,6 +1166,68 @@ public abstract partial class IntervalCoreTests
 
     #endregion
 
+    #region Set Is Subset Of
+
+    [TestMethod]
+    public void Interval_Core_Set_IsSubsetOf_1()
+    {
+        var interval = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(6));
+
+        Assert.IsTrue(new HashSet<int> { 2, 3, 5, 6 }.IsSubsetOf(interval));
+        Assert.IsFalse(new HashSet<int> { 1, 2, 3 }.IsSubsetOf(interval));
+    }
+
+    [TestMethod]
+    public void Interval_Core_Set_IsSubsetOf_2()
+    {
+        var interval = EmptyInterval<int>();
+
+        Assert.IsTrue(new HashSet<int>().IsSubsetOf(interval));
+        Assert.IsFalse(new HashSet<int> { 1 }.IsSubsetOf(interval));
+    }
+
+    [TestMethod]
+    public void Interval_Core_Set_IsSubsetOf_3()
+    {
+        var interval = InfiniteInterval<int>();
+
+        Assert.IsTrue(new HashSet<int>().IsSubsetOf(interval));
+        Assert.IsTrue(new HashSet<int> { 1, 2, 3 }.IsSubsetOf(interval));
+    }
+
+    #endregion
+
+    #region Set Overlaps
+
+    [TestMethod]
+    public void Interval_Core_Set_Overlaps_1()
+    {
+        var interval = NewInterval(IntervalBoundary.Inclusive(2), IntervalBoundary.Inclusive(6));
+
+        Assert.IsTrue(new HashSet<int> { 1, 3, 7 }.Overlaps(interval));
+        Assert.IsFalse(new HashSet<int> { 1, 7 }.Overlaps(interval));
+    }
+
+    [TestMethod]
+    public void Interval_Core_Set_Overlaps_2()
+    {
+        var interval = EmptyInterval<int>();
+
+        Assert.IsFalse(new HashSet<int>().Overlaps(interval));
+        Assert.IsFalse(new HashSet<int> { 1 }.Overlaps(interval));
+    }
+
+    [TestMethod]
+    public void Interval_Core_Set_Overlaps_3()
+    {
+        var interval = InfiniteInterval<int>();
+
+        Assert.IsFalse(new HashSet<int>().Overlaps(interval));
+        Assert.IsTrue(new HashSet<int> { 1 }.Overlaps(interval));
+    }
+
+    #endregion
+
     #region Clamp
 
     [TestMethod]
