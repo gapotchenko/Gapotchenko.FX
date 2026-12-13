@@ -4,12 +4,10 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
-using System.Globalization;
-
 namespace Gapotchenko.FX.Math.Intervals.Tests;
 
 [TestClass]
-public sealed class MultiIntervalTests
+public sealed partial class MultiIntervalTests
 {
     [TestMethod]
     public void MultiInterval_Factory_SpecialValues()
@@ -409,150 +407,6 @@ public sealed class MultiIntervalTests
 
         AssertComponents(set, Interval.Inclusive("a", "b", StringComparer.Ordinal));
         Assert.AreSame(StringComparer.Ordinal, set.Comparer);
-    }
-
-    [TestMethod]
-    [DynamicData(nameof(MultiInterval_Backends))]
-    public void MultiInterval_Formatting(Backend backend)
-    {
-        var multiInterval = CreateA(backend);
-        var empty = Create(backend);
-        var infinite = Create(backend, Interval.Infinite<int>());
-
-        Assert.AreEqual("[0,2] | [4,6]", multiInterval.ToString());
-        Assert.AreEqual("[0,2] | [4,6]", multiInterval.ToString("G", null));
-        Assert.AreEqual("[0,2] ∪ [4,6]", multiInterval.ToString("U", null));
-        Assert.AreEqual("{}", empty.ToString());
-        Assert.AreEqual("∅", empty.ToString("U", null));
-        Assert.AreEqual("inf", infinite.ToString());
-        Assert.AreEqual("∞", infinite.ToString("U", null));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Formatting_CultureSpecific()
-    {
-        var multiInterval = MultiInterval.Create(
-            ValueInterval.Inclusive(10.5f, 20.3f),
-            ValueInterval.Inclusive(30.5f, 40.3f));
-
-        Assert.AreEqual(
-            "[10.5,20.3] | [30.5,40.3]",
-            multiInterval.ToString("G", CultureInfo.InvariantCulture));
-        Assert.AreEqual(
-            "[10,5;20,3] ∪ [30,5;40,3]",
-            multiInterval.ToString("U", CultureInfo.GetCultureInfo("de-DE")));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Formatting_InvalidFormat()
-    {
-        var multiInterval = MultiInterval.Empty<int>();
-
-        Assert.ThrowsExactly<FormatException>(() => multiInterval.ToString("X", null));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing()
-    {
-        var expected = MultiInterval.Create(
-            ValueInterval.Inclusive(0, 2),
-            ValueInterval.Inclusive(4, 6));
-
-        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] | [4,6]").SetEquals(expected));
-        Assert.IsTrue(MultiInterval.Parse<int>(" [0,2]  ∪  [4,6] ").SetEquals(expected));
-        Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString()).SetEquals(expected));
-        Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString("U", null)).SetEquals(expected));
-        Assert.IsInstanceOfType<ValueInterval<int>>(MultiInterval.Parse<int>("[0,2]").Components.Single());
-
-        Assert.IsTrue(MultiInterval.Parse<int>("{}").IsEmpty);
-        Assert.IsTrue(MultiInterval.Parse<int>("∅").IsEmpty);
-        Assert.IsTrue(MultiInterval.Parse<int>("inf").IsInfinite);
-        Assert.IsTrue(MultiInterval.Parse<int>("InF").IsInfinite);
-        Assert.IsTrue(MultiInterval.Parse<int>("∞").IsInfinite);
-        Assert.IsTrue(MultiInterval.Parse<int>("(-inf,inf)").IsInfinite);
-
-        Assert.IsTrue(MultiInterval.Parse<int>("(-inf,inf) | [0,2]").IsInfinite);
-        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] ∪ (-∞,∞)").IsInfinite);
-
-        Assert.IsNull(MultiInterval.Parse<int>((string?)null));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing_GrammarSymbols()
-    {
-        var symbols = MultiInterval.Create(
-            ValueInterval.Degenerate('|'),
-            ValueInterval.Degenerate('∪'));
-
-        Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString()).SetEquals(symbols));
-        Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString("U", null)).SetEquals(symbols));
-
-        Assert.IsNull(MultiInterval.TryParse<int>("inf | [0,2]"));
-        Assert.IsNull(MultiInterval.TryParse<int>("∞ ∪ [0,2]"));
-        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] | inf"));
-        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] ∪ ∞"));
-        Assert.IsNull(MultiInterval.TryParse<int>("inf|[0,2]"));
-        Assert.IsNull(MultiInterval.TryParse<int>("inf∪[0,2]"));
-        Assert.IsNull(MultiInterval.TryParse<int>("infinity"));
-        Assert.IsNull(MultiInterval.TryParse<int>("infinf"));
-        Assert.IsNull(MultiInterval.TryParse<int>("∞∞"));
-        Assert.IsNull(MultiInterval.TryParse<int>("[0,2] [4,6]"));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing_NormalizesComponents()
-    {
-        var multiInterval = MultiInterval.Parse<int>("[4,6] | [0,2] | {3}");
-
-        Assert.HasCount(1, multiInterval.Components);
-        Assert.IsTrue(multiInterval.SetEquals(Interval.Inclusive(0, 6)));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing_CustomComparer()
-    {
-        var comparer = StringComparer.OrdinalIgnoreCase;
-        var multiInterval = MultiInterval.Parse<string>("[a,c] | [e,g]", comparer: comparer);
-
-        Assert.AreSame(comparer, multiInterval.Comparer);
-        Assert.IsInstanceOfType<Interval<string>>(multiInterval.Components.First());
-        Assert.IsTrue(multiInterval.Contains("B"));
-        Assert.IsFalse(multiInterval.Contains("d"));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing_CultureSpecific()
-    {
-        var multiInterval = MultiInterval.Parse<float>(
-            "[10,5;20,3] | [30,5;40,3]",
-            CultureInfo.GetCultureInfo("de-DE"));
-
-        Assert.IsTrue(multiInterval.Contains(15.5f));
-        Assert.IsTrue(multiInterval.Contains(35.5f));
-        Assert.IsFalse(multiInterval.Contains(25.5f));
-    }
-
-    [TestMethod]
-    public void MultiInterval_Parsing_InvalidFormat()
-    {
-        string[] inputs =
-        [
-            "",
-            " ",
-            "[0,2] |",
-            "| [0,2]",
-            "[0,2] || [4,6]",
-            "[0,2] ∪ ∪ [4,6]",
-            "[0,2] | invalid"
-        ];
-
-        foreach (var input in inputs)
-        {
-            Assert.IsNull(MultiInterval.TryParse<int>(input));
-            Assert.IsFalse(MultiInterval.TryParse<int>(input, out var result));
-            Assert.IsNull(result);
-            Assert.ThrowsExactly<FormatException>(() => MultiInterval.Parse<int>(input));
-        }
     }
 
     [TestMethod]
