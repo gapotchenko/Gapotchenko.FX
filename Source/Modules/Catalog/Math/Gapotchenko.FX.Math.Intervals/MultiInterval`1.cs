@@ -396,4 +396,15 @@ public abstract class MultiInterval<T> : IMultiInterval<T>
     private protected abstract bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
         where TIntervalSet : IIntervalSet<T>
         where TInterval : IInterval<T>;
+
+    /// <inheritdoc/>
+    public override string ToString() => Format(null, null);
+
+    /// <inheritdoc cref="ToString(string?, IFormatProvider?)"/>
+    public string ToString(string? format) => ToString(format, null);
+
+    /// <inheritdoc/>
+    public string ToString(string? format, IFormatProvider? formatProvider) => Format(format, formatProvider);
+
+    private protected abstract string Format(string? format, IFormatProvider? formatProvider);
 }

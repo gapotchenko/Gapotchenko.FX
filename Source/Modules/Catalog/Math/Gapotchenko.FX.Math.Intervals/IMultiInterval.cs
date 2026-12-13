@@ -16,7 +16,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// “multi” describes the construction and does not impose a minimum number of components.
 /// </remarks>
 /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
-public interface IMultiInterval<T> : IIntervalSet<T>
+public interface IMultiInterval<T> : IIntervalSet<T>, IFormattable
 {
     /// <summary>
     /// Produces the union of the current multi-interval and the specified interval set.

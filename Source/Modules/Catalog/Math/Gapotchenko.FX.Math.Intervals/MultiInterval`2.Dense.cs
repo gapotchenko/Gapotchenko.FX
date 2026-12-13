@@ -98,8 +98,8 @@ partial class MultiInterval<TValue, TComponent>
         public override int GetHashCode() =>
             MultiIntervalEngine.GetSetHashCode(m_Components, Comparer);
 
-        public override string ToString() =>
-            MultiIntervalEngine.ToString<TComponent, TValue>(m_Components);
+        private protected override string Format(string? format, IFormatProvider? formatProvider) =>
+            MultiIntervalEngine.ToString<TComponent, TValue>(m_Components, IsEmpty, IsInfinite, format, formatProvider);
 
         public static Dense Empty(IComparer<TValue>? comparer, Backend backend) =>
             backend.Empty(comparer);

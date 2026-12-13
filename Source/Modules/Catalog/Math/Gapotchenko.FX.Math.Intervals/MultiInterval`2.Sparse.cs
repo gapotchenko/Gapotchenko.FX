@@ -183,8 +183,8 @@ partial class MultiInterval<TValue, TComponent>
         public override int GetHashCode() =>
             MultiIntervalEngine.GetSetHashCode(EnumerateComponents(), Comparer);
 
-        public override string ToString() =>
-            MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents());
+        private protected override string Format(string? format, IFormatProvider? formatProvider) =>
+            MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents(), IsEmpty, IsInfinite, format, formatProvider);
 
         public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {
