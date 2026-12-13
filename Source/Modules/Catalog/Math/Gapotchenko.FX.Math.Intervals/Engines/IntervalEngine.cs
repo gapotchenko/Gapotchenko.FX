@@ -593,8 +593,8 @@ static class IntervalEngine
     #region Adjacency
 
     public static bool AreAdjacent<TValue>(
-        TValue left,
-        TValue right,
+        in TValue left,
+        in TValue right,
         IComparer<TValue> comparer)
     {
         return
@@ -603,8 +603,8 @@ static class IntervalEngine
     }
 
     static bool IsAdjacent<TValue>(
-        TValue value,
-        TValue expectedAdjacent,
+        in TValue value,
+        in TValue expectedAdjacent,
         IComparer<TValue> comparer,
         Func<TValue, TValue>? stepFunc)
     {
@@ -614,7 +614,7 @@ static class IntervalEngine
     }
 
     static bool TryStep<TValue>(
-        TValue value,
+        in TValue value,
         IComparer<TValue> comparer,
         int direction,
         Func<TValue, TValue>? stepFunc,
