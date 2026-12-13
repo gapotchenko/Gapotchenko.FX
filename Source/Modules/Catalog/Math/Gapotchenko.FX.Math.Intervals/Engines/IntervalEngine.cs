@@ -54,7 +54,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsBounded<TInterval, TValue>(TInterval interval) where TInterval : IIntervalModel<TValue>
+    public static bool IsBounded<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
         return
             !interval.From.IsInfinity &&
@@ -62,7 +62,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsHalfBounded<TInterval, TValue>(TInterval interval) where TInterval : IIntervalModel<TValue>
+    public static bool IsHalfBounded<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
         return
             interval.From.IsInfinity ^
@@ -70,7 +70,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsOpen<TInterval, TValue>(TInterval interval) where TInterval : IIntervalModel<TValue>
+    public static bool IsOpen<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
         return
             interval.From.Kind == IntervalBoundaryKind.Exclusive &&
@@ -78,7 +78,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsClosed<TInterval, TValue>(TInterval interval) where TInterval : IIntervalModel<TValue>
+    public static bool IsClosed<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
         return
             interval.From.Kind != IntervalBoundaryKind.Exclusive &&
@@ -86,7 +86,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsHalfOpen<TInterval, TValue>(TInterval interval) where TInterval : IIntervalModel<TValue>
+    public static bool IsHalfOpen<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
         return
             interval.From.Kind == IntervalBoundaryKind.Exclusive ^
@@ -99,7 +99,7 @@ static class IntervalEngine
         where TInterval : IIntervalModel<TValue>;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static TInterval Interior<TInterval, TValue>(TInterval interval, Constructor<TInterval, TValue> constructor)
+    public static TInterval Interior<TInterval, TValue>(in TInterval interval, Constructor<TInterval, TValue> constructor)
         where TInterval : IIntervalModel<TValue>
     {
         return IsOpen<TInterval, TValue>(interval) ?
@@ -108,7 +108,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static TInterval Enclosure<TInterval, TValue>(TInterval interval, Constructor<TInterval, TValue> constructor)
+    public static TInterval Enclosure<TInterval, TValue>(in TInterval interval, Constructor<TInterval, TValue> constructor)
         where TInterval : IIntervalModel<TValue>
     {
         return IsClosed<TInterval, TValue>(interval) ?
@@ -118,7 +118,7 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static TInterval WithInclusivity<TInterval, TValue>(
-        TInterval interval,
+        in TInterval interval,
         bool inclusive,
         Constructor<TInterval, TValue> constructor)
         where TInterval : IIntervalModel<TValue>
@@ -139,14 +139,14 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsEmpty<TInterval, TValue>(TInterval interval, IComparer<TValue> comparer)
+    public static bool IsEmpty<TInterval, TValue>(in TInterval interval, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {
         return IntervalBoundaryEngine.CompareBoundaries(interval.From, interval.To, comparer) > 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsInfinite<TInterval, TValue>(TInterval interval)
+    public static bool IsInfinite<TInterval, TValue>(in TInterval interval)
         where TInterval : IIntervalModel<TValue>
     {
         return
@@ -155,7 +155,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsDegenerate<TInterval, TValue>(TInterval interval, IComparer<TValue> comparer)
+    public static bool IsDegenerate<TInterval, TValue>(in TInterval interval, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {
         return
@@ -165,7 +165,7 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool Contains<TInterval, TValue>(TInterval interval, TValue value, IComparer<TValue> comparer)
+    public static bool Contains<TInterval, TValue>(in TInterval interval, TValue value, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {
         return
@@ -174,14 +174,14 @@ static class IntervalEngine
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool ContainsUntyped<TInterval, TValue>(TInterval interval, object? value)
+    public static bool ContainsUntyped<TInterval, TValue>(in TInterval interval, object? value)
         where TInterval : IIntervalSet<TValue> =>
         value is TValue typedValue
             ? interval.Contains(typedValue)
             : value is null && default(TValue) is null && interval.Contains(default!);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int CompareTo<TInterval, TValue>(TInterval interval, TValue? value, IComparer<TValue> comparer)
+    public static int CompareTo<TInterval, TValue>(in TInterval interval, TValue? value, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
     {
         if (IsEmpty(interval, comparer))
@@ -196,8 +196,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool Overlaps<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
         where TInterval : IIntervalModel<TValue>
@@ -209,8 +209,8 @@ static class IntervalEngine
     }
 
     public static bool IntervalsOverlap<TInterval, TOther, TValue>(
-        TInterval x,
-        TOther y,
+        in TInterval x,
+        in TOther y,
         IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalModel<TValue>
@@ -220,7 +220,7 @@ static class IntervalEngine
             IntervalBoundaryEngine.CompareReverseBoundaries(x.To, y.From, comparer) >= 0;
     }
 
-    public static bool IntervalsEqual<TInterval, TOther, TValue>(TInterval x, TOther? y, IComparer<TValue> comparer)
+    public static bool IntervalsEqual<TInterval, TOther, TValue>(in TInterval x, in TOther? y, IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalModel<TValue>
     {
@@ -230,7 +230,7 @@ static class IntervalEngine
             x.From.Equals(y.From, comparer) && x.To.Equals(y.To, comparer));
     }
 
-    public static int GetIntervalHashCode<TInterval, TValue>(TInterval interval, IEqualityComparer<TValue>? comparer)
+    public static int GetIntervalHashCode<TInterval, TValue>(in TInterval interval, IEqualityComparer<TValue>? comparer)
         where TInterval : IInterval<TValue>
     {
         if (interval.IsEmpty)
@@ -245,7 +245,7 @@ static class IntervalEngine
         }
     }
 
-    public static int GetIntervalHashCode<TInterval, TValue>(TInterval interval, IComparer<TValue> comparer)
+    public static int GetIntervalHashCode<TInterval, TValue>(in TInterval interval, IComparer<TValue> comparer)
         where TInterval : IInterval<TValue>
     {
         if (comparer is IEqualityComparer<TValue> equalityComparer)
@@ -258,8 +258,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TInterval Intersect<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         Constructor<TInterval, TValue> constructor,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
@@ -275,8 +275,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TInterval Hull<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         Constructor<TInterval, TValue> constructor,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
@@ -292,8 +292,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSubintervalOf<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
         where TInterval : IIntervalModel<TValue>
@@ -306,8 +306,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSuperintervalOf<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
         where TInterval : IIntervalModel<TValue>
@@ -320,8 +320,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsProperSubintervalOf<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
         where TInterval : IIntervalModel<TValue>
@@ -334,8 +334,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsProperSuperintervalOf<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? otherParamName = null)
         where TInterval : IIntervalModel<TValue>
@@ -348,8 +348,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static bool IsSubintervalOfCore<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalModel<TValue>
@@ -361,8 +361,8 @@ static class IntervalEngine
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static bool IsProperSubintervalOfCore<TInterval, TOther, TValue>(
-        TInterval interval,
-        TOther other,
+        in TInterval interval,
+        in TOther other,
         IComparer<TValue> comparer)
         where TInterval : IIntervalModel<TValue>
         where TOther : IIntervalModel<TValue>
@@ -379,7 +379,7 @@ static class IntervalEngine
     }
 
     public static void ValidateComparerCompatibility<TOther, TValue>(
-        TOther other,
+        in TOther other,
         IComparer<TValue> comparer,
         [CallerArgumentExpression(nameof(other))] string? paramName = null)
         where TOther : IIntervalSet<TValue>
@@ -394,7 +394,7 @@ static class IntervalEngine
 
     #region Formatting
 
-    public static string ToString<TInterval, TValue>(TInterval interval, string? format, IFormatProvider? formatProvider)
+    public static string ToString<TInterval, TValue>(in TInterval interval, string? format, IFormatProvider? formatProvider)
         where TInterval : IIntervalOperations<TValue>
     {
         return
@@ -406,13 +406,13 @@ static class IntervalEngine
             };
     }
 
-    public static string ToString<TInterval, TValue>(TInterval interval, IFormatProvider? formatProvider = null)
+    public static string ToString<TInterval, TValue>(in TInterval interval, IFormatProvider? formatProvider = null)
         where TInterval : IIntervalOperations<TValue>
     {
         return ToStringCore<TInterval, TValue>(interval, "{}", "inf", formatProvider);
     }
 
-    static string ToStringCore<TInterval, TValue>(TInterval interval, string emptySymbol, string infinitySymbol, IFormatProvider? formatProvider)
+    static string ToStringCore<TInterval, TValue>(in TInterval interval, string emptySymbol, string infinitySymbol, IFormatProvider? formatProvider)
         where TInterval : IIntervalOperations<TValue>
     {
         if (interval.IsEmpty)
@@ -512,7 +512,7 @@ static class IntervalEngine
     #endregion
 
     public static Optional<TValue> Clamp<TValue, TInterval>(
-        TInterval interval,
+        in TInterval interval,
         TValue value,
         Func<TValue, TValue> nextUp,
         Func<TValue, TValue> nextDown)

@@ -122,8 +122,8 @@ static partial class MultiIntervalEngine
     }
 
     static bool CanCoalesce<TValue, TComponent>(
-        TComponent left,
-        TComponent right,
+        in TComponent left,
+        in TComponent right,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
     {
@@ -148,7 +148,7 @@ static partial class MultiIntervalEngine
 
     #endregion
 
-    static bool IsSameInstance<TValue, TIntervalSet>(MultiInterval<TValue> interval, TIntervalSet other)
+    static bool IsSameInstance<TValue, TIntervalSet>(MultiInterval<TValue> interval, in TIntervalSet other)
         where TIntervalSet : IIntervalSet<TValue>
     {
         return
@@ -185,7 +185,7 @@ static partial class MultiIntervalEngine
     public static MultiInterval<TValue> Union<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> intervalComparer,
         IBackend<TValue, TComponent> backend)
@@ -211,7 +211,7 @@ static partial class MultiIntervalEngine
     public static MultiInterval<TValue> Intersect<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> intervalComparer,
         IBackend<TValue, TComponent> backend)
@@ -262,7 +262,7 @@ static partial class MultiIntervalEngine
     public static MultiInterval<TValue> Except<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> intervalComparer,
         IBackend<TValue, TComponent> backend)
@@ -302,7 +302,7 @@ static partial class MultiIntervalEngine
     public static MultiInterval<TValue> SymmetricExcept<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
@@ -327,7 +327,7 @@ static partial class MultiIntervalEngine
     public static bool IsSubsetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
@@ -345,7 +345,7 @@ static partial class MultiIntervalEngine
     public static bool IsProperSubsetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
@@ -360,7 +360,7 @@ static partial class MultiIntervalEngine
     public static bool IsSupersetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
@@ -379,7 +379,7 @@ static partial class MultiIntervalEngine
     public static bool IsProperSupersetOf<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
@@ -394,7 +394,7 @@ static partial class MultiIntervalEngine
     public static bool Overlaps<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
@@ -432,7 +432,7 @@ static partial class MultiIntervalEngine
     public static bool SetEquals<TValue, TComponent, TIntervalSet, TOtherComponent>(
         MultiInterval<TValue> interval,
         IEnumerable<TComponent> intervalComponents,
-        TIntervalSet other,
+        in TIntervalSet other,
         IEnumerable<TOtherComponent> otherComponents,
         IComparer<TValue> intervalComparer)
         where TComponent : IInterval<TValue>
@@ -500,8 +500,8 @@ static partial class MultiIntervalEngine
     }
 
     static void Subtract<TValue, TComponent, TSubtractor>(
-        TComponent interval,
-        TSubtractor subtractor,
+        in TComponent interval,
+        in TSubtractor subtractor,
         List<TComponent> result,
         IComparer<TValue> comparer,
         IBackend<TValue, TComponent> backend)
