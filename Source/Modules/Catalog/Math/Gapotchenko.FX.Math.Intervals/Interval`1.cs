@@ -224,47 +224,7 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
         !IsThis(other ?? throw new ArgumentNullException(nameof(other))) &&
         IntervalEngine.IsProperSuperintervalOf(this, other, m_Comparer);
 
-    /// <inheritdoc/>
-    public bool IntervalEquals([NotNullWhen(true)] IInterval? other) =>
-        other is IInterval<T> typed &&
-        IntervalEquals(typed);
-
-    /// <inheritdoc/>
-    public bool IntervalEquals([NotNullWhen(true)] IInterval<T>? other) => IntervalEquals<IIntervalModel<T>>(other);
-
-    /// <inheritdoc cref="IntervalEquals(IInterval{T})"/>
-    /// <typeparam name="TOther">Type of the interval to compare.</typeparam>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IntervalEquals<TOther>([NotNullWhen(true)] in TOther? other) where TOther : IIntervalModel<T> =>
-        IsThis(other) ||
-        (other is not IIntervalOperations<T> operations || m_Comparer.Equals(operations.Comparer)) &&
-        IntervalEngine.IntervalsEqual(this, other, m_Comparer);
-
-    /// <inheritdoc/>
-    public bool Equals([NotNullWhen(true)] Interval<T>? other) => IntervalEquals(other);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => IntervalEngine.GetIntervalHashCode(this, m_Comparer);
-
-    /// <summary>
-    /// Determines whether the specified intervals are equal.
-    /// </summary>
-    /// <param name="x">The first interval.</param>
-    /// <param name="y">The second interval.</param>
-    /// <returns><see langword="true"/> if the specified intervals are equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator ==(Interval<T>? x, IInterval<T>? y) => EqualityOperator(x, y);
-
-    /// <summary>
-    /// Determines whether the specified intervals are not equal.
-    /// </summary>
-    /// <param name="x">The first interval.</param>
-    /// <param name="y">The second interval.</param>
-    /// <returns><see langword="true"/> if the specified intervals are not equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator !=(Interval<T>? x, IInterval<T>? y) => !EqualityOperator(x, y);
-
-    static bool EqualityOperator(Interval<T>? x, IInterval<T>? y) =>
-        ReferenceEquals(x, y) ||
-        x is not null && x.IntervalEquals(y);
+    #region Formatting
 
     /// <inheritdoc/>
     public override string ToString() => IntervalEngine.ToString<Interval<T>, T>(this);
@@ -278,19 +238,6 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
 
     // Minify unused record method.
     bool PrintMembers(StringBuilder _) => false;
-
-    #region IConstructibleInterval
-
-#if TFF_STATIC_INTERFACE
-
-    static Interval<T> IEmptiable<Interval<T>>.Empty => Empty;
-
-    static Interval<T> IConstructibleInterval<T, Interval<T>>.Infinite => Infinite;
-
-    static Interval<T> IConstructibleInterval<T, Interval<T>>.Create(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T>? comparer) =>
-        new(from, to, comparer);
-
-#endif
 
     #endregion
 

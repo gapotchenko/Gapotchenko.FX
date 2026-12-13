@@ -11,6 +11,8 @@ namespace Gapotchenko.FX.Math.Intervals;
 
 partial struct ValueInterval<T>
 {
+    IComparer<T> IIntervalSet<T>.Comparer => Comparer<T>.Default;
+
     /// <inheritdoc/>
     public int CompareTo(T? value) => IntervalEngine.CompareTo(this, value, Comparer<T>.Default);
 

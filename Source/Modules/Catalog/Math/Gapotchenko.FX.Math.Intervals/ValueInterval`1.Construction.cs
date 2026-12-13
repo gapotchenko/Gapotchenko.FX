@@ -6,6 +6,7 @@
 // Year of introduction: 2025
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using System.Runtime.CompilerServices;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
@@ -58,4 +59,33 @@ partial struct ValueInterval<T>
         From = model.From;
         To = model.To;
     }
+
+#if TFF_STATIC_INTERFACE
+
+    static ValueInterval<T> IEmptiable<ValueInterval<T>>.Empty => Empty;
+
+    static ValueInterval<T> IConstructibleInterval<T, ValueInterval<T>>.Infinite => Infinite;
+
+    static ValueInterval<T> IConstructibleInterval<T, ValueInterval<T>>.Create(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T>? comparer)
+    {
+        ValidateComparer(comparer);
+
+        return new(from, to);
+    }
+
+    static void ValidateComparer(
+        IComparer<T>? comparer,
+        [CallerArgumentExpression(nameof(comparer))] string? paramName = null)
+    {
+        if (FX.Empty.Nullify(comparer) is not null)
+        {
+            throw new ArgumentException(
+                string.Format(
+                    "The specified comparer is not compatible with the comparer used by {0}.",
+                    typeof(ValueInterval<T>)),
+                paramName);
+        }
+    }
+
+#endif
 }

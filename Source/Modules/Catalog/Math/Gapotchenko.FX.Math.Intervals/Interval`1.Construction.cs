@@ -85,4 +85,15 @@ partial record Interval<T>
 
         Comparer = comparer;
     }
+
+#if TFF_STATIC_INTERFACE
+
+    static Interval<T> IEmptiable<Interval<T>>.Empty => Empty;
+
+    static Interval<T> IConstructibleInterval<T, Interval<T>>.Infinite => Infinite;
+
+    static Interval<T> IConstructibleInterval<T, Interval<T>>.Create(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T>? comparer) =>
+        new(from, to, comparer);
+
+#endif
 }

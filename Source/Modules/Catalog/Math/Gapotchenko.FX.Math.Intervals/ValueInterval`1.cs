@@ -35,8 +35,6 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
 
     IIntervalBoundary IIntervalModel.To => To;
 
-    IComparer<T> IIntervalSet<T>.Comparer => Comparer<T>.Default;
-
     /// <inheritdoc/>
     public bool IsBounded => IntervalEngine.IsBounded<ValueInterval<T>, T>(this);
 
@@ -230,59 +228,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
             nameof(other));
     }
 
-    /// <inheritdoc/>
-    public bool IntervalEquals([NotNullWhen(true)] IInterval? other) =>
-        other is IInterval<T> typed &&
-        IntervalEquals(typed);
-
-    /// <inheritdoc/>
-    public bool IntervalEquals([NotNullWhen(true)] IInterval<T>? other) => IntervalEquals<IIntervalModel<T>>(other);
-
-    /// <inheritdoc cref="IntervalEquals(IInterval{T})"/>
-    /// <typeparam name="TOther">Type of the interval to compare.</typeparam>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool IntervalEquals<TOther>([NotNullWhen(true)] in TOther? other) where TOther : IIntervalModel<T>
-    {
-        var comparer = Comparer<T>.Default;
-        return
-            (other is not IIntervalOperations<T> operations || comparer.Equals(operations.Comparer)) &&
-            IntervalEngine.IntervalsEqual(this, other, comparer);
-    }
-
-    /// <summary>
-    /// Determines whether the specified intervals are equal.
-    /// </summary>
-    /// <param name="x">The first interval.</param>
-    /// <param name="y">The second interval.</param>
-    /// <returns><see langword="true"/> if the specified intervals are equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator ==(in ValueInterval<T> x, IInterval<T>? y) => x.IntervalEquals(y);
-
-    /// <summary>
-    /// Determines whether the specified intervals are not equal.
-    /// </summary>
-    /// <param name="x">The first interval.</param>
-    /// <param name="y">The second interval.</param>
-    /// <returns><see langword="true"/> if the specified intervals are not equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator !=(in ValueInterval<T> x, IInterval<T>? y) => !x.IntervalEquals(y);
-
-    /// <inheritdoc cref="operator ==(in ValueInterval{T}, IInterval{T}?)"/>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool operator ==(in ValueInterval<T> x, Interval<T>? y) => x.IntervalEquals(y);
-
-    /// <inheritdoc cref="operator !=(in ValueInterval{T}, IInterval{T}?)"/>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool operator !=(in ValueInterval<T> x, Interval<T>? y) => !x.IntervalEquals(y);
-
-    /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj) =>
-        obj is ValueInterval<T> other &&
-        Equals(other);
-
-    /// <inheritdoc/>
-    public bool Equals(ValueInterval<T> other) => IntervalEngine.IntervalsEqual(this, other, Comparer<T>.Default);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => IntervalEngine.GetIntervalHashCode(this, (IEqualityComparer<T>?)null);
+    #region Formatting
 
     /// <inheritdoc/>
     public override string ToString() => IntervalEngine.ToString<ValueInterval<T>, T>(this);
@@ -293,37 +239,6 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider) =>
         IntervalEngine.ToString<ValueInterval<T>, T>(this, format, formatProvider);
-
-    #region IConstructibleInterval
-
-#if TFF_STATIC_INTERFACE
-
-    static ValueInterval<T> IEmptiable<ValueInterval<T>>.Empty => Empty;
-
-    static ValueInterval<T> IConstructibleInterval<T, ValueInterval<T>>.Infinite => Infinite;
-
-    static ValueInterval<T> IConstructibleInterval<T, ValueInterval<T>>.Create(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T>? comparer)
-    {
-        ValidateComparer(comparer);
-
-        return new(from, to);
-    }
-
-    static void ValidateComparer(
-        IComparer<T>? comparer,
-        [CallerArgumentExpression(nameof(comparer))] string? paramName = null)
-    {
-        if (FX.Empty.Nullify(comparer) is not null)
-        {
-            throw new ArgumentException(
-                string.Format(
-                    "The specified comparer is not compatible with the comparer used by {0}.",
-                    typeof(ValueInterval<T>)),
-                paramName);
-        }
-    }
-
-#endif
 
     #endregion
 
