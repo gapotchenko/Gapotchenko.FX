@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Properties;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
@@ -39,8 +40,8 @@ partial class MultiInterval
     /// <exception cref="FormatException"><paramref name="input"/> has an invalid format.</exception>
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
     public static MultiInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null, IComparer<T>? comparer = null) =>
-        Create<T, Interval<T>>(
-            MultiIntervalParser.Parse(input, provider, comparer));
+        TryParseCore(input, provider, comparer) ??
+        throw new FormatException(Resources.MultiIntervalHasInvalidFormat);
 
     // ------------------------------------------------------------------------
 
@@ -82,12 +83,32 @@ partial class MultiInterval
     /// </returns>
     /// <exception cref="ArgumentException"><paramref name="provider"/> does not provide culture information.</exception>
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
-    public static MultiInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null, IComparer<T>? comparer = null)
+    public static MultiInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null, IComparer<T>? comparer = null) =>
+        TryParseCore(input, provider, comparer);
+
+    // ------------------------------------------------------------------------
+
+    static MultiInterval<T>? TryParseCore<T>(ReadOnlySpan<char> input, IFormatProvider? provider, IComparer<T>? comparer)
     {
-        var intervals = MultiIntervalParser.TryParse(input, provider, comparer);
-        return
-            intervals is null ?
-                null :
-                Create<T, Interval<T>>(intervals);
+        if (CanUseValueBackend(comparer))
+        {
+            var intervals = MultiIntervalParser.TryParse(
+                input,
+                provider,
+                static (input, out result, provider, comparer) => ValueInterval.TryParse(input, out result, provider),
+                static comparer => ValueInterval.Infinite<T>(),
+                comparer);
+            return intervals is null ? null : Create<T, ValueInterval<T>>(intervals);
+        }
+        else
+        {
+            var intervals = MultiIntervalParser.TryParse(
+                input,
+                provider,
+                Interval.TryParse,
+                Interval.Infinite,
+                comparer);
+            return intervals is null ? null : Create<T, Interval<T>>(intervals);
+        }
     }
 }

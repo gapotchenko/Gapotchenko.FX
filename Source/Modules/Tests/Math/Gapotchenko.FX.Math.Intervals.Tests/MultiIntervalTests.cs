@@ -462,6 +462,7 @@ public sealed class MultiIntervalTests
         Assert.IsTrue(MultiInterval.Parse<int>(" [0,2]  ∪  [4,6] ").SetEquals(expected));
         Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString()).SetEquals(expected));
         Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString("U", null)).SetEquals(expected));
+        Assert.IsInstanceOfType<ValueInterval<int>>(MultiInterval.Parse<int>("[0,2]").Components.Single());
 
         Assert.IsTrue(MultiInterval.Parse<int>("{}").IsEmpty);
         Assert.IsTrue(MultiInterval.Parse<int>("∅").IsEmpty);
@@ -496,6 +497,7 @@ public sealed class MultiIntervalTests
         var multiInterval = MultiInterval.Parse<string>("[a,c] | [e,g]", comparer: comparer);
 
         Assert.AreSame(comparer, multiInterval.Comparer);
+        Assert.IsInstanceOfType<Interval<string>>(multiInterval.Components.First());
         Assert.IsTrue(multiInterval.Contains("B"));
         Assert.IsFalse(multiInterval.Contains("d"));
     }

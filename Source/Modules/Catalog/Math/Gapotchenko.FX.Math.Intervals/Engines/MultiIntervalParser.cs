@@ -5,52 +5,59 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
-using Gapotchenko.FX.Math.Intervals.Properties;
-
 namespace Gapotchenko.FX.Math.Intervals.Engines;
 
 static class MultiIntervalParser
 {
-    public static IReadOnlyList<Interval<T>> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider, IComparer<T>? comparer) =>
-        ParseCore(input, provider, comparer, true) ??
-        throw new FormatException(Resources.MultiIntervalHasInvalidFormat);
+    public delegate bool ComponentParser<TValue, TInterval>(
+        ReadOnlySpan<char> input,
+        [NotNullWhen(true)] out TInterval? result,
+        IFormatProvider? provider,
+        IComparer<TValue>? comparer)
+        where TInterval : IInterval<TValue>;
 
-    public static IReadOnlyList<Interval<T>>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider, IComparer<T>? comparer) =>
-        ParseCore(input, provider, comparer, false);
+    public delegate TInterval ComponentFactory<TValue, out TInterval>(IComparer<TValue>? comparer)
+        where TInterval : IInterval<TValue>;
 
-    static IReadOnlyList<Interval<T>>? ParseCore<T>(ReadOnlySpan<char> input, IFormatProvider? provider, IComparer<T>? comparer, bool throwOnError)
+    public static IReadOnlyList<TInterval>? TryParse<TValue, TInterval>(
+        ReadOnlySpan<char> input,
+        IFormatProvider? provider,
+        ComponentParser<TValue, TInterval> componentParser,
+        ComponentFactory<TValue, TInterval> infiniteComponentFactory,
+        IComparer<TValue>? comparer)
+        where TInterval : IInterval<TValue>
     {
         input = input.Trim();
         if (input.IsEmpty)
-            return InvalidFormat<T>(throwOnError);
+            return null;
 
-        var intervals = new List<Interval<T>>();
+        var intervals = new List<TInterval>();
         for (; ; )
         {
-            int separatorIndex = FindUnionSeparator(input, provider, comparer, out var interval);
+            int separatorIndex = FindUnionSeparator(
+                input,
+                provider,
+                componentParser,
+                infiniteComponentFactory,
+                comparer,
+                out var interval);
             if (separatorIndex != -1)
             {
                 intervals.Add(interval!);
                 input = input[(separatorIndex + 1)..];
                 if (input.Trim().IsEmpty)
-                    return InvalidFormat<T>(throwOnError);
+                    return null;
                 continue;
             }
 
             input = input.Trim();
             if (IsInfinity(input))
             {
-                interval = Interval.Infinite(comparer);
+                interval = infiniteComponentFactory(comparer);
             }
-            else if (throwOnError)
+            else if (!componentParser(input, out interval, provider, comparer))
             {
-                interval = Interval.Parse(input, provider, comparer);
-            }
-            else
-            {
-                interval = Interval.TryParse(input, provider, comparer);
-                if (interval is null)
-                    return null;
+                return null;
             }
             intervals.Add(interval);
             break;
@@ -59,16 +66,14 @@ static class MultiIntervalParser
         return intervals;
     }
 
-    static IReadOnlyList<Interval<T>>? InvalidFormat<T>(bool throwOnError) =>
-        throwOnError
-            ? throw new FormatException(Resources.MultiIntervalHasInvalidFormat)
-            : null;
-
-    static int FindUnionSeparator<T>(
+    static int FindUnionSeparator<TValue, TInterval>(
         ReadOnlySpan<char> input,
         IFormatProvider? provider,
-        IComparer<T>? comparer,
-        out Interval<T>? interval)
+        ComponentParser<TValue, TInterval> componentParser,
+        ComponentFactory<TValue, TInterval> infiniteComponentFactory,
+        IComparer<TValue>? comparer,
+        [NotNullWhen(true)] out TInterval? interval)
+        where TInterval : IInterval<TValue>
     {
         for (int i = 0; i < input.Length; ++i)
         {
@@ -79,18 +84,19 @@ static class MultiIntervalParser
             if (token.IsEmpty)
                 continue;
 
-            interval = IsInfinity(token) ?
-                Interval.Infinite(comparer) :
-                Interval.TryParse(token, provider, comparer);
-            if (interval is not null)
+            if (IsInfinity(token))
+            {
+                interval = infiniteComponentFactory(comparer);
+                return i;
+            }
+            if (componentParser(token, out interval!, provider, comparer))
                 return i;
         }
 
-        interval = null;
+        interval = default;
         return -1;
     }
 
     static bool IsInfinity(ReadOnlySpan<char> input) =>
-        input is "∞" ||
-        input.Equals("inf", StringComparison.OrdinalIgnoreCase);
+        input is "∞" || input.Equals("inf", StringComparison.OrdinalIgnoreCase);
 }
