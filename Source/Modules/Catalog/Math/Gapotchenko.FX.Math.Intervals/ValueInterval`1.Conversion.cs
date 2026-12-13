@@ -16,20 +16,28 @@ namespace Gapotchenko.FX.Math.Intervals;
 #if TFF_JSON
 [JsonConverter(typeof(ValueIntervalJsonConverterFactory))]
 #endif
-partial struct ValueInterval<T>
+partial struct ValueInterval<T> : IIntervalTypeConvertible
 {
     /// <summary>
     /// Converts a specified <see cref="Interval{T}"/> instance to <see cref="ValueInterval{T}"/>.
     /// </summary>
     /// <param name="interval">The <see cref="Interval{T}"/> instance to convert.</param>
+    /// <exception cref="ArgumentException"><paramref name="interval"/> uses a comparer incompatible with <see cref="Comparer{T}.Default"/>.</exception>
     public static implicit operator ValueInterval<T>(Interval<T> interval) =>
-        interval is null ?
-            default :
-            new(interval.From, interval.To);
+        interval?.ConvertToValueInterval() ?? default;
 
     /// <summary>
     /// Converts a specified <see cref="ValueInterval{T}"/> instance to <see cref="Interval{T}"/>.
     /// </summary>
     /// <param name="interval">The <see cref="ValueInterval{T}"/> instance to convert.</param>
-    public static implicit operator Interval<T>(ValueInterval<T> interval) => new(interval.From, interval.To);
+    public static implicit operator Interval<T>(ValueInterval<T> interval) =>
+        new(interval.From, interval.To);
+
+    readonly object IIntervalTypeConvertible.ConvertTo(Type destinationType)
+    {
+        if (destinationType == typeof(Interval<T>))
+            return new Interval<T>(From, To);
+        else
+            throw new NotSupportedException();
+    }
 }

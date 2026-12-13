@@ -26,6 +26,10 @@ using Gapotchenko.FX.IO.Vfs;
 using System.Runtime.CompilerServices;
 #endregion
 
+#if TFF_JSON
+using System.Text.Json;
+#endif
+
 #nullable enable
 
 namespace Gapotchenko.FX.Harness.Console;
@@ -36,8 +40,31 @@ class Program
 {
     static void Main(string[] args)
     {
+#if TFF_JSON
+        RunJson();
+        return;
+#endif
+
         Run(args);
     }
+
+#if TFF_JSON
+
+    static void RunJson()
+    {
+        var multiInterval = MultiInterval.Create(
+            ValueInterval.Inclusive(10.5f, 20.3f),
+            ValueInterval.Inclusive(30.5f, 40.3f));
+
+        string s = JsonSerializer.Serialize(multiInterval);
+
+        var d = JsonSerializer.Deserialize<MultiInterval<float>>(s);
+
+        Console.WriteLine(s);
+    }
+
+#endif
+
 
     static void Main2()
     {

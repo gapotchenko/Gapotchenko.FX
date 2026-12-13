@@ -1,4 +1,4 @@
-﻿// Gapotchenko.FX
+// Gapotchenko.FX
 //
 // Copyright © Gapotchenko and Contributors
 //
@@ -7,7 +7,7 @@
 
 namespace Gapotchenko.FX.Math.Intervals;
 
-interface ICloneableInterval
+interface IIntervalTypeConvertible
 {
-    IInterval CloneInterval();
+    object ConvertTo(Type destinationType);
 }

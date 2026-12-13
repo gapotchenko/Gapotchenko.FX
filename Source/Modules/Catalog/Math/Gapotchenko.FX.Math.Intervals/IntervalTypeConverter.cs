@@ -19,7 +19,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <summary>
 /// Provides a type converter to convert <see cref="Interval{T}"/> objects to and from other representations.
 /// </summary>
-public class IntervalTypeConverter() : IntervalTypeConverterBase(typeof(Interval<>))
+public class IntervalTypeConverter() : IntervalTypeConverterBase(typeof(Interval<>), typeof(ValueInterval<>))
 {
     private protected sealed override object Parse(Type specializingType, string s, IFormatProvider? provider)
     {
@@ -53,7 +53,7 @@ public class IntervalTypeConverter() : IntervalTypeConverterBase(typeof(Interval
 /// <summary>
 /// Provides a type converter to convert <see cref="ValueInterval{T}"/> objects to and from other representations.
 /// </summary>
-public class ValueIntervalTypeConverter() : IntervalTypeConverterBase(typeof(ValueInterval<>))
+public class ValueIntervalTypeConverter() : IntervalTypeConverterBase(typeof(ValueInterval<>), typeof(Interval<>))
 {
     private protected sealed override object Parse(Type specializingType, string s, IFormatProvider? provider)
     {
@@ -90,9 +90,10 @@ public class ValueIntervalTypeConverter() : IntervalTypeConverterBase(typeof(Val
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class IntervalTypeConverterBase : TypeConverter
 {
-    private protected IntervalTypeConverterBase(Type intervalType)
+    private protected IntervalTypeConverterBase(Type intervalType, Type convertibleIntervalType)
     {
         m_IntervalType = intervalType;
+        m_ConvertibleIntervalType = convertibleIntervalType;
     }
 
     /// <inheritdoc/>
@@ -100,17 +101,21 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     {
         return
             sourceType == typeof(string) ||
-            IsCompatibleType(sourceType) ||
+            IsConvertibleType(sourceType) && IsSpecializationCompatible(context, sourceType) ||
             base.CanConvertFrom(context, sourceType);
     }
 
     /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
-        if (value is ICloneableInterval interval)
+        if (value is IIntervalTypeConvertible interval)
         {
-            if (IsCompatibleType(interval.GetType()))
-                return interval.CloneInterval();
+            var sourceType = interval.GetType();
+            if (IsConvertibleType(sourceType) && IsSpecializationCompatible(context, sourceType))
+            {
+                var destinationType = m_IntervalType.MakeGenericType(sourceType.GetGenericArguments()[0]);
+                return interval.ConvertTo(destinationType);
+            }
         }
 
         return
@@ -127,7 +132,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         if (destinationType is not null)
         {
             if (destinationType == typeof(InstanceDescriptor) ||
-                IsCompatibleType(destinationType))
+                IsConvertibleType(destinationType) && IsSpecializationCompatible(context, destinationType))
             {
                 return true;
             }
@@ -141,8 +146,13 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     {
         if (value is IInterval interval)
         {
-            if (IsCompatibleType(destinationType) && IsCompatibleType(interval.GetType()))
-                return ((ICloneableInterval)interval).CloneInterval();
+            if (value is IIntervalTypeConvertible convertibleInterval &&
+                IsCompatibleType(interval.GetType()) &&
+                IsConvertibleType(destinationType) &&
+                HaveSameSpecialization(interval.GetType(), destinationType))
+            {
+                return convertibleInterval.ConvertTo(destinationType);
+            }
 
             if (destinationType == typeof(InstanceDescriptor))
             {
@@ -214,8 +224,25 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         return type.IsGenericType && type.GetGenericTypeDefinition() == m_IntervalType;
     }
 
+    bool IsConvertibleType(Type type)
+    {
+        return type.IsGenericType && type.GetGenericTypeDefinition() == m_ConvertibleIntervalType;
+    }
+
+    bool IsSpecializationCompatible(ITypeDescriptorContext? context, Type type)
+    {
+        var specializingType = TryGetSpecializingType(context);
+        return specializingType is null || specializingType == type.GetGenericArguments()[0];
+    }
+
+    static bool HaveSameSpecialization(Type x, Type y) =>
+        x.GetGenericArguments()[0] == y.GetGenericArguments()[0];
+
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     readonly Type m_IntervalType;
+
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    readonly Type m_ConvertibleIntervalType;
 
     private protected abstract object Parse(Type specializingType, string s, IFormatProvider? provider);
 

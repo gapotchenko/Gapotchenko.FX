@@ -9,7 +9,7 @@ using Gapotchenko.FX.Math.Intervals.Engines;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
-partial struct ValueInterval<T> : ICloneableInterval
+partial struct ValueInterval<T>
 {
     /// <summary>
     /// Initializes a new <see cref="ValueInterval{T}"/> instance with the specified inclusive left and exclusive right bounds:
@@ -58,6 +58,4 @@ partial struct ValueInterval<T> : ICloneableInterval
         From = model.From;
         To = model.To;
     }
-
-    IInterval ICloneableInterval.CloneInterval() => this;
 }

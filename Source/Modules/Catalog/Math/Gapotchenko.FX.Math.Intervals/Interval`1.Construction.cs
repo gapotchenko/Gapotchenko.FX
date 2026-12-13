@@ -9,7 +9,7 @@ using Gapotchenko.FX.Math.Intervals.Engines;
 
 namespace Gapotchenko.FX.Math.Intervals;
 
-partial record Interval<T> : ICloneableInterval
+partial record Interval<T>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="Interval{T}"/> class with the specified inclusive left and exclusive right bounds:
@@ -85,6 +85,4 @@ partial record Interval<T> : ICloneableInterval
 
         Comparer = comparer;
     }
-
-    IInterval ICloneableInterval.CloneInterval() => this with { };
 }

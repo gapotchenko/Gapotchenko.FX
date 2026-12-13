@@ -16,6 +16,19 @@ namespace Gapotchenko.FX.Math.Intervals;
 #if TFF_JSON
 [JsonConverter(typeof(IntervalJsonConverterFactory))]
 #endif
-partial record Interval<T>
+partial record Interval<T> : IIntervalTypeConvertible
 {
+    object IIntervalTypeConvertible.ConvertTo(Type destinationType)
+    {
+        if (destinationType == typeof(ValueInterval<T>))
+            return ConvertToValueInterval();
+        else
+            throw new NotSupportedException();
+    }
+
+    internal ValueInterval<T> ConvertToValueInterval()
+    {
+        Engines.IntervalEngine.ValidateComparerCompatibility(this, Comparer<T>.Default, null);
+        return new(From, To);
+    }
 }
