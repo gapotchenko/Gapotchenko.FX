@@ -118,6 +118,24 @@ public static class ExceptionPolyfills
 #endif
         }
 
+        /// <inheritdoc cref="ThrowIfNull(object?, string?)"/>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public static void ThrowIfNull<T>(
+            [NotNull] in T argument,
+            [CallerArgumentExpression(nameof(argument))] string? paramName = null)
+        {
+            // This method overload eliminates boxing of value types at the call boundary.
+            // On newer .NET runtimes, this is solved by treating the stock ArgumentNullException.ThrowIfNull
+            // as a tier 0 intrinsic.
+
+#if NET6_0_OR_GREATER
+            ArgumentNullException.ThrowIfNull(argument, paramName);
+#else
+            if (argument is null)
+                throw new ArgumentNullException(paramName);
+#endif
+        }
+
         /// <summary>
         /// Throws an <see cref="ArgumentNullException"/> if <paramref name="argument"/> is <see langword="null"/>.
         /// </summary>
