@@ -188,7 +188,7 @@ public readonly struct IntervalBoundary<T> : IIntervalBoundary, IEquatable<Inter
     /// otherwise, <see langword="false"/>.
     /// </returns>
     public bool Equals(in IntervalBoundary<T> other, IEqualityComparer<T>? comparer) =>
-        EqualsCore(other, new LazyEqualityComparer<T>(comparer));
+        EqualsCore(other, comparer ?? EqualityComparer<T>.Default);
 
     /// <inheritdoc cref="Equals(in IntervalBoundary{T}, IEqualityComparer{T}?)"/>
     public bool Equals(in IntervalBoundary<T> other, IComparer<T>? comparer) =>

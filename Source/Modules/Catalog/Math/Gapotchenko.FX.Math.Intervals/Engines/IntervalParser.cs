@@ -5,12 +5,11 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2025
 
-using Gapotchenko.FX.Math.Intervals.Engines;
 using Gapotchenko.FX.Math.Intervals.Properties;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
-namespace Gapotchenko.FX.Math.Intervals;
+namespace Gapotchenko.FX.Math.Intervals.Engines;
 
 static class IntervalParser
 {
@@ -26,12 +25,7 @@ static class IntervalParser
         var type = typeof(T);
         var typeConverter = TypeDescriptor.GetConverter(type);
         if (!typeConverter.CanConvertFrom(typeof(string)))
-        {
-            throw new NotSupportedException(
-                string.Format(
-                    "Type '{0}' does not support conversion from string.",
-                    type));
-        }
+            throw new NotSupportedException(string.Format(Resources.TypeXDoesNotSupportConversionFromString, type));
 
         if (ParseModel<T>(input, typeConverter, GetCultureInfo(provider), throwOnError) is { } model)
         {
@@ -114,7 +108,13 @@ static class IntervalParser
         }
     }
 
-    static IntervalModel<T>? ParseIntervalForm<T>(char lbt, ref ReadOnlySpan<char> token, char rbt, TypeConverter typeConverter, CultureInfo? culture, bool throwOnError)
+    static IntervalModel<T>? ParseIntervalForm<T>(
+        char lbt,
+        ref ReadOnlySpan<char> token,
+        char rbt,
+        TypeConverter typeConverter,
+        CultureInfo? culture,
+        bool throwOnError)
     {
         // Trim the token to reduce the total number of characters to work on.
         token = token.Trim();

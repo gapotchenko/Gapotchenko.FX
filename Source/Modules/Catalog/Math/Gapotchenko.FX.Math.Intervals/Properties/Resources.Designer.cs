@@ -88,6 +88,15 @@ namespace Gapotchenko.FX.Math.Intervals.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Type &apos;{0}&apos; does not support conversion from string..
+        /// </summary>
+        internal static string TypeXDoesNotSupportConversionFromString {
+            get {
+                return ResourceManager.GetString("TypeXDoesNotSupportConversionFromString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unsupported interval boundary kind combination..
         /// </summary>
         internal static string UnsupportedBoundaryKindCombination {

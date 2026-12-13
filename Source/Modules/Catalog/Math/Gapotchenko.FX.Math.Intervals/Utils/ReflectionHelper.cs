@@ -15,7 +15,7 @@ static class ReflectionHelper
     public static MethodInfo MethodOf<T>(Expression<Func<T>> expression) => ((MethodCallExpression)expression.Body).Method;
 }
 
-readonly struct MethodOf<TFunc> where TFunc : Delegate
+readonly ref struct MethodOf<TFunc> where TFunc : Delegate
 {
     MethodOf(TFunc func)
     {
