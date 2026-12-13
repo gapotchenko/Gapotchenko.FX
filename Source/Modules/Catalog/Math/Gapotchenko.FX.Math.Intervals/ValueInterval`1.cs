@@ -282,7 +282,7 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     public bool Equals(ValueInterval<T> other) => IntervalEngine.IntervalsEqual(this, other, Comparer<T>.Default);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => IntervalEngine.GetIntervalHashCode<ValueInterval<T>, T>(this, (IEqualityComparer<T>?)null);
+    public override int GetHashCode() => IntervalEngine.GetIntervalHashCode(this, (IEqualityComparer<T>?)null);
 
     /// <inheritdoc/>
     public override string ToString() => IntervalEngine.ToString<ValueInterval<T>, T>(this);
