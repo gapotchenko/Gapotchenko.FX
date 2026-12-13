@@ -16,7 +16,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
-public abstract class MultiInterval<T> : IMultiInterval<T>
+public abstract partial class MultiInterval<T> : IMultiInterval<T>
 {
     private protected MultiInterval()
     {
