@@ -21,8 +21,8 @@ partial class MultiInterval<TValue, TComponent>
             ComponentCost = componentCost;
 
             var comparer = Comparer<TValue>.Default;
-            m_DefaultEmpty = new([], comparer, this);
-            m_DefaultInfinite = new(
+            m_DefaultEmpty = new Dense([], comparer, this);
+            m_DefaultInfinite = new Dense(
                 [ConstructComponent(IntervalBoundary<TValue>.NegativeInfinity, IntervalBoundary<TValue>.PositiveInfinity, comparer)],
                 comparer,
                 this);
@@ -30,37 +30,31 @@ partial class MultiInterval<TValue, TComponent>
 
         readonly MultiIntervalEngine.ComponentConstructor<TValue, TComponent> m_Constructor;
 
-        readonly Dense m_DefaultEmpty;
+        readonly MultiInterval<TValue> m_DefaultEmpty;
 
-        readonly Dense m_DefaultInfinite;
+        readonly MultiInterval<TValue> m_DefaultInfinite;
 
         public int ComponentCost { get; }
 
         public TComponent ConstructComponent(IntervalBoundary<TValue> from, IntervalBoundary<TValue> to, IComparer<TValue>? comparer) =>
             m_Constructor(from, to, comparer);
 
-        public Dense Empty(IComparer<TValue>? comparer)
+        public MultiInterval<TValue> Empty(IComparer<TValue>? comparer = null)
         {
             return FX.Empty.Nullify(comparer) is null
                 ? m_DefaultEmpty
-                : new([], comparer!, this);
+                : new Dense([], comparer!, this);
         }
 
-        public Dense Infinite(IComparer<TValue>? comparer)
+        public MultiInterval<TValue> Infinite(IComparer<TValue>? comparer = null)
         {
             return FX.Empty.Nullify(comparer) is null
                 ? m_DefaultInfinite
-                : new(
+                : new Dense(
                     [ConstructComponent(IntervalBoundary<TValue>.NegativeInfinity, IntervalBoundary<TValue>.PositiveInfinity, comparer!)],
                     comparer!,
                     this);
         }
-
-        MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.Empty(IComparer<TValue>? comparer) =>
-            Empty(comparer);
-
-        MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.Infinite(IComparer<TValue>? comparer) =>
-            Infinite(comparer);
 
         MultiInterval<TValue> MultiIntervalEngine.IBackend<TValue, TComponent>.CreateRepresentation(
             IReadOnlyList<TComponent> components,

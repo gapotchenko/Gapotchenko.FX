@@ -17,9 +17,7 @@ partial class MultiInterval
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Empty<T>()
     {
-        return MultiInterval<T, ValueInterval<T>>.Dense.Empty(
-            null,
-            Backends.Value<T>.Instance);
+        return Backends.Value<T>.Instance.Empty();
     }
 
     /// <summary>
@@ -32,12 +30,8 @@ partial class MultiInterval
     public static MultiInterval<T> Empty<T>(IComparer<T>? comparer = null)
     {
         return CanUseValueBackend(comparer)
-            ? MultiInterval<T, ValueInterval<T>>.Dense.Empty(
-                comparer,
-                Backends.Value<T>.Instance)
-            : MultiInterval<T, Interval<T>>.Dense.Empty(
-                comparer,
-                Backends.Reference<T>.Instance);
+            ? Backends.Value<T>.Instance.Empty(comparer)
+            : Backends.Reference<T>.Instance.Empty(comparer);
     }
 
     /// <summary>
@@ -46,9 +40,7 @@ partial class MultiInterval
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     public static MultiInterval<T> Infinite<T>()
     {
-        return MultiInterval<T, ValueInterval<T>>.Dense.Infinite(
-            null,
-            Backends.Value<T>.Instance);
+        return Backends.Value<T>.Instance.Infinite();
     }
 
     /// <summary>
@@ -61,12 +53,8 @@ partial class MultiInterval
     public static MultiInterval<T> Infinite<T>(IComparer<T>? comparer = null)
     {
         return CanUseValueBackend(comparer)
-            ? MultiInterval<T, ValueInterval<T>>.Dense.Infinite(
-                comparer,
-                Backends.Value<T>.Instance)
-            : MultiInterval<T, Interval<T>>.Dense.Infinite(
-                comparer,
-                Backends.Reference<T>.Instance);
+            ? Backends.Value<T>.Instance.Infinite(comparer)
+            : Backends.Reference<T>.Instance.Infinite(comparer);
     }
 
     /// <summary>

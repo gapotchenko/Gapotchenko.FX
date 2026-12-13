@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace Gapotchenko.FX.Math.Intervals;
@@ -21,6 +22,9 @@ partial class MultiInterval<TValue, TComponent>
             IComparer<TValue> comparer,
             Backend backend)
         {
+            Debug.Assert(components.Count != 0);
+            Debug.Assert(!(components is [var single] && IntervalEngine.IsInfinite<TComponent, TValue>(single)));
+
             var values = new List<TValue>(degenerateCount);
             var ranges = new List<TComponent>(rangeCount);
 

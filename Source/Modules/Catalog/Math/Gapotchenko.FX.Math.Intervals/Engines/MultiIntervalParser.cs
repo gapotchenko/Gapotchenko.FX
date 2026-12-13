@@ -22,7 +22,7 @@ static class MultiIntervalParser
     public static IReadOnlyList<TInterval>? TryParse<TValue, TInterval>(
         ReadOnlySpan<char> input,
         IFormatProvider? provider,
-        ComponentParser<TValue, TInterval> componentParser,
+        ComponentParser<TValue, TInterval> tryParseComponent,
         ComponentFactory<TValue, TInterval> infiniteComponentFactory,
         IComparer<TValue>? comparer)
         where TInterval : IInterval<TValue>
@@ -37,7 +37,7 @@ static class MultiIntervalParser
             int separatorIndex = FindUnionSeparator(
                 input,
                 provider,
-                componentParser,
+                tryParseComponent,
                 infiniteComponentFactory,
                 comparer,
                 out var interval);
@@ -55,7 +55,7 @@ static class MultiIntervalParser
             {
                 interval = infiniteComponentFactory(comparer);
             }
-            else if (!componentParser(input, out interval, provider, comparer))
+            else if (!tryParseComponent(input, out interval, provider, comparer))
             {
                 return null;
             }
@@ -69,7 +69,7 @@ static class MultiIntervalParser
     static int FindUnionSeparator<TValue, TInterval>(
         ReadOnlySpan<char> input,
         IFormatProvider? provider,
-        ComponentParser<TValue, TInterval> componentParser,
+        ComponentParser<TValue, TInterval> tryParseComponent,
         ComponentFactory<TValue, TInterval> infiniteComponentFactory,
         IComparer<TValue>? comparer,
         [NotNullWhen(true)] out TInterval? interval)
@@ -89,8 +89,10 @@ static class MultiIntervalParser
                 interval = infiniteComponentFactory(comparer);
                 return i;
             }
-            if (componentParser(token, out interval!, provider, comparer))
+            else if (tryParseComponent(token, out interval, provider, comparer))
+            {
                 return i;
+            }
         }
 
         interval = default;

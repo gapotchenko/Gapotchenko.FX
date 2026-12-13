@@ -11,11 +11,6 @@ namespace Gapotchenko.FX.Math.Intervals;
 
 partial class ValueInterval
 {
-    internal static ValueInterval<T> Parse<T>(string input, IFormatProvider? provider = null)
-    {
-        return Parse<T>(input.AsSpan(), provider);
-    }
-
     /// <summary>
     /// Converts the specified read-only span of characters that represents an interval to an equivalent <see cref="ValueInterval{T}"/> object.
     /// </summary>
@@ -28,6 +23,7 @@ partial class ValueInterval
     /// <exception cref="NotSupportedException"><typeparamref name="T"/> type does not support conversion from string.</exception>
     public static ValueInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null) =>
         new(IntervalParser.Parse<T>(input, provider));
+
     // ------------------------------------------------------------------------
 
     /// <summary>

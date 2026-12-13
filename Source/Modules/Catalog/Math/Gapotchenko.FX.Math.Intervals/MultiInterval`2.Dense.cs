@@ -101,12 +101,6 @@ partial class MultiInterval<TValue, TComponent>
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
             MultiIntervalEngine.ToString<TComponent, TValue>(m_Components, IsEmpty, IsInfinite, format, formatProvider);
 
-        public static Dense Empty(IComparer<TValue>? comparer, Backend backend) =>
-            backend.Empty(comparer);
-
-        public static Dense Infinite(IComparer<TValue>? comparer, Backend backend) =>
-            backend.Infinite(comparer);
-
         public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {
             return
