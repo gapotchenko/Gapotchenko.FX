@@ -7,7 +7,6 @@
 
 using Gapotchenko.FX.Math.Intervals.Engines;
 using Gapotchenko.FX.Math.Intervals.Utils;
-using Gapotchenko.FX.Numerics;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
