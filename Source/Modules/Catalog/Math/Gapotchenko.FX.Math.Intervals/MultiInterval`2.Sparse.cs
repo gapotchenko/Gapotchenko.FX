@@ -53,6 +53,8 @@ partial class MultiInterval<TValue, TComponent>
 
         readonly IReadOnlyList<TValue> m_Values;
         readonly IReadOnlyList<TComponent> m_Ranges;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         readonly Backend m_Backend;
 
         public override IComparer<TValue> Comparer { get; }

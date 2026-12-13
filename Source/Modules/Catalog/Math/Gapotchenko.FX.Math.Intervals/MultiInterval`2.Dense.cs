@@ -27,6 +27,7 @@ partial class MultiInterval<TValue, TComponent>
                 components;
         }
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         readonly Backend m_Backend;
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
