@@ -16,7 +16,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
-public abstract partial class MultiInterval<T> : IMultiInterval<T>
+public abstract partial class MultiInterval<T> : IMultiInterval<T>, IEquatable<MultiInterval<T>>
 {
     private protected MultiInterval()
     {
@@ -366,38 +366,71 @@ public abstract partial class MultiInterval<T> : IMultiInterval<T>
     #region Equality
 
     /// <inheritdoc/>
-    public bool SetEquals(IIntervalSet<T> other)
+    public bool SetEquals([NotNullWhen(true)] IIntervalSet<T>? other)
     {
-        ArgumentNullException.ThrowIfNull(other);
-
-        return SetEqualsCore(other, other.Components);
+        return
+            other is not null &&
+            SetEqualsCore(other, other.Components);
     }
 
     /// <inheritdoc cref="SetEquals(IIntervalSet{T})"/>
     /// <typeparam name="TInterval">The type of components in the specified interval set.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool SetEquals<TInterval>(IIntervalSet<T, TInterval> other)
+    public bool SetEquals<TInterval>([NotNullWhen(true)] IIntervalSet<T, TInterval>? other)
         where TInterval : IInterval<T>
     {
-        ArgumentNullException.ThrowIfNull(other);
-
-        return SetEqualsCore(other, other.Components);
+        return
+            other is not null &&
+            SetEqualsCore(other, other.Components);
     }
 
     /// <inheritdoc cref="SetEquals(IIntervalSet{T})"/>
     /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public bool SetEquals<TInterval>(in TInterval other)
+    public bool SetEquals<TInterval>([NotNullWhen(true)] in TInterval? other)
         where TInterval : IInterval<T>
     {
-        ArgumentNullException.ThrowIfNull(other);
-
-        return SetEqualsCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
+        return
+            other is not null &&
+            SetEqualsCore<TInterval, TInterval>(other, other.IsEmpty ? [] : [other]);
     }
 
     private protected abstract bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents)
         where TIntervalSet : IIntervalSet<T>
         where TInterval : IInterval<T>;
+
+    /// <inheritdoc/>
+    public sealed override bool Equals([NotNullWhen(true)] object? obj) =>
+        obj is MultiInterval<T> other &&
+        Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals([NotNullWhen(true)] MultiInterval<T>? other) =>
+        ReferenceEquals(this, other) ||
+        SetEquals(other);
+
+    /// <inheritdoc/>
+    public abstract override int GetHashCode();
+
+    /// <summary>
+    /// Determines whether the specified interval sets are equal.
+    /// </summary>
+    /// <param name="x">The first interval set.</param>
+    /// <param name="y">The second interval set.</param>
+    /// <returns><see langword="true"/> if the specified interval sets are equal; otherwise, <see langword="false"/>.</returns>
+    public static bool operator ==(MultiInterval<T>? x, IIntervalSet<T>? y) => EqualityOperator(x, y);
+
+    /// <summary>
+    /// Determines whether the specified interval sets are not equal.
+    /// </summary>
+    /// <param name="x">The first interval set.</param>
+    /// <param name="y">The second interval set.</param>
+    /// <returns><see langword="true"/> if the specified interval sets are not equal; otherwise, <see langword="false"/>.</returns>
+    public static bool operator !=(MultiInterval<T>? x, IIntervalSet<T>? y) => !EqualityOperator(x, y);
+
+    static bool EqualityOperator(MultiInterval<T>? x, IIntervalSet<T>? y) =>
+        ReferenceEquals(x, y) ||
+        x is not null && x.SetEquals(y);
 
     #endregion
 

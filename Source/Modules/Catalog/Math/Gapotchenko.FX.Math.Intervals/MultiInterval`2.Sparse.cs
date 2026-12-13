@@ -180,10 +180,6 @@ partial class MultiInterval<TValue, TComponent>
         private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
             MultiIntervalEngine.SetEquals(this, EnumerateComponents(), other, otherComponents, Comparer);
 
-        public override bool Equals(object? obj) =>
-            obj is IIntervalSet<TValue> other &&
-            SetEquals(other);
-
         public override int GetHashCode() =>
             MultiIntervalEngine.GetSetHashCode(EnumerateComponents(), Comparer);
 

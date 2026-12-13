@@ -269,6 +269,41 @@ public sealed partial class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_Equality()
+    {
+        var a = (MultiInterval<int>)CreateA(Backend.Interval);
+        var b = (MultiInterval<int>)CreateA(Backend.ValueInterval);
+        var c = MultiInterval.Create(ValueInterval.Inclusive(0, 6));
+
+        Assert.AreNotSame(a, b);
+        Assert.AreEqual(a, b);
+        Assert.IsTrue(a.Equals(b));
+        Assert.IsTrue(a == b);
+        Assert.IsFalse(a != b);
+        Assert.AreEqual(a.GetHashCode(), b.GetHashCode());
+
+        Assert.AreNotEqual(a, c);
+        Assert.IsFalse(a == c);
+        Assert.IsTrue(a != c);
+
+        MultiInterval<int>? nullMultiInterval = null;
+        Assert.IsTrue(nullMultiInterval == null);
+        Assert.IsFalse(nullMultiInterval == a);
+        Assert.IsFalse(a == null);
+    }
+
+    [TestMethod]
+    public void MultiInterval_Equality_IntervalSet()
+    {
+        var multiInterval = MultiInterval.FromValues([1]);
+        IIntervalSet<int> interval = ValueInterval.Degenerate(1);
+
+        Assert.IsTrue(multiInterval == interval);
+        Assert.IsFalse(multiInterval != interval);
+        Assert.IsFalse(multiInterval.Equals(interval));
+    }
+
+    [TestMethod]
     [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_SymmetricExcept_And_Relations(Backend backend)
     {

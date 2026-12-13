@@ -71,5 +71,5 @@ public interface IMultiInterval<T> : IIntervalSet<T>, IFormattable
     /// <summary>
     /// Determines whether the current multi-interval and the specified interval set represent the same set of values.
     /// </summary>
-    bool SetEquals(IIntervalSet<T> other);
+    bool SetEquals([NotNullWhen(true)] IIntervalSet<T>? other);
 }
