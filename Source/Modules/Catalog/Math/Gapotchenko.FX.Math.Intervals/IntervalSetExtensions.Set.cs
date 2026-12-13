@@ -28,8 +28,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TElement>
     {
         ArgumentNullException.ThrowIfNull(set);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
 
         if (intervalSet.IsInfinite)
             return;
@@ -58,8 +57,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TElement>
     {
         ArgumentNullException.ThrowIfNull(set);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
 
         if (intervalSet.IsInfinite)
             set.Clear();
@@ -89,8 +87,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TElement>
     {
         ArgumentNullException.ThrowIfNull(set);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
 
         if (intervalSet.IsInfinite)
             return true;
@@ -126,8 +123,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TElement>
     {
         ArgumentNullException.ThrowIfNull(set);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
 
         if (intervalSet.IsEmpty || set.Count == 0)
             return false;

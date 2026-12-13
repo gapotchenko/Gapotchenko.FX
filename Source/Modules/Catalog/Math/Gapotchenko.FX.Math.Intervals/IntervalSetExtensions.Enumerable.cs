@@ -59,8 +59,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TKey>
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
         ArgumentNullException.ThrowIfNull(keySelector);
 
         if (intervalSet.IsEmpty)
@@ -121,8 +120,7 @@ partial class IntervalSetExtensions
         where TIntervalSet : IIntervalSet<TKey>
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (intervalSet == null)
-            throw new ArgumentNullException(nameof(intervalSet));
+        ArgumentNullException.ThrowIfNull(intervalSet);
         ArgumentNullException.ThrowIfNull(keySelector);
 
         if (intervalSet.IsInfinite)
