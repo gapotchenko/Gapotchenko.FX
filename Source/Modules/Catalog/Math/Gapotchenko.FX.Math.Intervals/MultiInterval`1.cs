@@ -363,6 +363,8 @@ public abstract partial class MultiInterval<T> : IMultiInterval<T>
         where TIntervalSet : IIntervalSet<T>
         where TInterval : IInterval<T>;
 
+    #region Equality
+
     /// <inheritdoc/>
     public bool SetEquals(IIntervalSet<T> other)
     {
@@ -397,6 +399,10 @@ public abstract partial class MultiInterval<T> : IMultiInterval<T>
         where TIntervalSet : IIntervalSet<T>
         where TInterval : IInterval<T>;
 
+    #endregion
+
+    #region Formatting
+
     /// <inheritdoc/>
     public override string ToString() => Format(null, null);
 
@@ -407,4 +413,6 @@ public abstract partial class MultiInterval<T> : IMultiInterval<T>
     public string ToString(string? format, IFormatProvider? formatProvider) => Format(format, formatProvider);
 
     private protected abstract string Format(string? format, IFormatProvider? formatProvider);
+
+    #endregion
 }

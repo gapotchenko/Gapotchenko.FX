@@ -91,12 +91,16 @@ partial class MultiInterval<TValue, TComponent>
         private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
             MultiIntervalEngine.SetEquals(this, m_Components, other, otherComponents, Comparer);
 
+        #region Equality
+
         public override bool Equals(object? obj) =>
             obj is IIntervalSet<TValue> other &&
             SetEquals(other);
 
         public override int GetHashCode() =>
             MultiIntervalEngine.GetSetHashCode(m_Components, Comparer);
+
+        #endregion
 
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
             MultiIntervalEngine.ToString<TComponent, TValue>(m_Components, IsEmpty, IsInfinite, format, formatProvider);
