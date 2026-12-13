@@ -17,16 +17,16 @@ partial class MultiInterval<TValue, TComponent>
     {
         public static Sparse Create(
             IReadOnlyList<TComponent> components,
-            int degenerateCount,
-            int rangeCount,
+            int degenerateCountHint,
+            int rangeCountHint,
             IComparer<TValue> comparer,
             Backend backend)
         {
             Debug.Assert(components.Count != 0);
             Debug.Assert(!(components is [var single] && IntervalEngine.IsInfinite<TComponent, TValue>(single)));
 
-            var values = new List<TValue>(degenerateCount);
-            var ranges = new List<TComponent>(rangeCount);
+            var values = new List<TValue>(degenerateCountHint);
+            var ranges = new List<TComponent>(rangeCountHint);
 
             foreach (var component in components)
             {
@@ -39,11 +39,7 @@ partial class MultiInterval<TValue, TComponent>
             return new Sparse(values, ranges, comparer, backend);
         }
 
-        Sparse(
-            IReadOnlyList<TValue> values,
-            IReadOnlyList<TComponent> ranges,
-            IComparer<TValue> comparer,
-            Backend backend)
+        Sparse(IReadOnlyList<TValue> values, IReadOnlyList<TComponent> ranges, IComparer<TValue> comparer, Backend backend)
         {
             m_Values = values;
             m_Ranges = ranges;
@@ -97,16 +93,16 @@ partial class MultiInterval<TValue, TComponent>
 
             while (rangeIndex < m_Ranges.Count)
                 yield return m_Ranges[rangeIndex++];
-        }
 
-        bool ValuePrecedesRange(TValue value, in TComponent range)
-        {
-            return range.From.Kind switch
+            bool ValuePrecedesRange(TValue value, in TComponent range)
             {
-                IntervalBoundaryKind.NegativeInfinity => false,
-                IntervalBoundaryKind.PositiveInfinity => true,
-                _ => Comparer.Compare(value, range.From.Value) < 0
-            };
+                return range.From.Kind switch
+                {
+                    IntervalBoundaryKind.NegativeInfinity => false,
+                    IntervalBoundaryKind.PositiveInfinity => true,
+                    _ => Comparer.Compare(value, range.From.Value) < 0
+                };
+            }
         }
 
         TComponent ConstructDegenerateComponent(TValue value)
@@ -124,29 +120,8 @@ partial class MultiInterval<TValue, TComponent>
         public override bool Contains(TValue value)
         {
             return
-                ContainsValue(value) ||
+                MultiIntervalEngine.Contains(m_Values, value, Comparer) ||
                 MultiIntervalEngine.Contains(m_Ranges, value, Comparer);
-        }
-
-        bool ContainsValue(TValue value)
-        {
-            var values = m_Values;
-            int lo = 0;
-            int hi = values.Count - 1;
-
-            while (lo <= hi)
-            {
-                int i = lo + ((hi - lo) >> 1);
-                int c = Comparer.Compare(values[i], value);
-                if (c < 0)
-                    lo = i + 1;
-                else if (c > 0)
-                    hi = i - 1;
-                else
-                    return true;
-            }
-
-            return false;
         }
 
         private protected override MultiInterval<TValue> UnionCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> components) =>

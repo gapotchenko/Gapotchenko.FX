@@ -122,6 +122,61 @@ static partial class MultiIntervalEngine
         }
     }
 
+    public static (int DegenerateCount, int RangeCount) GetComplementMetrics<TValue, TComponent>(
+        IReadOnlyList<TComponent> components,
+        IComparer<TValue> comparer)
+        where TComponent : IInterval<TValue>
+    {
+        int degenerateCount = 0;
+        int rangeCount = 0;
+        foreach (var component in EnumerateComplementModels(components, comparer))
+        {
+            if (IntervalEngine.IsDegenerate(component, comparer))
+                ++degenerateCount;
+            else
+                ++rangeCount;
+        }
+
+        return (degenerateCount, rangeCount);
+    }
+
+    public static IEnumerable<TComponent> EnumerateComplement<TValue, TSource, TComponent>(
+        IEnumerable<TSource> components,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TSource : IIntervalModel<TValue>
+        where TComponent : IInterval<TValue>
+    {
+        foreach (var component in EnumerateComplementModels(components, comparer))
+            yield return backend.ConstructComponent(component.From, component.To, comparer);
+    }
+
+    public static IEnumerable<IntervalModel<TValue>> EnumerateComplementModels<TValue, TSource>(
+        IEnumerable<TSource> components,
+        IComparer<TValue> comparer)
+        where TSource : IIntervalModel<TValue>
+    {
+        var from = IntervalBoundary<TValue>.NegativeInfinity;
+        foreach (var component in components)
+        {
+            if (component.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
+            {
+                var result = new IntervalModel<TValue>(from, ComplementBoundary(component.From));
+                if (!IntervalEngine.IsEmpty(result, comparer))
+                    yield return result;
+            }
+
+            if (component.To.Kind is IntervalBoundaryKind.PositiveInfinity)
+                yield break;
+
+            from = ComplementBoundary(component.To);
+        }
+
+        var last = new IntervalModel<TValue>(from, IntervalBoundary<TValue>.PositiveInfinity);
+        if (!IntervalEngine.IsEmpty(last, comparer))
+            yield return last;
+    }
+
     static bool CanCoalesce<TValue, TComponent>(
         in TComponent left,
         in TComponent right,
@@ -160,18 +215,41 @@ static partial class MultiIntervalEngine
     #region Algebra
 
     public static bool Contains<TValue, TComponent>(
-        IReadOnlyList<TComponent> components,
+        IReadOnlyList<TComponent> ranges,
         TValue value,
         IComparer<TValue> comparer)
-        where TComponent : IInterval<TValue>
+        where TComponent : IIntervalModel<TValue>
     {
         int lo = 0;
-        int hi = components.Count - 1;
+        int hi = ranges.Count - 1;
 
         while (lo <= hi)
         {
             int i = lo + ((hi - lo) >> 1);
-            int c = IntervalEngine.CompareTo(components[i], value, comparer);
+            int c = IntervalEngine.CompareTo(ranges[i], value, comparer);
+            if (c < 0)
+                lo = i + 1;
+            else if (c > 0)
+                hi = i - 1;
+            else
+                return true;
+        }
+
+        return false;
+    }
+
+    public static bool Contains<TValue>(
+        IReadOnlyList<TValue> values,
+        TValue value,
+        IComparer<TValue> comparer)
+    {
+        int lo = 0;
+        int hi = values.Count - 1;
+
+        while (lo <= hi)
+        {
+            int i = lo + ((hi - lo) >> 1);
+            int c = comparer.Compare(values[i], value);
             if (c < 0)
                 lo = i + 1;
             else if (c > 0)
@@ -533,19 +611,19 @@ static partial class MultiIntervalEngine
 
         if (intersection.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
         {
-            var left = backend.ConstructComponent(interval.From, Complement(intersection.From), comparer);
+            var left = backend.ConstructComponent(interval.From, ComplementBoundary(intersection.From), comparer);
             if (!IntervalEngine.IsEmpty(left, comparer))
                 result.Add(left);
         }
         if (intersection.To.Kind is not IntervalBoundaryKind.PositiveInfinity)
         {
-            var right = backend.ConstructComponent(Complement(intersection.To), interval.To, comparer);
+            var right = backend.ConstructComponent(ComplementBoundary(intersection.To), interval.To, comparer);
             if (!IntervalEngine.IsEmpty(right, comparer))
                 result.Add(right);
         }
     }
 
-    static IntervalBoundary<TValue> Complement<TValue>(IntervalBoundary<TValue> boundary)
+    static IntervalBoundary<TValue> ComplementBoundary<TValue>(IntervalBoundary<TValue> boundary)
     {
         return boundary.Kind switch
         {

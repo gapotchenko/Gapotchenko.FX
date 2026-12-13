@@ -120,6 +120,95 @@ public sealed partial class MultiIntervalTests
     const string SparseRepresentationTypeName = "Sparse";
 
     [TestMethod]
+    public void MultiInterval_RepresentationSelection_Inverted()
+    {
+        var holes = MultiInterval.FromValues([1, 3, 5]);
+        var inverted = MultiInterval.Infinite<int>().Except(holes);
+
+        Assert.AreEqual(InvertedRepresentationTypeName, inverted.GetType().Name);
+        Assert.IsTrue(inverted.Contains(0));
+        Assert.IsFalse(inverted.Contains(1));
+        Assert.IsTrue(inverted.Contains(2));
+        Assert.IsFalse(inverted.Contains(3));
+        Assert.IsTrue(inverted.Contains(4));
+        Assert.IsFalse(inverted.Contains(5));
+        Assert.IsTrue(inverted.Contains(6));
+        AssertComponents(
+            inverted,
+            Interval.ToExclusive(1),
+            Interval.Exclusive(1, 3),
+            Interval.Exclusive(3, 5),
+            Interval.FromExclusive(5));
+
+        var complement = inverted.Complement();
+        Assert.IsTrue(complement.SetEquals(holes));
+        Assert.AreNotEqual(InvertedRepresentationTypeName, complement.GetType().Name);
+
+        var restored = complement.Complement();
+        Assert.AreEqual(InvertedRepresentationTypeName, restored.GetType().Name);
+        Assert.AreEqual(inverted, restored);
+        Assert.AreEqual(inverted.GetHashCode(), restored.GetHashCode());
+        Assert.AreEqual(inverted.ToString(), restored.ToString());
+
+        var parsed = MultiInterval.Parse<int>(inverted.ToString());
+        Assert.AreEqual(InvertedRepresentationTypeName, parsed.GetType().Name);
+        Assert.AreEqual(inverted, parsed);
+
+        var filled = inverted.Union(ValueInterval.Degenerate(1));
+        Assert.AreEqual(InvertedRepresentationTypeName, filled.GetType().Name);
+        Assert.IsTrue(filled.Contains(1));
+        Assert.IsFalse(filled.Contains(3));
+        Assert.IsFalse(filled.Contains(5));
+
+        var punctured = inverted.Except(ValueInterval.Degenerate(2));
+        Assert.AreEqual(InvertedRepresentationTypeName, punctured.GetType().Name);
+        Assert.IsFalse(punctured.Contains(2));
+
+        var bounded = inverted.Intersect(ValueInterval.Inclusive(0, 4));
+        Assert.IsTrue(bounded.Contains(0));
+        Assert.IsFalse(bounded.Contains(1));
+        Assert.IsTrue(bounded.Contains(2));
+        Assert.IsFalse(bounded.Contains(3));
+        Assert.IsTrue(bounded.Contains(4));
+    }
+
+    [TestMethod]
+    public void MultiInterval_RepresentationSelection_Inverted_RangeHoles()
+    {
+        var holes = MultiInterval.Create(
+            ValueInterval.Inclusive(1, 2),
+            ValueInterval.Inclusive(4, 5));
+        var inverted = MultiInterval.Infinite<int>().Except(holes);
+
+        Assert.AreEqual(InvertedRepresentationTypeName, inverted.GetType().Name);
+        Assert.IsTrue(inverted.Contains(0));
+        Assert.IsFalse(inverted.Contains(1));
+        Assert.IsFalse(inverted.Contains(2));
+        Assert.IsTrue(inverted.Contains(3));
+        Assert.IsFalse(inverted.Contains(4));
+        Assert.IsFalse(inverted.Contains(5));
+        Assert.IsTrue(inverted.Contains(6));
+        Assert.IsTrue(inverted.Complement().SetEquals(holes));
+    }
+
+    [TestMethod]
+    public void MultiInterval_RepresentationSelection_Inverted_CustomComparer()
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var holes = MultiInterval.FromValues(["b", "d"], comparer);
+        var inverted = MultiInterval.Infinite<string>(comparer).Except(holes);
+
+        Assert.AreEqual(InvertedRepresentationTypeName, inverted.GetType().Name);
+        Assert.AreSame(comparer, inverted.Comparer);
+        Assert.IsFalse(inverted.Contains("B"));
+        Assert.IsTrue(inverted.Contains("c"));
+        Assert.IsFalse(inverted.Contains("D"));
+        Assert.IsTrue(inverted.Complement().SetEquals(holes));
+    }
+
+    const string InvertedRepresentationTypeName = "Inverted";
+
+    [TestMethod]
     public void MultiInterval_Normalization_ScalarConvergence()
     {
         AssertComponents(
