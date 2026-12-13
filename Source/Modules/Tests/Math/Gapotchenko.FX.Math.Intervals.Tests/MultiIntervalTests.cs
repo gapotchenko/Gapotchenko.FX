@@ -452,6 +452,90 @@ public sealed class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_Parsing()
+    {
+        var expected = MultiInterval.Create(
+            ValueInterval.Inclusive(0, 2),
+            ValueInterval.Inclusive(4, 6));
+
+        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] | [4,6]").SetEquals(expected));
+        Assert.IsTrue(MultiInterval.Parse<int>(" [0,2]  ∪  [4,6] ").SetEquals(expected));
+        Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString()).SetEquals(expected));
+        Assert.IsTrue(MultiInterval.Parse<int>(expected.ToString("U", null)).SetEquals(expected));
+
+        Assert.IsTrue(MultiInterval.Parse<int>("{}").IsEmpty);
+        Assert.IsTrue(MultiInterval.Parse<int>("∅").IsEmpty);
+        Assert.IsTrue(MultiInterval.Parse<int>("inf").IsInfinite);
+        Assert.IsTrue(MultiInterval.Parse<int>("InF").IsInfinite);
+        Assert.IsTrue(MultiInterval.Parse<int>("∞").IsInfinite);
+        Assert.IsTrue(MultiInterval.Parse<int>("(-inf,inf)").IsInfinite);
+        Assert.IsTrue(MultiInterval.Parse<int>("[0,2] | inf").IsInfinite);
+
+        Assert.IsNull(MultiInterval.Parse<int>((string?)null));
+
+        var symbols = MultiInterval.Create(
+            ValueInterval.Degenerate('|'),
+            ValueInterval.Degenerate('∪'));
+        Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString()).SetEquals(symbols));
+        Assert.IsTrue(MultiInterval.Parse<char>(symbols.ToString("U", null)).SetEquals(symbols));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Parsing_NormalizesComponents()
+    {
+        var multiInterval = MultiInterval.Parse<int>("[4,6] | [0,2] | {3}");
+
+        Assert.HasCount(1, multiInterval.Components);
+        Assert.IsTrue(multiInterval.SetEquals(Interval.Inclusive(0, 6)));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Parsing_CustomComparer()
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var multiInterval = MultiInterval.Parse<string>("[a,c] | [e,g]", comparer: comparer);
+
+        Assert.AreSame(comparer, multiInterval.Comparer);
+        Assert.IsTrue(multiInterval.Contains("B"));
+        Assert.IsFalse(multiInterval.Contains("d"));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Parsing_CultureSpecific()
+    {
+        var multiInterval = MultiInterval.Parse<float>(
+            "[10,5;20,3] | [30,5;40,3]",
+            CultureInfo.GetCultureInfo("de-DE"));
+
+        Assert.IsTrue(multiInterval.Contains(15.5f));
+        Assert.IsTrue(multiInterval.Contains(35.5f));
+        Assert.IsFalse(multiInterval.Contains(25.5f));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Parsing_InvalidFormat()
+    {
+        string[] inputs =
+        [
+            "",
+            " ",
+            "[0,2] |",
+            "| [0,2]",
+            "[0,2] || [4,6]",
+            "[0,2] ∪ ∪ [4,6]",
+            "[0,2] | invalid"
+        ];
+
+        foreach (var input in inputs)
+        {
+            Assert.IsNull(MultiInterval.TryParse<int>(input));
+            Assert.IsFalse(MultiInterval.TryParse<int>(input, out var result));
+            Assert.IsNull(result);
+            Assert.ThrowsExactly<FormatException>(() => MultiInterval.Parse<int>(input));
+        }
+    }
+
+    [TestMethod]
     public void MultiInterval_Factory_UnconstrainedGeneric()
     {
         var set = CreateEmpty<int>();

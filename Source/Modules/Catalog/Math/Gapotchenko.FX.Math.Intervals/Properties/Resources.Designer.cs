@@ -77,6 +77,15 @@ namespace Gapotchenko.FX.Math.Intervals.Properties {
                 return ResourceManager.GetString("IntervalSequenceHasNull", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Multi-interval has an invalid format..
+        /// </summary>
+        internal static string MultiIntervalHasInvalidFormat {
+            get {
+                return ResourceManager.GetString("MultiIntervalHasInvalidFormat", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to If one interval boundary is empty, another should be empty too..
