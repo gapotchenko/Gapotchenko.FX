@@ -35,6 +35,23 @@ static partial class MultiIntervalEngine
 
     #region Normalization
 
+    public static bool TryCreateComponent<T>(
+        IntervalBoundary<T> from,
+        IntervalBoundary<T> to,
+        IComparer<T> comparer,
+        out IntervalModel<T> component)
+    {
+        component = new(from, to);
+        return HasValues(from, to, comparer);
+    }
+
+    static bool HasValues<T>(IntervalBoundary<T> from, IntervalBoundary<T> to, IComparer<T> comparer)
+    {
+        return IntervalEngine.HasDiscreteOrder(comparer)
+            ? TryGetDiscreteBounds(ref from, ref to, comparer)
+            : IntervalBoundaryEngine.CompareBoundaries(from, to, comparer) <= 0;
+    }
+
     /// <summary>
     /// Attempts to produce a canonical multi-interval component from the specified boundaries.
     /// For discrete domains, finite bounds are made inclusive without changing membership.
@@ -49,27 +66,13 @@ static partial class MultiIntervalEngine
         component = default;
 
         bool discrete = IntervalEngine.HasDiscreteOrder(comparer);
-        if (discrete)
-        {
-            if (from.Kind is IntervalBoundaryKind.Exclusive)
-            {
-                if (!IntervalEngine.TryStepDiscrete(from.Value, comparer, forward: true, out var first))
-                    return false;
-                from = IntervalBoundary.Inclusive(first);
-            }
-            if (to.Kind is IntervalBoundaryKind.Exclusive)
-            {
-                if (!IntervalEngine.TryStepDiscrete(to.Value, comparer, forward: false, out var last))
-                    return false;
-                to = IntervalBoundary.Inclusive(last);
-            }
-        }
-
-        var model = new IntervalModel<T>(from, to);
-        if (IntervalEngine.IsEmpty(model, comparer))
+        bool hasValues = discrete
+            ? TryGetDiscreteBounds(ref from, ref to, comparer)
+            : IntervalBoundaryEngine.CompareBoundaries(from, to, comparer) <= 0;
+        if (!hasValues)
             return false;
 
-        if (discrete && !IntervalEngine.IsDegenerate(model, comparer))
+        if (discrete && !IntervalEngine.IsDegenerate(new IntervalModel<T>(from, to), comparer))
         {
             // A half-infinite interval ending at the first or last value is a singleton.
             if (from.IsInfinity && to.HasValue &&
@@ -95,17 +98,72 @@ static partial class MultiIntervalEngine
         return true;
     }
 
-    public static IntervalModel<T> Coalesce<T, TComponent>(
-        in TComponent left,
-        in TComponent right,
+    static bool TryGetDiscreteBounds<T>(
+        ref IntervalBoundary<T> from,
+        ref IntervalBoundary<T> to,
         IComparer<T> comparer)
+    {
+        if (from.Kind is IntervalBoundaryKind.Exclusive)
+        {
+            if (!IntervalEngine.TryStepDiscrete(from.Value, comparer, forward: true, out var first))
+                return false;
+            from = IntervalBoundary.Inclusive(first);
+        }
+        if (to.Kind is IntervalBoundaryKind.Exclusive)
+        {
+            if (!IntervalEngine.TryStepDiscrete(to.Value, comparer, forward: false, out var last))
+                return false;
+            to = IntervalBoundary.Inclusive(last);
+        }
+
+        return IntervalBoundaryEngine.CompareBoundaries(from, to, comparer) <= 0;
+    }
+
+    public static bool CoversDomain<T, TComponent>(in TComponent component, IComparer<T> comparer)
         where TComponent : IIntervalModel<T>
     {
-        var to = IntervalBoundaryEngine.MaxToBoundary(left.To, right.To, comparer);
-        bool nonEmpty = TryNormalizeComponent(left.From, to, comparer, out var component);
-        Debug.Assert(nonEmpty);
-        return component;
+        return
+            IntervalEngine.IsInfinite<TComponent, T>(component) ||
+            IntervalEngine.HasDiscreteOrder(comparer) &&
+            !HasLeadingValues(component, comparer) &&
+            !HasTrailingValues(component, comparer);
     }
+
+    public static bool ContainsSingleValue<T, TComponent>(in TComponent component, IComparer<T> comparer)
+        where TComponent : IIntervalModel<T>
+    {
+        return
+            TryNormalizeComponent(component.From, component.To, comparer, out var normalized) &&
+            IntervalEngine.IsDegenerate(normalized, comparer);
+    }
+
+    static bool HasLeadingValues<T, TComponent>(in TComponent component, IComparer<T> comparer)
+        where TComponent : IIntervalModel<T> =>
+        !component.From.IsInfinity &&
+        HasValues(IntervalBoundary<T>.NegativeInfinity, ComplementBoundary(component.From), comparer);
+
+    static bool HasTrailingValues<T, TComponent>(in TComponent component, IComparer<T> comparer)
+        where TComponent : IIntervalModel<T> =>
+        !component.To.IsInfinity &&
+        HasValues(ComplementBoundary(component.To), IntervalBoundary<T>.PositiveInfinity, comparer);
+
+    public static bool CanInvert<T, TComponent>(IReadOnlyList<TComponent> components, IComparer<T> comparer)
+        where TComponent : IIntervalModel<T>
+    {
+        // An empty exterior hole cannot encode the finite boundary that produced it.
+        return
+            !IntervalEngine.HasDiscreteOrder(comparer) ||
+            (components[0].From.IsInfinity || HasLeadingValues(components[0], comparer)) &&
+            (components[^1].To.IsInfinity || HasTrailingValues(components[^1], comparer));
+    }
+
+    public static IntervalModel<T> Coalesce<T, TLeft, TRight>(
+        in TLeft left,
+        in TRight right,
+        IComparer<T> comparer)
+        where TLeft : IIntervalModel<T>
+        where TRight : IIntervalModel<T>
+        => new(left.From, IntervalBoundaryEngine.MaxToBoundary(left.To, right.To, comparer));
 
     public static IReadOnlyList<TComponent> Normalize<TValue, TComponent>(
         IEnumerable<TComponent> components,
@@ -116,7 +174,7 @@ static partial class MultiIntervalEngine
         var source = new List<TComponent>();
         foreach (var component in components)
         {
-            if (!IntervalEngine.IsEmpty(component, comparer))
+            if (HasValues(component.From, component.To, comparer))
                 source.Add(component);
         }
 
@@ -183,16 +241,10 @@ static partial class MultiIntervalEngine
 
         void AddComponent(TValue from, TValue to)
         {
-            bool nonEmpty = TryNormalizeComponent(
-                IntervalBoundary.Inclusive(from),
-                IntervalBoundary.Inclusive(to),
-                comparer,
-                out var component);
-            Debug.Assert(nonEmpty);
             result.Add(
                 backend.ConstructComponent(
-                    component.From,
-                    component.To,
+                    IntervalBoundary.Inclusive(from),
+                    IntervalBoundary.Inclusive(to),
                     comparer));
         }
     }
@@ -236,7 +288,7 @@ static partial class MultiIntervalEngine
         {
             if (component.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
             {
-                if (TryNormalizeComponent(from, ComplementBoundary(component.From), comparer, out var result))
+                if (TryCreateComponent(from, ComplementBoundary(component.From), comparer, out var result))
                     yield return result;
             }
 
@@ -246,33 +298,21 @@ static partial class MultiIntervalEngine
             from = ComplementBoundary(component.To);
         }
 
-        if (TryNormalizeComponent(from, IntervalBoundary<TValue>.PositiveInfinity, comparer, out var last))
+        if (TryCreateComponent(from, IntervalBoundary<TValue>.PositiveInfinity, comparer, out var last))
             yield return last;
     }
 
-    public static bool CanCoalesce<TValue, TComponent>(
-        in TComponent left,
-        in TComponent right,
+    public static bool CanCoalesce<TValue, TLeft, TRight>(
+        in TLeft left,
+        in TRight right,
         IComparer<TValue> comparer)
-        where TComponent : IIntervalModel<TValue>
+        where TLeft : IIntervalModel<TValue>
+        where TRight : IIntervalModel<TValue>
     {
-        if (left.To.Kind is IntervalBoundaryKind.PositiveInfinity)
-            return true;
-
-        int c = IntervalBoundaryEngine.CompareBoundaryLimits(left.To, right.From, comparer);
-        if (c > 0)
-            return true;
-        if (c == 0)
-        {
-            return
-                left.To.Kind is IntervalBoundaryKind.Inclusive ||
-                right.From.Kind is IntervalBoundaryKind.Inclusive;
-        }
-
         return
-            left.To.Kind is IntervalBoundaryKind.Inclusive &&
-            right.From.Kind is IntervalBoundaryKind.Inclusive &&
-            IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, comparer);
+            left.To.Kind is IntervalBoundaryKind.PositiveInfinity ||
+            right.From.Kind is IntervalBoundaryKind.NegativeInfinity ||
+            !HasValues(ComplementBoundary(left.To), ComplementBoundary(right.From), comparer);
     }
 
     public static void Subtract<TValue, TInterval, TSubtractor>(
@@ -305,24 +345,34 @@ static partial class MultiIntervalEngine
         where TSubtractor : IIntervalModel<TValue>
     {
         left = right = null;
-        if (!IntervalEngine.IntervalsOverlap(interval, subtractor, comparer))
+        if (!TryIntersect(interval, subtractor, comparer, out var intersection))
             return false;
 
-        var from = IntervalBoundaryEngine.MaxFromBoundary(interval.From, subtractor.From, comparer);
-        var to = IntervalBoundaryEngine.MinToBoundary(interval.To, subtractor.To, comparer);
-
-        if (from.Kind is not IntervalBoundaryKind.NegativeInfinity &&
-            TryNormalizeComponent(interval.From, ComplementBoundary(from), comparer, out var leftFragment))
+        if (intersection.From.Kind is not IntervalBoundaryKind.NegativeInfinity &&
+            TryCreateComponent(interval.From, ComplementBoundary(intersection.From), comparer, out var leftFragment))
         {
             left = leftFragment;
         }
-        if (to.Kind is not IntervalBoundaryKind.PositiveInfinity &&
-            TryNormalizeComponent(ComplementBoundary(to), interval.To, comparer, out var rightFragment))
+        if (intersection.To.Kind is not IntervalBoundaryKind.PositiveInfinity &&
+            TryCreateComponent(ComplementBoundary(intersection.To), interval.To, comparer, out var rightFragment))
         {
             right = rightFragment;
         }
         return true;
     }
+
+    static bool TryIntersect<T, TLeft, TRight>(
+        in TLeft left,
+        in TRight right,
+        IComparer<T> comparer,
+        out IntervalModel<T> intersection)
+        where TLeft : IIntervalModel<T>
+        where TRight : IIntervalModel<T> =>
+        TryCreateComponent(
+            IntervalBoundaryEngine.MaxFromBoundary(left.From, right.From, comparer),
+            IntervalBoundaryEngine.MinToBoundary(left.To, right.To, comparer),
+            comparer,
+            out intersection);
 
     #endregion
 
@@ -389,7 +439,7 @@ static partial class MultiIntervalEngine
             return interval;
 
         var components = intervalComponents.Concat(
-            NormalizeOperand(otherComponents, intervalComparer, otherParamName)
+            ValidateComponents(otherComponents, intervalComparer, otherParamName)
             .Select(interval => backend.ConstructComponent(interval.From, interval.To, intervalComparer)));
 
         return backend.CreateRepresentation(Normalize(components, intervalComparer, backend), intervalComparer);
@@ -420,7 +470,7 @@ static partial class MultiIntervalEngine
         var result = new List<TComponent>();
 
         using var x = intervalComponents.GetEnumerator();
-        using var y = NormalizeOperand(otherComponents, intervalComparer, otherParamName).GetEnumerator();
+        using var y = ValidateComponents(otherComponents, intervalComparer, otherParamName).GetEnumerator();
 
         bool hasX = x.MoveNext();
         bool hasY = y.MoveNext();
@@ -428,13 +478,17 @@ static partial class MultiIntervalEngine
         {
             var a = x.Current;
             var b = y.Current;
-            if (TryNormalizeComponent(
-                IntervalBoundaryEngine.MaxFromBoundary(a.From, b.From, intervalComparer),
-                IntervalBoundaryEngine.MinToBoundary(a.To, b.To, intervalComparer),
-                intervalComparer,
-                out var intersection))
+            if (TryIntersect(a, b, intervalComparer, out var intersection))
             {
-                result.Add(backend.ConstructComponent(intersection.From, intersection.To, intervalComparer));
+                if (result.Count != 0 && CanCoalesce(result[^1], intersection, intervalComparer))
+                {
+                    var merged = Coalesce(result[^1], intersection, intervalComparer);
+                    result[^1] = backend.ConstructComponent(merged.From, merged.To, intervalComparer);
+                }
+                else
+                {
+                    result.Add(backend.ConstructComponent(intersection.From, intersection.To, intervalComparer));
+                }
             }
 
             int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, intervalComparer);
@@ -466,7 +520,7 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(interval, other))
             return backend.Empty(intervalComparer);
 
-        var subtractors = NormalizeOperand(otherComponents, intervalComparer, otherParamName).ToList();
+        var subtractors = ValidateComponents(otherComponents, intervalComparer, otherParamName).ToList();
         var result = new List<TComponent>();
 
         foreach (var component in intervalComponents)
@@ -531,8 +585,8 @@ static partial class MultiIntervalEngine
         IntervalEngine.ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return AreComponentsSubsetOf(
-            intervalComponents,
-            NormalizeOperand(otherComponents, comparer, otherParamName),
+            NormalizeMembership(intervalComponents, comparer),
+            NormalizeMembership(ValidateComponents(otherComponents, comparer, otherParamName), comparer),
             comparer);
     }
 
@@ -569,8 +623,8 @@ static partial class MultiIntervalEngine
         IntervalEngine.ValidateComparerCompatibility(other, comparer, otherParamName);
 
         return AreComponentsSubsetOf(
-            NormalizeOperand(otherComponents, comparer, otherParamName),
-            intervalComponents,
+            NormalizeMembership(ValidateComponents(otherComponents, comparer, otherParamName), comparer),
+            NormalizeMembership(intervalComponents, comparer),
             comparer);
     }
 
@@ -607,7 +661,7 @@ static partial class MultiIntervalEngine
         IntervalEngine.ValidateComparerCompatibility(other, comparer, otherParamName);
 
         using var x = intervalComponents.GetEnumerator();
-        using var y = NormalizeOperand(otherComponents, comparer, otherParamName).GetEnumerator();
+        using var y = ValidateComponents(otherComponents, comparer, otherParamName).GetEnumerator();
 
         bool hasX = x.MoveNext();
         bool hasY = y.MoveNext();
@@ -616,7 +670,7 @@ static partial class MultiIntervalEngine
             var a = x.Current;
             var b = y.Current;
 
-            if (IntervalEngine.IntervalsOverlap(a, b, comparer))
+            if (TryIntersect(a, b, comparer, out _))
                 return true;
 
             int c = IntervalBoundaryEngine.CompareToBoundaries(a.To, b.To, comparer);
@@ -645,8 +699,30 @@ static partial class MultiIntervalEngine
         if (!intervalComparer.Equals(other.Comparer))
             return false;
 
-        using var x = intervalComponents.GetEnumerator();
-        using var y = NormalizeOperand(otherComponents, intervalComparer, otherParamName).GetEnumerator();
+        return HaveEqualComponents(
+            NormalizeMembership(intervalComponents, intervalComparer),
+            NormalizeMembership(ValidateComponents(otherComponents, intervalComparer, otherParamName), intervalComparer),
+            intervalComparer);
+    }
+
+    public static bool ShapeEquals<T, TComponent>(
+        IEnumerable<TComponent> components,
+        MultiInterval<T> other,
+        IComparer<T> comparer)
+        where TComponent : IInterval<T>
+        => other is IIntervalSet<T, TComponent> typed
+            ? HaveEqualComponents(components, typed.Components, comparer)
+            : HaveEqualComponents(components, other.Components, comparer);
+
+    static bool HaveEqualComponents<T, TLeft, TRight>(
+        IEnumerable<TLeft> left,
+        IEnumerable<TRight> right,
+        IComparer<T> comparer)
+        where TLeft : IIntervalModel<T>
+        where TRight : IIntervalModel<T>
+    {
+        using var x = left.GetEnumerator();
+        using var y = right.GetEnumerator();
         for (; ; )
         {
             bool hasX = x.MoveNext();
@@ -655,7 +731,9 @@ static partial class MultiIntervalEngine
                 return false;
             if (!hasX)
                 return true;
-            if (!IntervalEngine.IntervalsEqual(x.Current, y.Current, intervalComparer))
+            var a = x.Current;
+            var b = y.Current;
+            if (!a.From.Equals(b.From, comparer) || !a.To.Equals(b.To, comparer))
                 return false;
         }
     }
@@ -685,34 +763,41 @@ static partial class MultiIntervalEngine
         return true;
     }
 
-    static IEnumerable<IntervalModel<TValue>> NormalizeOperand<TValue, TComponent>(
+    static IEnumerable<TComponent> ValidateComponents<TValue, TComponent>(
         IEnumerable<TComponent> components,
         IComparer<TValue> comparer,
         string? paramName)
         where TComponent : IInterval<TValue>
     {
-        bool discrete = IntervalEngine.HasDiscreteOrder(comparer);
-        IntervalModel<TValue>? pending = null;
-
         foreach (var component in components)
         {
             if (component is null)
                 throw new ArgumentException(Resources.IntervalSequenceHasNull, paramName);
             IntervalEngine.ValidateComparerCompatibility(component, comparer, paramName);
+            if (HasValues(component.From, component.To, comparer))
+                yield return component;
+        }
+    }
+
+    static IEnumerable<IntervalModel<T>> NormalizeMembership<T, TComponent>(
+        IEnumerable<TComponent> components,
+        IComparer<T> comparer)
+        where TComponent : IIntervalModel<T>
+    {
+        IntervalModel<T>? pending = null;
+        foreach (var component in components)
+        {
             if (!TryNormalizeComponent(component.From, component.To, comparer, out var model))
                 continue;
-
-            if (!discrete)
-            {
-                yield return model;
-                continue;
-            }
 
             if (pending is { } current)
             {
                 if (CanCoalesce(current, model, comparer))
                 {
-                    pending = Coalesce(current, model, comparer);
+                    var merged = Coalesce(current, model, comparer);
+                    bool nonEmpty = TryNormalizeComponent(merged.From, merged.To, comparer, out var normalized);
+                    Debug.Assert(nonEmpty);
+                    pending = normalized;
                     continue;
                 }
 
@@ -758,7 +843,7 @@ static partial class MultiIntervalEngine
 
     #endregion
 
-    public static int GetSetHashCode<TValue, TComponent>(IEnumerable<TComponent> components, IComparer<TValue> comparer)
+    public static int GetShapeHashCode<TValue, TComponent>(IEnumerable<TComponent> components, IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
     {
         var hash = new HashCode();

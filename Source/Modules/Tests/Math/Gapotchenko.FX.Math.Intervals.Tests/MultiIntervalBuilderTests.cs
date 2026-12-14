@@ -155,6 +155,19 @@ public sealed class MultiIntervalBuilderTests
     }
 
     [TestMethod]
+    public void MultiIntervalBuilder_SnapshotPreservesBoundaryShape()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        var interval = ValueInterval.InclusiveExclusive(1, 3);
+        builder.UnionWith(interval);
+
+        var snapshot = builder.ToMultiInterval();
+        Assert.AreEqual(MultiInterval.Create(interval), snapshot);
+        Assert.IsTrue(snapshot.SetEquals(MultiInterval.FromValues([1, 2])));
+        Assert.AreNotEqual(MultiInterval.FromValues([1, 2]), snapshot);
+    }
+
+    [TestMethod]
     public void MultiIntervalBuilder_DiscretePointsCoverEntireDomain()
     {
         var builder = new MultiIntervalBuilder<byte>();

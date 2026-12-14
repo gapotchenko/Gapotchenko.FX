@@ -123,7 +123,7 @@ partial class MultiInterval<TValue, TComponent>
                 using var enumerator = EnumerateComponents().GetEnumerator();
                 return
                     enumerator.MoveNext() &&
-                    IntervalEngine.IsDegenerate(enumerator.Current, Comparer) &&
+                    MultiIntervalEngine.ContainsSingleValue(enumerator.Current, Comparer) &&
                     !enumerator.MoveNext();
             }
         }
@@ -175,8 +175,11 @@ partial class MultiInterval<TValue, TComponent>
         private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
             MultiIntervalEngine.SetEquals(this, EnumerateComponents(), other, otherComponents, Comparer);
 
+        private protected override bool EqualsCore(MultiInterval<TValue> other) =>
+            MultiIntervalEngine.ShapeEquals(EnumerateComponents(), other, Comparer);
+
         public override int GetHashCode() =>
-            MultiIntervalEngine.GetSetHashCode(EnumerateComponents(), Comparer);
+            MultiIntervalEngine.GetShapeHashCode(EnumerateComponents(), Comparer);
 
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
             MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents(), IsEmpty, IsInfinite, format, formatProvider);

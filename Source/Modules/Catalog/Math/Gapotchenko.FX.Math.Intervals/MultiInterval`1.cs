@@ -17,7 +17,7 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <remarks>
 /// With the default comparer, the fixed-width integer types from <see cref="sbyte"/> through
 /// <see cref="ulong"/>, as well as character and enumeration types, are treated as discrete.
-/// Adjacent values coalesce, and finite component boundaries are inclusive.
+/// Adjacent values coalesce. Component boundaries participate in object equality.
 /// </remarks>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
@@ -409,33 +409,40 @@ public abstract partial class MultiInterval<T> : IMultiInterval<T>, IEquatable<M
         obj is MultiInterval<T> other &&
         Equals(other);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Determines whether the other multi-interval uses the same comparer and has equal component boundaries.
+    /// </summary>
+    /// <param name="other">The other multi-interval.</param>
+    /// <returns><see langword="true"/> if the multi-intervals are equal; otherwise, <see langword="false"/>.</returns>
+    /// <seealso cref="SetEquals(IIntervalSet{T})"/>
     public bool Equals([NotNullWhen(true)] MultiInterval<T>? other) =>
         ReferenceEquals(this, other) ||
-        SetEquals(other);
+        other is not null && Comparer.Equals(other.Comparer) && EqualsCore(other);
+
+    private protected abstract bool EqualsCore(MultiInterval<T> other);
 
     /// <inheritdoc/>
     public abstract override int GetHashCode();
 
     /// <summary>
-    /// Determines whether the specified interval sets are equal.
+    /// Determines whether the operands are equal multi-intervals or both are <see langword="null"/>.
     /// </summary>
-    /// <param name="x">The first interval set.</param>
+    /// <param name="x">The first multi-interval.</param>
     /// <param name="y">The second interval set.</param>
     /// <returns><see langword="true"/> if the specified interval sets are equal; otherwise, <see langword="false"/>.</returns>
     public static bool operator ==(MultiInterval<T>? x, IIntervalSet<T>? y) => EqualityOperator(x, y);
 
     /// <summary>
-    /// Determines whether the specified interval sets are not equal.
+    /// Determines whether the operands differ according to multi-interval equality.
     /// </summary>
-    /// <param name="x">The first interval set.</param>
+    /// <param name="x">The first multi-interval.</param>
     /// <param name="y">The second interval set.</param>
     /// <returns><see langword="true"/> if the specified interval sets are not equal; otherwise, <see langword="false"/>.</returns>
     public static bool operator !=(MultiInterval<T>? x, IIntervalSet<T>? y) => !EqualityOperator(x, y);
 
     static bool EqualityOperator(MultiInterval<T>? x, IIntervalSet<T>? y) =>
         ReferenceEquals(x, y) ||
-        x is not null && x.SetEquals(y);
+        x is not null && y is MultiInterval<T> other && x.Equals(other);
 
     #endregion
 

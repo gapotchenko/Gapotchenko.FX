@@ -74,14 +74,16 @@ public sealed class MultiIntervalBuilder<T>
         ArgumentNullException.ThrowIfNull(interval);
         IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
 
-        if (!MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, Comparer, out var component))
+        if (!MultiIntervalEngine.TryCreateComponent(interval.From, interval.To, Comparer, out var component))
             return;
 
         InvalidateSnapshot();
-        if (m_Inverted)
-            Exclude(component);
-        else if (Include(component))
+        if (IntervalEngine.IsInfinite<IntervalModel<T>, T>(component))
             MakeInfinite();
+        else if (m_Inverted)
+            Exclude(component);
+        else
+            Include(component);
     }
 
     /// <summary>
@@ -95,14 +97,20 @@ public sealed class MultiIntervalBuilder<T>
         ArgumentNullException.ThrowIfNull(interval);
         IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
 
-        if (!MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, Comparer, out var component))
+        if (!MultiIntervalEngine.TryCreateComponent(interval.From, interval.To, Comparer, out var component))
             return;
 
         InvalidateSnapshot();
         if (m_Inverted)
         {
-            if (Include(component))
+            if (MultiIntervalEngine.CoversDomain(component, Comparer))
                 ClearCore();
+            else
+            {
+                Include(component);
+                if (StoredCoversDomain)
+                    ClearCore();
+            }
         }
         else
         {
@@ -163,7 +171,10 @@ public sealed class MultiIntervalBuilder<T>
     /// </summary>
     public void Complement()
     {
-        m_Inverted = !m_Inverted;
+        if (!m_Inverted && StoredCoversDomain)
+            ClearCore();
+        else
+            m_Inverted = !m_Inverted;
         InvalidateSnapshot();
     }
 
@@ -176,15 +187,11 @@ public sealed class MultiIntervalBuilder<T>
         InvalidateSnapshot();
     }
 
-    bool Include(in IntervalModel<T> interval)
+    void Include(in IntervalModel<T> interval)
     {
-        if (IntervalEngine.IsInfinite<IntervalModel<T>, T>(interval))
+        if (IntervalEngine.IsDegenerate(interval, Comparer))
         {
-            return true;
-        }
-        else if (IntervalEngine.IsDegenerate(interval, Comparer))
-        {
-            return IncludePoint(interval.From.Value);
+            IncludePoint(interval.From.Value);
         }
         else
         {
@@ -192,18 +199,17 @@ public sealed class MultiIntervalBuilder<T>
             AbsorbPoints(range);
             m_Ranges.Add(range);
             NormalizeRanges();
-            return RangesAreInfinite;
         }
     }
 
-    bool IncludePoint(T value)
+    void IncludePoint(T value)
     {
         var boundary = IntervalBoundary.Inclusive(value);
         var point = new IntervalModel<T>(boundary, boundary);
 
         int i = m_Ranges.BinarySearch(point, m_RangeComparer);
         if (i >= 0)
-            return RangesAreInfinite;
+            return;
         i = ~i;
 
         bool canCoalesce =
@@ -213,14 +219,12 @@ public sealed class MultiIntervalBuilder<T>
         if (!canCoalesce)
         {
             AddPoint(value);
-            return IntervalEngine.HasDiscreteOrder(Comparer) &&
-                Points.Count == IntervalEngine.GetDiscreteDomainSize<T>();
+            return;
         }
 
         RemovePoint(value);
         m_Ranges.Add(ExtendThroughPoints(point));
         NormalizeRanges();
-        return RangesAreInfinite;
     }
 
     IntervalModel<T> ExtendThroughPoints(in IntervalModel<T> range)
@@ -230,9 +234,7 @@ public sealed class MultiIntervalBuilder<T>
 
         var from = ExtendBoundary(range.From, forward: false);
         var to = ExtendBoundary(range.To, forward: true);
-        bool nonEmpty = MultiIntervalEngine.TryNormalizeComponent(from, to, Comparer, out var result);
-        Debug.Assert(nonEmpty);
-        return result;
+        return new(from, to);
 
         IntervalBoundary<T> ExtendBoundary(IntervalBoundary<T> boundary, bool forward)
         {
@@ -240,15 +242,25 @@ public sealed class MultiIntervalBuilder<T>
                 return boundary;
 
             var value = boundary.Value;
+            if (boundary.Kind is IntervalBoundaryKind.Exclusive)
+            {
+                if (!RemovePoint(value))
+                    return boundary;
+                boundary = IntervalBoundary.Inclusive(value);
+            }
+
             while (IntervalEngine.TryStepDiscrete(value, Comparer, forward, out var next) && RemovePoint(next))
+            {
                 value = next;
-            return IntervalBoundary.Inclusive(value);
+                boundary = IntervalBoundary.Inclusive(value);
+            }
+            return boundary;
         }
     }
 
-    bool RangesAreInfinite =>
-        m_Ranges is [var range] &&
-        IntervalEngine.IsInfinite<IntervalModel<T>, T>(range);
+    bool StoredCoversDomain =>
+        m_Ranges is [var range] && MultiIntervalEngine.CoversDomain(range, Comparer) ||
+        IntervalEngine.HasDiscreteOrder(Comparer) && Points.Count == IntervalEngine.GetDiscreteDomainSize<T>();
 
     void AbsorbPoints<TInterval>(in TInterval interval)
         where TInterval : IIntervalModel<T>
@@ -289,7 +301,7 @@ public sealed class MultiIntervalBuilder<T>
     void Exclude<TInterval>(in TInterval interval)
         where TInterval : IIntervalModel<T>
     {
-        if (IntervalEngine.IsInfinite<TInterval, T>(interval))
+        if (MultiIntervalEngine.CoversDomain(interval, Comparer))
         {
             ClearModels();
             return;
@@ -399,11 +411,13 @@ public sealed class MultiIntervalBuilder<T>
 
         foreach (var component in value.Components)
         {
-            if (Include(new(component.From, component.To)))
+            var model = new IntervalModel<T>(component.From, component.To);
+            if (IntervalEngine.IsInfinite<IntervalModel<T>, T>(model))
             {
                 MakeInfinite();
                 break;
             }
+            Include(model);
         }
 
         InvalidateSnapshot();

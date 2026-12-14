@@ -50,11 +50,11 @@ partial class MultiInterval<TValue, TComponent>
 
         public override bool IsInfinite =>
             m_Components is [var component] &&
-            IntervalEngine.IsInfinite<TComponent, TValue>(component);
+            MultiIntervalEngine.CoversDomain(component, Comparer);
 
         public override bool IsDegenerate =>
             m_Components is [var component] &&
-            IntervalEngine.IsDegenerate(component, Comparer);
+            MultiIntervalEngine.ContainsSingleValue(component, Comparer);
 
         public override bool Contains(TValue value) =>
             MultiIntervalEngine.Contains(m_Components, value, Comparer);
@@ -92,11 +92,19 @@ partial class MultiInterval<TValue, TComponent>
         private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
             MultiIntervalEngine.SetEquals(this, m_Components, other, otherComponents, Comparer);
 
+        private protected override bool EqualsCore(MultiInterval<TValue> other) =>
+            MultiIntervalEngine.ShapeEquals(m_Components, other, Comparer);
+
         public override int GetHashCode() =>
-            MultiIntervalEngine.GetSetHashCode(m_Components, Comparer);
+            MultiIntervalEngine.GetShapeHashCode(m_Components, Comparer);
 
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
-            MultiIntervalEngine.ToString<TComponent, TValue>(m_Components, IsEmpty, IsInfinite, format, formatProvider);
+            MultiIntervalEngine.ToString<TComponent, TValue>(
+                m_Components,
+                IsEmpty,
+                m_Components is [var component] && IntervalEngine.IsInfinite<TComponent, TValue>(component),
+                format,
+                formatProvider);
 
         public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {

@@ -55,7 +55,7 @@ partial class MultiInterval<TValue, TComponent>
         var components = new List<TComponent>();
         foreach (var interval in intervals)
         {
-            if (MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, comparer, out var component))
+            if (MultiIntervalEngine.TryCreateComponent(interval.From, interval.To, comparer, out var component))
                 components.Add(backend.ConstructComponent(component.From, component.To, comparer));
         }
 
@@ -88,20 +88,20 @@ partial class MultiInterval<TValue, TComponent>
         long denseCost = Dense.GetMemoryCost(backend.ComponentCost, rangeCount, degenerateCount);
         long sparseCost = Sparse.GetMemoryCost(backend.ComponentCost, rangeCount, degenerateCount);
 
-        var (invertedDegenerateCount, invertedRangeCount) =
-            MultiIntervalEngine.GetComplementMetrics(components, comparer);
-        long invertedCost = Inverted.GetMemoryCost(
-            invertedRangeCount,
-            invertedDegenerateCount);
-
-        if (invertedCost < System.Math.Min(denseCost, sparseCost))
+        if (MultiIntervalEngine.CanInvert(components, comparer))
         {
-            return Inverted.Create(
-                components,
-                invertedDegenerateCount,
-                invertedRangeCount,
-                comparer,
-                backend);
+            var (invertedDegenerateCount, invertedRangeCount) =
+                MultiIntervalEngine.GetComplementMetrics(components, comparer);
+            long invertedCost = Inverted.GetMemoryCost(invertedRangeCount, invertedDegenerateCount);
+            if (invertedCost < System.Math.Min(denseCost, sparseCost))
+            {
+                return Inverted.Create(
+                    components,
+                    invertedDegenerateCount,
+                    invertedRangeCount,
+                    comparer,
+                    backend);
+            }
         }
 
         return sparseCost < denseCost ?
