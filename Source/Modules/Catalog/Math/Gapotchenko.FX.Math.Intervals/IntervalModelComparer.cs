@@ -13,7 +13,6 @@ sealed class IntervalModelComparer<T>(IComparer<T> comparer) : IComparer<Interva
 {
     public int Compare(IntervalModel<T> x, IntervalModel<T> y)
     {
-        int c = IntervalBoundaryEngine.CompareFromBoundaries(x.From, y.From, comparer);
-        return c != 0 ? c : IntervalBoundaryEngine.CompareToBoundaries(x.To, y.To, comparer);
+        return IntervalEngine.CompareBounds(x, y, comparer);
     }
 }

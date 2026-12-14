@@ -67,13 +67,14 @@ public sealed class MultiIntervalBuilderTests
     [TestMethod]
     public void MultiIntervalBuilder_CustomComparerWithoutEqualityComparer()
     {
-        var comparer = StringComparer.OrdinalIgnoreCase;
+        // A special comparer that does not implement IEqualityComparer<T> interface by purpose.
+        var comparer = Comparer<string>.Create(StringComparer.OrdinalIgnoreCase.Compare);
         var builder = new MultiIntervalBuilder<string>(comparer);
 
         builder.UnionWith(Interval.Degenerate("a", comparer));
-        builder.UnionWith(Interval.Degenerate("A", comparer));
-
         Assert.IsTrue(builder.Contains("A"));
+
+        builder.UnionWith(Interval.Degenerate("A", comparer));
         Assert.HasCount(1, builder.ToMultiInterval().Components);
     }
 }

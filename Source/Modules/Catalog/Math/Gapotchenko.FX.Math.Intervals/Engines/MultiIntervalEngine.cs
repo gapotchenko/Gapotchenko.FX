@@ -5,6 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
+using Gapotchenko.FX.Collections.Generic;
 using Gapotchenko.FX.Math.Intervals.Properties;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -49,12 +50,7 @@ static partial class MultiIntervalEngine
         if (source.Count == 0)
             return [];
 
-        source.Sort(
-            (x, y) =>
-            {
-                int c = IntervalBoundaryEngine.CompareFromBoundaries(x.From, y.From, comparer);
-                return c != 0 ? c : IntervalBoundaryEngine.CompareToBoundaries(x.To, y.To, comparer);
-            });
+        source.Sort((x, y) => IntervalEngine.CompareBounds(x, y, comparer));
 
         var result = new List<TComponent>();
         var current = source[0];
@@ -274,22 +270,7 @@ static partial class MultiIntervalEngine
         TValue value,
         IComparer<TValue> comparer)
     {
-        int lo = 0;
-        int hi = values.Count - 1;
-
-        while (lo <= hi)
-        {
-            int i = lo + ((hi - lo) >> 1);
-            int c = comparer.Compare(values[i], value);
-            if (c < 0)
-                lo = i + 1;
-            else if (c > 0)
-                hi = i - 1;
-            else
-                return true;
-        }
-
-        return false;
+        return values.BinarySearch(value, comparer) >= 0;
     }
 
     public static MultiInterval<TValue> Union<TValue, TComponent, TIntervalSet, TOtherComponent>(

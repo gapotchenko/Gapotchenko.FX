@@ -194,6 +194,17 @@ static class IntervalEngine
             return 0; // contained in the interval
     }
 
+    public static int CompareBounds<TInterval, TOther, TValue>(
+        in TInterval interval,
+        in TOther other,
+        IComparer<TValue> comparer)
+        where TInterval : IIntervalModel<TValue>
+        where TOther : IIntervalModel<TValue>
+    {
+        int c = IntervalBoundaryEngine.CompareFromBoundaries(interval.From, other.From, comparer);
+        return c != 0 ? c : IntervalBoundaryEngine.CompareToBoundaries(interval.To, other.To, comparer);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool Overlaps<TInterval, TOther, TValue>(
         in TInterval interval,

@@ -269,7 +269,7 @@ public sealed class MultiIntervalBuilder<T>
         }
         else
         {
-            int i = m_PointList!.BinarySearch(value);
+            int i = m_PointList!.BinarySearch(value, Comparer);
             if (i < 0)
                 m_PointList.Insert(~i, value);
         }
@@ -277,7 +277,7 @@ public sealed class MultiIntervalBuilder<T>
 
     bool ContainsPoint(T value) =>
         m_PointSet?.Contains(value) ??
-        m_PointList!.BinarySearch(value) >= 0;
+        m_PointList!.BinarySearch(value, Comparer) >= 0;
 
     void RemovePoints<TInterval>(TInterval interval)
         where TInterval : IIntervalModel<T>
