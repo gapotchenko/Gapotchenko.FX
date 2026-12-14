@@ -531,24 +531,55 @@ static partial class MultiIntervalEngine
         if (IsSameInstance(interval, other))
             return backend.Empty(intervalComparer);
 
-        var subtractors = ValidateComponents(otherComponents, intervalComparer, otherParamName).ToList();
         var result = new List<TComponent>();
+        using var subtractors = ValidateComponents(otherComponents, intervalComparer, otherParamName).GetEnumerator();
+        bool hasSubtractor = subtractors.MoveNext();
 
         foreach (var component in intervalComponents)
         {
-            var fragments = new List<TComponent> { component };
-            foreach (var subtractor in subtractors)
+            if (!hasSubtractor)
             {
-                if (fragments.Count == 0)
-                    break;
-
-                var next = new List<TComponent>(fragments.Count + 1);
-                foreach (var fragment in fragments)
-                    Subtract(fragment, subtractor, next, intervalComparer, backend);
-                fragments = next;
+                result.Add(component);
+                continue;
             }
-            result.AddRange(fragments);
+
+            IntervalModel<TValue>? remainder = new IntervalModel<TValue>(component.From, component.To);
+            bool clipped = false;
+            while (hasSubtractor && remainder is { } fragment)
+            {
+                var subtractor = subtractors.Current;
+                if (TrySubtract(fragment, subtractor, intervalComparer, out var left, out var right))
+                {
+                    if (left is { } leading)
+                        result.Add(backend.ConstructComponent(leading.From, leading.To, intervalComparer));
+
+                    clipped = true;
+                    remainder = right;
+
+                    // This subtractor may also reach the next source component.
+                    if (remainder is null)
+                        break;
+                }
+                else if (IntervalBoundaryEngine.CompareBoundaries(subtractor.From, fragment.To, intervalComparer) > 0)
+                {
+                    // Keep the subtractor for a later source component.
+                    break;
+                }
+
+                hasSubtractor = subtractors.MoveNext();
+            }
+
+            if (remainder is { } trailing)
+            {
+                result.Add(clipped
+                    ? backend.ConstructComponent(trailing.From, trailing.To, intervalComparer)
+                    : component);
+            }
         }
+
+        // Validate the trailing subtractors even when they lie beyond the source.
+        while (hasSubtractor)
+            hasSubtractor = subtractors.MoveNext();
 
         return backend.CreateRepresentation(result, intervalComparer);
     }
@@ -819,27 +850,6 @@ static partial class MultiIntervalEngine
 
         if (pending is { } last)
             yield return last;
-    }
-
-    static void Subtract<TValue, TComponent, TSubtractor>(
-        in TComponent interval,
-        in TSubtractor subtractor,
-        List<TComponent> result,
-        IComparer<TValue> comparer,
-        IBackend<TValue, TComponent> backend)
-        where TComponent : IInterval<TValue>
-        where TSubtractor : IIntervalModel<TValue>
-    {
-        if (!TrySubtract(interval, subtractor, comparer, out var left, out var right))
-        {
-            result.Add(interval);
-            return;
-        }
-
-        if (left is { } leftFragment)
-            result.Add(backend.ConstructComponent(leftFragment.From, leftFragment.To, comparer));
-        if (right is { } rightFragment)
-            result.Add(backend.ConstructComponent(rightFragment.From, rightFragment.To, comparer));
     }
 
     static IntervalBoundary<TValue> ComplementBoundary<TValue>(IntervalBoundary<TValue> boundary)

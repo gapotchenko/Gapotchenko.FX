@@ -261,6 +261,52 @@ public sealed partial class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_Except_SubtractorsWithinAndAcrossComponents()
+    {
+        var source = MultiInterval.Create(
+            ValueInterval.Inclusive(0, 10),
+            ValueInterval.Inclusive(20, 30),
+            ValueInterval.Inclusive(40, 50),
+            ValueInterval.Inclusive(60, 70));
+        var subtractors = MultiInterval.Create(
+            ValueInterval.Inclusive(-5, -1),
+            ValueInterval.Inclusive(1, 2),
+            ValueInterval.Inclusive(4, 5),
+            ValueInterval.Inclusive(8, 42),
+            ValueInterval.Inclusive(60, 70),
+            ValueInterval.Inclusive(90, 100));
+
+        AssertComponents(
+            source.Except(subtractors),
+            ValueInterval.InclusiveExclusive(0, 1),
+            ValueInterval.Exclusive(2, 4),
+            ValueInterval.Exclusive(5, 8),
+            ValueInterval.ExclusiveInclusive(42, 50));
+    }
+
+    [TestMethod]
+    public void MultiInterval_Except_InterleavedComponents_LinearComparisons()
+    {
+        int comparisons = 0;
+        var comparer = Comparer<int>.Create((x, y) =>
+        {
+            ++comparisons;
+            return x.CompareTo(y);
+        });
+
+        const int componentCount = 512;
+        var indexes = Enumerable.Range(0, componentCount);
+        var source = MultiInterval.FromValues(indexes.Select(i => i * 4), comparer);
+        var subtractors = MultiInterval.FromValues(indexes.Select(i => i * 4 + 2), comparer);
+
+        comparisons = 0;
+        var result = source.Except(subtractors);
+
+        Assert.IsTrue(comparisons < 32 * (componentCount + componentCount));
+        Assert.AreEqual(source, result);
+    }
+
+    [TestMethod]
     public void MultiInterval_DiscreteIntersection_DiscardsEmptyGap()
     {
         var left = MultiInterval.Create(ValueInterval.InclusiveExclusive(1, 3));
