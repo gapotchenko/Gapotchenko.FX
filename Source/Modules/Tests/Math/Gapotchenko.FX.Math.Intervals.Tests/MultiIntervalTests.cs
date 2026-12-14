@@ -501,10 +501,14 @@ public sealed partial class MultiIntervalTests
         Assert.IsTrue(multiInterval.Equals(valueInterval));
         Assert.IsTrue(multiInterval == interval);
         Assert.IsTrue(multiInterval == valueInterval);
+        Assert.IsTrue(interval == multiInterval);
+        Assert.IsTrue(valueInterval == multiInterval);
 
         Assert.IsTrue(multiInterval.SetEquals(sameValues));
         Assert.IsFalse(multiInterval.Equals(sameValues));
         Assert.IsTrue(multiInterval != sameValues);
+        Assert.IsTrue(interval != sameValues);
+        Assert.IsTrue(valueInterval != sameValues);
     }
 
     [TestMethod]

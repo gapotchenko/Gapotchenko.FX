@@ -49,6 +49,26 @@ partial record Interval<T>
     /// <returns><see langword="true"/> if the specified intervals are not equal; otherwise, <see langword="false"/>.</returns>
     public static bool operator !=(Interval<T>? x, IInterval<T>? y) => !EqualityOperator(x, y);
 
+    /// <summary>
+    /// Determines whether the interval and the interval set use the same comparer and have equal component boundaries,
+    /// or whether both operands are <see langword="null"/>.
+    /// </summary>
+    /// <param name="x">The interval.</param>
+    /// <param name="y">The interval set.</param>
+    /// <returns><see langword="true"/> if the operands are equal; otherwise, <see langword="false"/>.</returns>
+    public static bool operator ==(Interval<T>? x, IIntervalSet<T>? y) =>
+        ReferenceEquals(x, y) ||
+        x is not null && y is not null && x.m_Comparer.Equals(y.Comparer) &&
+        MultiIntervalEngine.ShapeEquals(x.ComponentsCore, y, x.m_Comparer);
+
+    /// <summary>
+    /// Determines whether the operands differ according to interval set shape equality.
+    /// </summary>
+    /// <param name="x">The interval.</param>
+    /// <param name="y">The interval set.</param>
+    /// <returns><see langword="true"/> if the operands differ; otherwise, <see langword="false"/>.</returns>
+    public static bool operator !=(Interval<T>? x, IIntervalSet<T>? y) => !(x == y);
+
     static bool EqualityOperator(Interval<T>? x, IInterval<T>? y) =>
         ReferenceEquals(x, y) ||
         x is not null && x.IntervalEquals(y);

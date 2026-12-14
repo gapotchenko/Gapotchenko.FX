@@ -46,6 +46,28 @@ partial struct ValueInterval<T>
     /// <returns><see langword="true"/> if the specified intervals are not equal; otherwise, <see langword="false"/>.</returns>
     public static bool operator !=(in ValueInterval<T> x, IInterval<T>? y) => !x.IntervalEquals(y);
 
+    /// <summary>
+    /// Determines whether the interval and the interval set use the same comparer and have equal component boundaries.
+    /// </summary>
+    /// <param name="x">The interval.</param>
+    /// <param name="y">The interval set.</param>
+    /// <returns><see langword="true"/> if the operands are equal; otherwise, <see langword="false"/>.</returns>
+    public static bool operator ==(in ValueInterval<T> x, IIntervalSet<T>? y)
+    {
+        var comparer = Comparer<T>.Default;
+        return
+            y is not null && comparer.Equals(y.Comparer) &&
+            MultiIntervalEngine.ShapeEquals(x.ComponentsCore, y, comparer);
+    }
+
+    /// <summary>
+    /// Determines whether the operands differ according to interval set shape equality.
+    /// </summary>
+    /// <param name="x">The interval.</param>
+    /// <param name="y">The interval set.</param>
+    /// <returns><see langword="true"/> if the operands differ; otherwise, <see langword="false"/>.</returns>
+    public static bool operator !=(in ValueInterval<T> x, IIntervalSet<T>? y) => !(x == y);
+
     /// <inheritdoc cref="operator ==(in ValueInterval{T}, IInterval{T}?)"/>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool operator ==(in ValueInterval<T> x, Interval<T>? y) => x.IntervalEquals(y);
