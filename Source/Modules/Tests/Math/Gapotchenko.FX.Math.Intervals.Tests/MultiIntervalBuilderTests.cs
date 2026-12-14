@@ -1,0 +1,79 @@
+// Gapotchenko.FX
+// Copyright © Gapotchenko and Contributors
+//
+// File introduced by: Oleksiy Gapotchenko
+// Year of introduction: 2026
+
+namespace Gapotchenko.FX.Math.Intervals.Tests;
+
+[TestClass]
+public sealed class MultiIntervalBuilderTests
+{
+    [TestMethod]
+    public void MultiIntervalBuilder_Construction()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+
+        builder.UnionWith(ValueInterval.Inclusive(1, 5));
+        builder.ExceptWith(ValueInterval.Inclusive(2, 4));
+        builder.UnionWith(ValueInterval.Degenerate(3));
+
+        var result = builder.ToMultiInterval();
+        Assert.IsTrue(result.SetEquals(MultiInterval.Create(
+            Interval.Create(IntervalBoundary.Inclusive(1), IntervalBoundary.Exclusive(2)),
+            Interval.Degenerate(3),
+            Interval.Create(IntervalBoundary.Exclusive(4), IntervalBoundary.Inclusive(5)))));
+        Assert.AreSame(result, builder.ToMultiInterval());
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_InvertedConstruction()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+
+        builder.UnionWith(ValueInterval.Infinite<int>());
+        builder.ExceptWith(ValueInterval.Degenerate(1));
+        builder.ExceptWith(ValueInterval.Degenerate(3));
+
+        Assert.IsTrue(builder.Contains(0));
+        Assert.IsFalse(builder.Contains(1));
+        Assert.IsFalse(builder.Contains(3));
+        Assert.IsTrue(builder.Contains(4));
+
+        var result = builder.ToMultiInterval();
+        Assert.IsTrue(result.SetEquals(
+            MultiInterval.Infinite<int>().Except(
+                MultiInterval.FromValues([1, 3]))));
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IntervalSetOperations()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(MultiInterval.Create(ValueInterval.Inclusive(1, 5)));
+        builder.IntersectWith(MultiInterval.Create(ValueInterval.Inclusive(3, 7)));
+        builder.SymmetricExceptWith(MultiInterval.FromValues([3, 6]));
+
+        Assert.IsTrue(builder.ToMultiInterval().SetEquals(
+            Interval.Create(IntervalBoundary.Exclusive(3), IntervalBoundary.Inclusive(6))));
+
+        builder.Complement();
+        Assert.IsFalse(builder.Contains(4));
+        Assert.IsTrue(builder.Contains(7));
+        builder.Clear();
+        Assert.IsTrue(builder.IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_CustomComparerWithoutEqualityComparer()
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var builder = new MultiIntervalBuilder<string>(comparer);
+
+        builder.UnionWith(Interval.Degenerate("a", comparer));
+        builder.UnionWith(Interval.Degenerate("A", comparer));
+
+        Assert.IsTrue(builder.Contains("A"));
+        Assert.HasCount(1, builder.ToMultiInterval().Components);
+    }
+}

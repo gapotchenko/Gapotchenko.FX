@@ -1,0 +1,393 @@
+// Gapotchenko.FX
+//
+// Copyright © Gapotchenko and Contributors
+//
+// File introduced by: Oleksiy Gapotchenko
+// Year of introduction: 2026
+
+using Gapotchenko.FX.Math.Intervals.Engines;
+using System.Diagnostics;
+
+namespace Gapotchenko.FX.Math.Intervals;
+
+/// <summary>
+/// Provides an efficient mutable construction facility for immutable multi-intervals.
+/// </summary>
+/// <typeparam name="T">The type of values in a multi-interval.</typeparam>
+[DebuggerDisplay("{ToMultiInterval(),nq}")]
+public sealed class MultiIntervalBuilder<T>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MultiIntervalBuilder{T}"/> class.
+    /// </summary>
+    /// <param name="comparer">
+    /// The comparer to use, or <see langword="null"/> to use the default comparer for type <typeparamref name="T"/>.
+    /// </param>
+    public MultiIntervalBuilder(IComparer<T>? comparer = null)
+    {
+        var actualComparer = Empty.Nullify(comparer);
+        var effectiveComparer = actualComparer ?? Comparer<T>.Default;
+
+        var equalityComparer = actualComparer is null
+            ? EqualityComparer<T>.Default
+            : actualComparer as IEqualityComparer<T>;
+
+        if (equalityComparer is not null)
+            m_PointSet = [with(equalityComparer)];
+        else
+            m_PointList = [];
+
+        Comparer = effectiveComparer;
+        m_RangeComparer = new IntervalModelComparer<T>(effectiveComparer);
+    }
+
+    /// <summary>
+    /// Gets the comparer used by the builder.
+    /// </summary>
+    public IComparer<T> Comparer { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the multi-interval under construction is empty.
+    /// </summary>
+    public bool IsEmpty => !m_Inverted && ModelCount == 0;
+
+    /// <summary>
+    /// Determines whether the multi-interval under construction contains the specified value.
+    /// </summary>
+    /// <param name="value">The value to locate.</param>
+    public bool Contains(T value)
+    {
+        bool contains =
+            ContainsPoint(value) ||
+            MultiIntervalEngine.Contains(m_Ranges, value, Comparer);
+        return contains ^ m_Inverted;
+    }
+
+    /// <summary>
+    /// Unites the multi-interval under construction with the specified interval.
+    /// </summary>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    /// <param name="interval">The interval to unite with.</param>
+    public void UnionWith<TInterval>(in TInterval interval)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(interval);
+        IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
+
+        if (interval.IsEmpty)
+            return;
+
+        InvalidateSnapshot();
+        if (m_Inverted)
+            Exclude(interval);
+        else if (Include(interval))
+            MakeInfinite();
+    }
+
+    /// <summary>
+    /// Excepts the specified interval from the multi-interval under construction.
+    /// </summary>
+    /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
+    /// <param name="interval">The interval to except.</param>
+    public void ExceptWith<TInterval>(in TInterval interval)
+        where TInterval : IInterval<T>
+    {
+        ArgumentNullException.ThrowIfNull(interval);
+        IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
+
+        if (interval.IsEmpty)
+            return;
+
+        InvalidateSnapshot();
+        if (m_Inverted)
+        {
+            if (Include(interval))
+                ClearCore();
+        }
+        else
+        {
+            Exclude(interval);
+        }
+    }
+
+    /// <summary>
+    /// Unites the multi-interval under construction with the specified interval set.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to unite with.</param>
+    public void UnionWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
+        foreach (var component in intervalSet.Components)
+            UnionWith(component);
+    }
+
+    /// <summary>
+    /// Intersects the multi-interval under construction with the specified interval set.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to intersect with.</param>
+    public void IntersectWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+        ReplaceWith(ToMultiInterval().Intersect(intervalSet));
+    }
+
+    /// <summary>
+    /// Excepts the specified interval set from the multi-interval under construction.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to except.</param>
+    public void ExceptWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
+        foreach (var component in intervalSet.Components)
+            ExceptWith(component);
+    }
+
+    /// <summary>
+    /// Modifies the multi-interval under construction to contain only elements present in either it or the specified interval set, but not both.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to symmetrically except with.</param>
+    public void SymmetricExceptWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+        ReplaceWith(ToMultiInterval().SymmetricExcept(intervalSet));
+    }
+
+    /// <summary>
+    /// Complements the multi-interval under construction.
+    /// </summary>
+    public void Complement()
+    {
+        m_Inverted = !m_Inverted;
+        InvalidateSnapshot();
+    }
+
+    /// <summary>
+    /// Removes all elements from the multi-interval under construction.
+    /// </summary>
+    public void Clear()
+    {
+        ClearCore();
+        InvalidateSnapshot();
+    }
+
+    bool Include<TInterval>(in TInterval interval)
+        where TInterval : IIntervalModel<T>
+    {
+        if (IntervalEngine.IsInfinite<TInterval, T>(interval))
+        {
+            return true;
+        }
+        else if (IntervalEngine.IsDegenerate(interval, Comparer))
+        {
+            AddPoint(interval.From.Value);
+            return false;
+        }
+        else
+        {
+            RemovePoints(interval);
+            m_Ranges.Add(new(interval.From, interval.To));
+            NormalizeRanges();
+            return false;
+        }
+    }
+
+    void Exclude<TInterval>(in TInterval interval)
+        where TInterval : IIntervalModel<T>
+    {
+        if (IntervalEngine.IsInfinite<TInterval, T>(interval))
+        {
+            ClearModels();
+            return;
+        }
+
+        RemovePoints(interval);
+
+        m_RangeBuffer.Clear();
+        foreach (var range in m_Ranges)
+            MultiIntervalEngine.Subtract(range, interval, m_RangeBuffer, Comparer);
+
+        (m_Ranges, m_RangeBuffer) = (m_RangeBuffer, m_Ranges);
+        ConvertDegenerateRangesToPoints();
+    }
+
+    void NormalizeRanges()
+    {
+        m_Ranges.Sort(m_RangeComparer);
+        if (m_Ranges.Count < 2)
+            return;
+
+        int writeIndex = 0;
+        var current = m_Ranges[0];
+        for (int i = 1; i < m_Ranges.Count; ++i)
+        {
+            var next = m_Ranges[i];
+            if (MultiIntervalEngine.CanCoalesce(current, next, Comparer))
+            {
+                current = new(
+                    current.From,
+                    IntervalBoundaryEngine.MaxToBoundary(current.To, next.To, Comparer));
+            }
+            else
+            {
+                m_Ranges[writeIndex++] = current;
+                current = next;
+            }
+        }
+        m_Ranges[writeIndex++] = current;
+
+        if (writeIndex < m_Ranges.Count)
+            m_Ranges.RemoveRange(writeIndex, m_Ranges.Count - writeIndex);
+    }
+
+    void ConvertDegenerateRangesToPoints()
+    {
+        for (int i = m_Ranges.Count - 1; i >= 0; --i)
+        {
+            var range = m_Ranges[i];
+            if (IntervalEngine.IsDegenerate(range, Comparer))
+            {
+                m_Ranges.RemoveAt(i);
+                AddPoint(range.From.Value);
+            }
+        }
+    }
+
+    void AddPoint(T value)
+    {
+        if (MultiIntervalEngine.Contains(m_Ranges, value, Comparer))
+            return;
+
+        if (m_PointSet is not null)
+        {
+            m_PointSet.Add(value);
+        }
+        else
+        {
+            int i = m_PointList!.BinarySearch(value);
+            if (i < 0)
+                m_PointList.Insert(~i, value);
+        }
+    }
+
+    bool ContainsPoint(T value) =>
+        m_PointSet?.Contains(value) ??
+        m_PointList!.BinarySearch(value) >= 0;
+
+    void RemovePoints<TInterval>(TInterval interval)
+        where TInterval : IIntervalModel<T>
+    {
+        if (m_PointSet is not null)
+            m_PointSet.ExceptWith([.. m_PointSet.Where(IsHit)]);
+        else
+            m_PointList!.RemoveAll(IsHit);
+
+        bool IsHit(T point) => IntervalEngine.Contains(interval, point, Comparer);
+    }
+
+    void ReplaceWith(MultiInterval<T> value)
+    {
+        ClearCore();
+
+        foreach (var component in value.Components)
+        {
+            if (Include(component))
+            {
+                MakeInfinite();
+                break;
+            }
+        }
+
+        InvalidateSnapshot();
+    }
+
+    #region Snapshot
+
+    void InvalidateSnapshot()
+    {
+        m_Snapshot = null;
+    }
+
+    /// <summary>
+    /// Creates an immutable multi-interval snapshot of the current builder state.
+    /// </summary>
+    public MultiInterval<T> ToMultiInterval()
+    {
+        if (m_Snapshot is not null)
+            return m_Snapshot;
+
+        MultiInterval<T> result;
+        if (ModelCount == 0)
+        {
+            result = m_Inverted ? MultiInterval.Infinite(Comparer) : MultiInterval.Empty(Comparer);
+        }
+        else
+        {
+            result = MultiInterval.Create(EnumerateModels(), Comparer);
+            if (m_Inverted)
+                result = result.Complement();
+        }
+
+        return m_Snapshot = result;
+    }
+
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    MultiInterval<T>? m_Snapshot;
+
+    #endregion
+
+    void MakeInfinite()
+    {
+        ClearModels();
+        m_Inverted = true;
+    }
+
+    void ClearCore()
+    {
+        ClearModels();
+        m_Inverted = false;
+    }
+
+    bool m_Inverted;
+
+    #region Models
+
+    IEnumerable<IntervalModel<T>> EnumerateModels()
+    {
+        foreach (var range in m_Ranges)
+            yield return range;
+
+        foreach (var point in Points)
+        {
+            var boundary = IntervalBoundary.Inclusive(point);
+            yield return new(boundary, boundary);
+        }
+    }
+
+    int ModelCount => m_Ranges.Count + Points.Count;
+
+    IReadOnlyCollection<T> Points => (IReadOnlyCollection<T>?)m_PointSet ?? m_PointList!;
+
+    void ClearModels()
+    {
+        m_PointSet?.Clear();
+        m_PointList?.Clear();
+        m_Ranges.Clear();
+        m_RangeBuffer.Clear();
+    }
+
+    readonly HashSet<T>? m_PointSet;
+    readonly List<T>? m_PointList;
+
+    List<IntervalModel<T>> m_Ranges = [];
+    List<IntervalModel<T>> m_RangeBuffer = [];
+
+    readonly IComparer<IntervalModel<T>> m_RangeComparer;
+
+    #endregion
+}

@@ -5,6 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
+using Gapotchenko.FX.Linq;
 using Gapotchenko.FX.Math.Intervals.Engines;
 using Gapotchenko.FX.Math.Intervals.Properties;
 
@@ -31,21 +32,30 @@ partial class MultiInterval<TValue, TComponent>
         Backend backend)
         where TSource : IInterval<TValue>
     {
-        var source = new List<TSource>();
+        intervals = intervals.Memoize();
+
         foreach (var interval in intervals)
         {
             if (interval is null)
                 throw new ArgumentException(Resources.IntervalSequenceHasNull, nameof(intervals));
             comparer ??= interval.Comparer;
             IntervalEngine.ValidateComparerCompatibility(interval, comparer, nameof(intervals));
-            source.Add(interval);
         }
         comparer ??= Comparer<TValue>.Default;
 
-        var components = new List<TComponent>(source.Count);
-        foreach (var interval in source)
+        return CreateModels(intervals, comparer, backend);
+    }
+
+    public static MultiInterval<TValue> CreateModels<TInterval>(
+        IEnumerable<TInterval> intervals,
+        IComparer<TValue> comparer,
+        Backend backend)
+        where TInterval : IIntervalModel<TValue>
+    {
+        var components = new List<TComponent>();
+        foreach (var interval in intervals)
         {
-            if (!interval.IsEmpty)
+            if (!IntervalEngine.IsEmpty(interval, comparer))
                 components.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
         }
 

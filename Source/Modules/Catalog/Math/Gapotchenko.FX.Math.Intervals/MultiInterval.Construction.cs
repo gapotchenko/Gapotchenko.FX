@@ -152,6 +152,21 @@ partial class MultiInterval
                     Backends.Reference<TValue>.Instance);
     }
 
+    internal static MultiInterval<T> Create<T>(
+        IEnumerable<IntervalModel<T>> intervals,
+        IComparer<T> comparer)
+    {
+        return CanUseValueBackend(comparer) ?
+            MultiInterval<T, ValueInterval<T>>.CreateModels(
+                intervals,
+                comparer,
+                Backends.Value<T>.Instance) :
+            MultiInterval<T, Interval<T>>.CreateModels(
+                intervals,
+                comparer,
+                Backends.Reference<T>.Instance);
+    }
+
     static bool CanUseValueBackend<T>(IComparer<T>? comparer) =>
         FX.Empty.Nullify(comparer) is null;
 

@@ -177,11 +177,11 @@ static partial class MultiIntervalEngine
             yield return last;
     }
 
-    static bool CanCoalesce<TValue, TComponent>(
+    public static bool CanCoalesce<TValue, TComponent>(
         in TComponent left,
         in TComponent right,
         IComparer<TValue> comparer)
-        where TComponent : IInterval<TValue>
+        where TComponent : IIntervalModel<TValue>
     {
         if (left.To.Kind is IntervalBoundaryKind.PositiveInfinity)
             return true;
@@ -200,6 +200,37 @@ static partial class MultiIntervalEngine
             left.To.Kind is IntervalBoundaryKind.Inclusive &&
             right.From.Kind is IntervalBoundaryKind.Inclusive &&
             IntervalEngine.AreAdjacent(left.To.Value, right.From.Value, comparer);
+    }
+
+    public static void Subtract<TValue, TInterval, TSubtractor>(
+        in TInterval interval,
+        in TSubtractor subtractor,
+        List<IntervalModel<TValue>> result,
+        IComparer<TValue> comparer)
+        where TInterval : IIntervalModel<TValue>
+        where TSubtractor : IIntervalModel<TValue>
+    {
+        if (!IntervalEngine.IntervalsOverlap(interval, subtractor, comparer))
+        {
+            result.Add(new(interval.From, interval.To));
+            return;
+        }
+
+        var from = IntervalBoundaryEngine.MaxFromBoundary(interval.From, subtractor.From, comparer);
+        var to = IntervalBoundaryEngine.MinToBoundary(interval.To, subtractor.To, comparer);
+
+        if (from.Kind is not IntervalBoundaryKind.NegativeInfinity)
+        {
+            var left = new IntervalModel<TValue>(interval.From, ComplementBoundary(from));
+            if (!IntervalEngine.IsEmpty(left, comparer))
+                result.Add(left);
+        }
+        if (to.Kind is not IntervalBoundaryKind.PositiveInfinity)
+        {
+            var right = new IntervalModel<TValue>(ComplementBoundary(to), interval.To);
+            if (!IntervalEngine.IsEmpty(right, comparer))
+                result.Add(right);
+        }
     }
 
     #endregion
