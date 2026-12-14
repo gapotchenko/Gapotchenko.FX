@@ -185,15 +185,80 @@ public sealed class MultiIntervalBuilder<T>
         }
         else if (IntervalEngine.IsDegenerate(interval, Comparer))
         {
-            AddPoint(interval.From.Value);
-            return false;
+            return IncludePoint(interval.From.Value);
         }
         else
         {
-            RemovePoints(interval);
+            AbsorbPoints(interval);
             m_Ranges.Add(new(interval.From, interval.To));
             NormalizeRanges();
+            return RangesAreInfinite;
+        }
+    }
+
+    bool IncludePoint(T value)
+    {
+        var boundary = IntervalBoundary.Inclusive(value);
+        var point = new IntervalModel<T>(boundary, boundary);
+
+        int i = m_Ranges.BinarySearch(point, m_RangeComparer);
+        if (i >= 0)
+            return RangesAreInfinite;
+        i = ~i;
+
+        bool canCoalesce =
+            i > 0 && MultiIntervalEngine.CanCoalesce(m_Ranges[i - 1], point, Comparer) ||
+            i < m_Ranges.Count && MultiIntervalEngine.CanCoalesce(point, m_Ranges[i], Comparer);
+
+        if (!canCoalesce)
+        {
+            AddPoint(value);
             return false;
+        }
+
+        RemovePoint(value);
+        m_Ranges.Insert(i, point);
+        NormalizeRanges();
+        return RangesAreInfinite;
+    }
+
+    bool RangesAreInfinite =>
+        m_Ranges is [var range] &&
+        IntervalEngine.IsInfinite<IntervalModel<T>, T>(range);
+
+    void AbsorbPoints<TInterval>(in TInterval interval)
+        where TInterval : IIntervalModel<T>
+    {
+        var model = new IntervalModel<T>(interval.From, interval.To);
+
+        m_PointBuffer.Clear();
+        foreach (var point in Points)
+        {
+            if (Touches(point))
+                m_PointBuffer.Add(point);
+        }
+
+        foreach (var point in m_PointBuffer)
+        {
+            RemovePoint(point);
+
+            var boundary = IntervalBoundary.Inclusive(point);
+            m_Ranges.Add(new(boundary, boundary));
+        }
+
+        m_PointBuffer.Clear();
+
+        bool Touches(T point)
+        {
+            var boundary = IntervalBoundary.Inclusive(point);
+            var pointModel = new IntervalModel<T>(boundary, boundary);
+
+            return
+                IntervalEngine.Contains(model, point, Comparer) ||
+                IntervalBoundaryEngine.CompareFromBoundaries(model.From, point, Comparer) > 0 &&
+                    MultiIntervalEngine.CanCoalesce(pointModel, model, Comparer) ||
+                IntervalBoundaryEngine.CompareToBoundaries(model.To, point, Comparer) < 0 &&
+                    MultiIntervalEngine.CanCoalesce(model, pointModel, Comparer);
         }
     }
 
@@ -278,6 +343,20 @@ public sealed class MultiIntervalBuilder<T>
     bool ContainsPoint(T value) =>
         m_PointSet?.Contains(value) ??
         m_PointList!.BinarySearch(value, Comparer) >= 0;
+
+    void RemovePoint(T value)
+    {
+        if (m_PointSet is not null)
+        {
+            m_PointSet.Remove(value);
+        }
+        else
+        {
+            int i = m_PointList!.BinarySearch(value, Comparer);
+            if (i >= 0)
+                m_PointList.RemoveAt(i);
+        }
+    }
 
     void RemovePoints<TInterval>(TInterval interval)
         where TInterval : IIntervalModel<T>
@@ -377,12 +456,14 @@ public sealed class MultiIntervalBuilder<T>
     {
         m_PointSet?.Clear();
         m_PointList?.Clear();
+        m_PointBuffer.Clear();
         m_Ranges.Clear();
         m_RangeBuffer.Clear();
     }
 
     readonly HashSet<T>? m_PointSet;
     readonly List<T>? m_PointList;
+    readonly List<T> m_PointBuffer = [];
 
     List<IntervalModel<T>> m_Ranges = [];
     List<IntervalModel<T>> m_RangeBuffer = [];

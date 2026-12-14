@@ -47,6 +47,88 @@ public sealed class MultiIntervalBuilderTests
     }
 
     [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_WhenInvertedRangesCoverUniverse()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.Infinite<int>());
+
+        builder.ExceptWith(ValueInterval.ToInclusive(0));
+        builder.ExceptWith(ValueInterval.FromExclusive(0));
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_AfterComplementingRangesCoveringUniverse()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.ToInclusive(0));
+        builder.UnionWith(ValueInterval.FromExclusive(0));
+
+        builder.Complement();
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_WhenPointCompletesInvertedUniverseCoverage()
+    {
+        var builder = new MultiIntervalBuilder<double>();
+        builder.UnionWith(ValueInterval.Infinite<double>());
+
+        builder.ExceptWith(ValueInterval.ToExclusive(0.0));
+        builder.ExceptWith(ValueInterval.FromExclusive(0.0));
+        builder.ExceptWith(ValueInterval.Degenerate(0.0));
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_WhenInvertedRangesCompleteCoverageAroundPoint()
+    {
+        var builder = new MultiIntervalBuilder<double>();
+        builder.UnionWith(ValueInterval.Infinite<double>());
+
+        builder.ExceptWith(ValueInterval.Degenerate(0.0));
+        builder.ExceptWith(ValueInterval.ToExclusive(0.0));
+        builder.ExceptWith(ValueInterval.FromExclusive(0.0));
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_AfterComplementingPointCompletedUniverse()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.ToInclusive(-1));
+        builder.UnionWith(ValueInterval.FromInclusive(1));
+        builder.UnionWith(ValueInterval.Degenerate(0));
+
+        builder.Complement();
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_IsEmpty_AfterComplementingRangesCompletedAroundPoint()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.Degenerate(0));
+        builder.UnionWith(ValueInterval.ToInclusive(-1));
+        builder.UnionWith(ValueInterval.FromInclusive(1));
+
+        builder.Complement();
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
     public void MultiIntervalBuilder_IntervalSetOperations()
     {
         var builder = new MultiIntervalBuilder<int>();
