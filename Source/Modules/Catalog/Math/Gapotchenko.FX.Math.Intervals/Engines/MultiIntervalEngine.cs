@@ -718,7 +718,7 @@ static partial class MultiIntervalEngine
 
     public static bool ShapeEquals<T, TComponent>(
         IEnumerable<TComponent> components,
-        MultiInterval<T> other,
+        IIntervalSet<T> other,
         IComparer<T> comparer)
         where TComponent : IInterval<T>
         => other is IIntervalSet<T, TComponent> typed

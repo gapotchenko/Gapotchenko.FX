@@ -492,13 +492,19 @@ public sealed partial class MultiIntervalTests
     [TestMethod]
     public void MultiInterval_Equality_IntervalSet()
     {
-        var multiInterval = MultiInterval.FromValues([1]);
-        IIntervalSet<int> interval = ValueInterval.Degenerate(1);
+        var interval = Interval.InclusiveExclusive(1, 3);
+        var valueInterval = ValueInterval.InclusiveExclusive(1, 3);
+        IIntervalSet<int> sameValues = ValueInterval.Inclusive(1, 2);
+        var multiInterval = MultiInterval.Create(interval);
 
-        Assert.IsTrue(multiInterval.SetEquals(interval));
-        Assert.IsFalse(multiInterval == interval);
-        Assert.IsTrue(multiInterval != interval);
-        Assert.IsFalse(multiInterval.Equals(interval));
+        Assert.IsTrue(multiInterval.Equals(interval));
+        Assert.IsTrue(multiInterval.Equals(valueInterval));
+        Assert.IsTrue(multiInterval == interval);
+        Assert.IsTrue(multiInterval == valueInterval);
+
+        Assert.IsTrue(multiInterval.SetEquals(sameValues));
+        Assert.IsFalse(multiInterval.Equals(sameValues));
+        Assert.IsTrue(multiInterval != sameValues);
     }
 
     [TestMethod]

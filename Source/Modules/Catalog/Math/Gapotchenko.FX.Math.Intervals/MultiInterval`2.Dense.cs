@@ -92,7 +92,7 @@ partial class MultiInterval<TValue, TComponent>
         private protected override bool SetEqualsCore<TIntervalSet, TInterval>(in TIntervalSet other, IEnumerable<TInterval> otherComponents) =>
             MultiIntervalEngine.SetEquals(this, m_Components, other, otherComponents, Comparer);
 
-        private protected override bool EqualsCore(MultiInterval<TValue> other) =>
+        private protected override bool EqualsCore(IIntervalSet<TValue> other) =>
             MultiIntervalEngine.ShapeEquals(m_Components, other, Comparer);
 
         public override int GetHashCode() =>
