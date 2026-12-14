@@ -431,7 +431,9 @@ public sealed class MultiIntervalBuilder<T>
         }
         else
         {
-            result = MultiInterval.Create(EnumerateModels(), Comparer);
+            result = m_Ranges.Count == 0
+                ? MultiInterval.FromValues(Points, Comparer)
+                : MultiInterval.Create(EnumerateModels(), Comparer);
             if (m_Inverted)
                 result = result.Complement();
         }
