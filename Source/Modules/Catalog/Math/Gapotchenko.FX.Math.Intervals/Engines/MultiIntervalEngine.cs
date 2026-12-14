@@ -345,7 +345,9 @@ static partial class MultiIntervalEngine
         where TSubtractor : IIntervalModel<TValue>
     {
         left = right = null;
-        if (!TryIntersect(interval, subtractor, comparer, out var intersection))
+        var intersection = IntersectBounds(interval, subtractor, comparer);
+        // A discrete gap may contain no values and still affect the shape of the fragments.
+        if (IntervalEngine.IsEmpty(intersection, comparer))
             return false;
 
         if (intersection.From.Kind is not IntervalBoundaryKind.NegativeInfinity &&
@@ -367,12 +369,21 @@ static partial class MultiIntervalEngine
         IComparer<T> comparer,
         out IntervalModel<T> intersection)
         where TLeft : IIntervalModel<T>
+        where TRight : IIntervalModel<T>
+    {
+        intersection = IntersectBounds(left, right, comparer);
+        return HasValues(intersection.From, intersection.To, comparer);
+    }
+
+    static IntervalModel<T> IntersectBounds<T, TLeft, TRight>(
+        in TLeft left,
+        in TRight right,
+        IComparer<T> comparer)
+        where TLeft : IIntervalModel<T>
         where TRight : IIntervalModel<T> =>
-        TryCreateComponent(
+        new(
             IntervalBoundaryEngine.MaxFromBoundary(left.From, right.From, comparer),
-            IntervalBoundaryEngine.MinToBoundary(left.To, right.To, comparer),
-            comparer,
-            out intersection);
+            IntervalBoundaryEngine.MinToBoundary(left.To, right.To, comparer));
 
     #endregion
 

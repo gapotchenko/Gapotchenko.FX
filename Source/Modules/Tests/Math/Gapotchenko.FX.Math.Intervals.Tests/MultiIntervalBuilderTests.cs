@@ -168,6 +168,48 @@ public sealed class MultiIntervalBuilderTests
     }
 
     [TestMethod]
+    public void MultiIntervalBuilder_InvertedUnion_PreservesBoundaryShape()
+    {
+        var excluded = ValueInterval.ToExclusive(2);
+        var added = ValueInterval.ExclusiveInclusive(1, 4);
+        var expected = MultiInterval.Create(ValueInterval.FromExclusive(1));
+
+        var inverted = new MultiIntervalBuilder<int>();
+        inverted.Complement();
+        inverted.ExceptWith(excluded);
+        inverted.UnionWith(added);
+
+        var direct = new MultiIntervalBuilder<int>();
+        direct.UnionWith(ValueInterval.FromInclusive(2));
+        direct.UnionWith(added);
+
+        Assert.AreEqual(expected, direct.ToMultiInterval());
+        Assert.AreEqual(expected, inverted.ToMultiInterval());
+        Assert.AreEqual(expected, MultiInterval.Infinite<int>().Except(excluded).Union(added));
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_DiscreteSubtraction_ClipsBoundaryWithoutRemovingValues()
+    {
+        var initial = ValueInterval.FromExclusive(1);
+        var removed = ValueInterval.ToExclusive(2);
+        var expected = MultiInterval.Create(ValueInterval.FromInclusive(2));
+
+        var direct = new MultiIntervalBuilder<int>();
+        direct.UnionWith(initial);
+        direct.ExceptWith(removed);
+
+        var inverted = new MultiIntervalBuilder<int>();
+        inverted.Complement();
+        inverted.ExceptWith(ValueInterval.ToInclusive(1));
+        inverted.ExceptWith(removed);
+
+        Assert.AreEqual(expected, inverted.ToMultiInterval());
+        Assert.AreEqual(expected, direct.ToMultiInterval());
+        Assert.AreEqual(expected, MultiInterval.Create(initial).Except(removed));
+    }
+
+    [TestMethod]
     public void MultiIntervalBuilder_DiscretePointsCoverEntireDomain()
     {
         var builder = new MultiIntervalBuilder<byte>();
