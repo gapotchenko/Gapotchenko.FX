@@ -28,7 +28,7 @@ static partial class MultiIntervalEngine
 
         MultiInterval<TValue> Infinite(IComparer<TValue>? comparer);
 
-        MultiInterval<TValue> CreateRepresentation(IReadOnlyList<TComponent> components, IComparer<TValue> comparer);
+        MultiInterval<TValue> CreateRepresentation(IReadOnlyList<TComponent> components, IComparer<TValue>? comparer);
     }
 
     #region Normalization
@@ -83,7 +83,7 @@ static partial class MultiIntervalEngine
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
     {
-        var source = new List<TValue>(values);
+        var source = values.ToList();
         if (source.Count == 0)
             return [];
 
