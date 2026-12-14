@@ -7,6 +7,31 @@ namespace Gapotchenko.FX.Collections.Tests.Generic;
 
 public class ListExtensionsTests
 {
+    [Fact]
+    public void GenericList_BinarySearch()
+    {
+        IReadOnlyList<string> readOnlyList = ["a", "B", "c"];
+        IList<string> list = ["a", "B", "c"];
+        var comparer = StringComparer.OrdinalIgnoreCase;
+
+        Assert.Equal(1, readOnlyList.BinarySearch("b", comparer));
+        Assert.Equal(1, list.BinarySearch("b", comparer));
+        Assert.Equal(~2, readOnlyList.BinarySearch("bb", comparer));
+        Assert.Equal(~2, list.BinarySearch("bb", comparer));
+    }
+
+    [Fact]
+    public void GenericList_BinarySearch_Range()
+    {
+        IReadOnlyList<int> readOnlyList = [1, 3, 5, 7, 9];
+        IList<int> list = [1, 3, 5, 7, 9];
+
+        Assert.Equal(3, readOnlyList.BinarySearch(1..4, 7));
+        Assert.Equal(3, list.BinarySearch(1..4, 7));
+        Assert.Equal(~3, readOnlyList.BinarySearch(1..3, 7));
+        Assert.Equal(~3, list.BinarySearch(1..3, 7));
+    }
+
     class SortItem : IComparable<SortItem>
     {
         public int SortOrder { get; set; }
