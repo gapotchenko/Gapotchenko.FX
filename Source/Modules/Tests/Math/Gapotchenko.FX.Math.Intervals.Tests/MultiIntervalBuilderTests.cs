@@ -313,6 +313,41 @@ public sealed class MultiIntervalBuilderTests
         Assert.IsTrue(result.Components.First().IntervalEquals(Interval.Inclusive(0, 2, comparer)));
     }
 
+    [TestMethod]
+    public void MultiIntervalBuilder_AdjacentPoints_CoalesceLikeMultiInterval()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.Degenerate(-15));
+        builder.UnionWith(ValueInterval.Degenerate(-14));
+        builder.ExceptWith(ValueInterval.Degenerate(-15));
+
+        var expected = MultiInterval.Create(ValueInterval.Degenerate(-15))
+            .Union(ValueInterval.Degenerate(-14))
+            .Except(ValueInterval.Degenerate(-15));
+
+        var result = builder.ToMultiInterval();
+        Assert.AreEqual(expected, result);
+        Assert.IsTrue(result.Components.Single().IntervalEquals(
+            Interval.Create(IntervalBoundary.Exclusive(-15), IntervalBoundary.Inclusive(-14))));
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_PointBridgingAdjacentPoints_Coalesces()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.Degenerate(1));
+        builder.UnionWith(ValueInterval.Degenerate(3));
+        builder.UnionWith(ValueInterval.Degenerate(2));
+
+        var result = builder.ToMultiInterval();
+        Assert.IsTrue(result.Components.Single().IntervalEquals(Interval.Inclusive(1, 3)));
+
+        builder.ExceptWith(ValueInterval.Degenerate(2));
+        Assert.AreEqual(
+            MultiInterval.Create(ValueInterval.Inclusive(1, 3)).Except(ValueInterval.Degenerate(2)),
+            builder.ToMultiInterval());
+    }
+
     sealed class CountingComparer : IComparer<int>
     {
         public int Comparisons { get; set; }

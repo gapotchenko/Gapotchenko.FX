@@ -232,7 +232,11 @@ public sealed class MultiIntervalBuilder<T>
 
         bool canCoalesce =
             m_Ranges.TryGetFloor(point, out var previous) && MultiIntervalEngine.CanCoalesce(previous, point, Comparer) ||
-            m_Ranges.TryGetCeiling(point, out var next) && MultiIntervalEngine.CanCoalesce(point, next, Comparer);
+            m_Ranges.TryGetCeiling(point, out var next) && MultiIntervalEngine.CanCoalesce(point, next, Comparer) ||
+            // Adjacent discrete points coalesce into a range, as they do in a multi-interval.
+            IntervalEngine.HasDiscreteOrder(Comparer) &&
+                (IntervalEngine.TryStepDiscrete(value, Comparer, forward: false, out var below) && ContainsPoint(below) ||
+                IntervalEngine.TryStepDiscrete(value, Comparer, forward: true, out var above) && ContainsPoint(above));
 
         if (!canCoalesce)
         {
