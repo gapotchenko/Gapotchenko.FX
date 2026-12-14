@@ -4,6 +4,8 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2026
 
+using System.Globalization;
+
 namespace Gapotchenko.FX.Math.Intervals.Tests;
 
 [TestClass]
@@ -509,6 +511,27 @@ public sealed partial class MultiIntervalTests
         Assert.IsTrue(multiInterval != sameValues);
         Assert.IsTrue(interval != sameValues);
         Assert.IsTrue(valueInterval != sameValues);
+    }
+
+    [TestMethod]
+    [DataRow("[1,3)")]
+    [DataRow("{}")]
+    public void MultiInterval_ObjectEquality_SingleInterval(string text)
+    {
+        var valueInterval = ValueInterval.Parse<int>(text, CultureInfo.InvariantCulture);
+        Interval<int> interval = valueInterval;
+        var multiInterval = MultiInterval.Create(interval);
+
+        Assert.IsTrue(multiInterval.Equals((object)valueInterval));
+        Assert.IsTrue(valueInterval.Equals((object)multiInterval));
+        Assert.AreEqual(interval.GetHashCode(), multiInterval.GetHashCode());
+        Assert.AreEqual(valueInterval.GetHashCode(), multiInterval.GetHashCode());
+
+        var miSet = new HashSet<IIntervalSet<int>> { multiInterval };
+        Assert.Contains(valueInterval, miSet);
+
+        var viSet = new HashSet<ValueInterval<int>> { valueInterval };
+        Assert.Contains(multiInterval, viSet);
     }
 
     [TestMethod]

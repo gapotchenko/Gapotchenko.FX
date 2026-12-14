@@ -78,8 +78,12 @@ partial struct ValueInterval<T>
 
     /// <inheritdoc/>
     public override bool Equals([NotNullWhen(true)] object? obj) =>
-        obj is ValueInterval<T> other &&
-        Equals(other);
+        obj switch
+        {
+            ValueInterval<T> other => Equals(other),
+            MultiInterval<T> multiInterval => multiInterval.Equals(this),
+            _ => false
+        };
 
     /// <inheritdoc/>
     public bool Equals(ValueInterval<T> other) => IntervalEngine.IntervalsEqual(this, other, Comparer<T>.Default);

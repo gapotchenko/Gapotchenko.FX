@@ -94,6 +94,15 @@ public sealed class ValueIntervalTests : IntervalCoreTests
         Assert.AreNotEqual(interval, ValueInterval.Inclusive(10, 21));
     }
 
+    [TestMethod]
+    public void ValueInterval_ObjectEquality_Interval()
+    {
+        var valueInterval = ValueInterval.InclusiveExclusive(1, 3);
+        var interval = Interval.InclusiveExclusive(1, 3);
+
+        Assert.AreEqual(valueInterval.GetHashCode(), interval.GetHashCode());
+    }
+
     #endregion
 
     #region Serialization

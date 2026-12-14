@@ -30,6 +30,10 @@ partial record Interval<T>
     /// <inheritdoc/>
     public bool Equals([NotNullWhen(true)] Interval<T>? other) => IntervalEquals(other);
 
+    // C# generates Equals(object) for the record class with a type check for Interval<T>.
+    // If records gain support for overriding that method, it can also recognize
+    // a value interval and a multi-interval with matching component boundaries.
+
     /// <inheritdoc/>
     public override int GetHashCode() => IntervalEngine.GetIntervalHashCode(this, m_Comparer);
 

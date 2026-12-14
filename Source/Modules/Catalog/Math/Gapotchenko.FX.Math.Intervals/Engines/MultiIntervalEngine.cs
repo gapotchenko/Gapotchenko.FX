@@ -857,9 +857,22 @@ static partial class MultiIntervalEngine
     public static int GetShapeHashCode<TValue, TComponent>(IEnumerable<TComponent> components, IComparer<TValue> comparer)
         where TComponent : IInterval<TValue>
     {
+        using var enumerator = components.GetEnumerator();
+        if (!enumerator.MoveNext())
+            return 0;
+
+        int first = IntervalEngine.GetIntervalHashCode(enumerator.Current, comparer);
+        if (!enumerator.MoveNext())
+            return first;
+
         var hash = new HashCode();
-        foreach (var component in components)
-            hash.Add(IntervalEngine.GetIntervalHashCode(component, comparer));
+        hash.Add(first);
+        do
+        {
+            hash.Add(IntervalEngine.GetIntervalHashCode(enumerator.Current, comparer));
+        }
+        while (enumerator.MoveNext());
+
         return hash.ToHashCode();
     }
 
