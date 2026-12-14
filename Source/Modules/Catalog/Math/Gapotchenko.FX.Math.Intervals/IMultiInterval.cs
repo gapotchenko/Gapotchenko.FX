@@ -41,6 +41,10 @@ public interface IMultiInterval<T> : IIntervalSet<T>, IFormattable
     /// <summary>
     /// Produces the complement of the current multi-interval.
     /// </summary>
+    /// <remarks>
+    /// Applying this operation twice restores the original set of values, though component boundaries
+    /// at the limits of a discrete domain may change between finite and unbounded.
+    /// </remarks>
     IMultiInterval<T> Complement();
 
     /// <summary>

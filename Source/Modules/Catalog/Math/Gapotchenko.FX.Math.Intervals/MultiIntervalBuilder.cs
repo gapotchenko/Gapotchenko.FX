@@ -169,6 +169,7 @@ public sealed class MultiIntervalBuilder<T>
     /// <summary>
     /// Complements the multi-interval under construction.
     /// </summary>
+    /// <inheritdoc cref="IMultiInterval{T}.Complement" path="/remarks"/>
     public void Complement()
     {
         if (!m_Inverted && StoredCoversDomain)
