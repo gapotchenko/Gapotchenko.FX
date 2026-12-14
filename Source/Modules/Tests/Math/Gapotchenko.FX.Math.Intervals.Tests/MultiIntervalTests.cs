@@ -602,6 +602,25 @@ public sealed partial class MultiIntervalTests
     }
 
     [TestMethod]
+    [DataRow("[1,3)", "(2,5]")]
+    [DataRow("[1,3)", "[1,2]")]
+    [DataRow("[0,2] | [5,7] | [10,12]", "[1,10]")]
+    [DataRow("[0,7]", "[1,2] | [4,5]")]
+    [DataRow("(-inf,0) | (0,2) | (2,inf)", "[0,2]")]
+    [DataRow("inf", "[-2,2]")]
+    [DataRow("(-inf,1]", "(1,inf)")]
+    [DataRow("{}", "[1,3)")]
+    public void MultiInterval_SymmetricExcept_PreservesComposedBoundaryShape(string left, string right)
+    {
+        var a = MultiInterval.Parse<int>(left, CultureInfo.InvariantCulture);
+        var b = MultiInterval.Parse<int>(right, CultureInfo.InvariantCulture);
+        var expected = a.Union(b).Except(a.Intersect(b));
+
+        Assert.AreEqual(expected, a.SymmetricExcept(b));
+        Assert.AreEqual(expected, b.SymmetricExcept(a));
+    }
+
+    [TestMethod]
     [DynamicData(nameof(MultiInterval_Backends))]
     public void MultiInterval_FunctionalComposition(Backend backend)
     {

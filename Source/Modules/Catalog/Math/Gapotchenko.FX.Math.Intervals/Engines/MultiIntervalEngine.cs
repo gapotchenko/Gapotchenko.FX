@@ -596,9 +596,75 @@ static partial class MultiIntervalEngine
         where TIntervalSet : IIntervalSet<TValue>
         where TOtherComponent : IInterval<TValue>
     {
-        var union = Union(interval, intervalComponents, other, otherComponents, comparer, backend, otherParamName);
-        var intersection = Intersect(interval, intervalComponents, other, otherComponents, comparer, backend, otherParamName);
-        return union.Except(intersection);
+        if (IsSameInstance(interval, other))
+            return interval.IsEmpty ? interval : backend.Empty(comparer);
+
+        IntervalEngine.ValidateComparerCompatibility(other, comparer, otherParamName);
+        if (other.IsEmpty)
+            return interval;
+
+        var result = new List<TComponent>();
+        using var x = intervalComponents.GetEnumerator();
+        using var y = ValidateComponents(otherComponents, comparer, otherParamName).GetEnumerator();
+        bool hasX = x.MoveNext();
+        bool hasY = y.MoveNext();
+
+        IntervalModel<TValue>? previousX = null;
+        IntervalModel<TValue>? previousY = null;
+
+        // Each overlap finalizes the preceding fragment of the current union run.
+        IntervalModel<TValue>? unionRun = null;
+        IntervalBoundary<TValue> remainderFrom = default;
+
+        while (hasX || hasY)
+        {
+            IntervalModel<TValue> next;
+            if (hasX && (!hasY || IntervalBoundaryEngine.CompareFromBoundaries(x.Current.From, y.Current.From, comparer) <= 0))
+            {
+                var component = x.Current;
+                next = new(component.From, component.To);
+                previousX = next;
+                hasX = x.MoveNext();
+            }
+            else
+            {
+                var component = y.Current;
+                next = new(component.From, component.To);
+                previousY = next;
+                hasY = y.MoveNext();
+            }
+
+            if (unionRun is { } run && CanCoalesce(run, next, comparer))
+            {
+                unionRun = Coalesce(run, next, comparer);
+
+                // Only the most recent component on the opposite side can overlap the new one.
+                if (previousX is { } a && previousY is { } b && TryIntersect(a, b, comparer, out var overlap))
+                {
+                    if (overlap.From.Kind is not IntervalBoundaryKind.NegativeInfinity)
+                        AddFragment(remainderFrom, ComplementBoundary(overlap.From));
+                    remainderFrom = ComplementBoundary(overlap.To);
+                }
+            }
+            else
+            {
+                if (unionRun is { } completed)
+                    AddFragment(remainderFrom, completed.To);
+                unionRun = next;
+                remainderFrom = next.From;
+            }
+        }
+
+        if (unionRun is { } last)
+            AddFragment(remainderFrom, last.To);
+
+        return backend.CreateRepresentation(result, comparer);
+
+        void AddFragment(IntervalBoundary<TValue> from, IntervalBoundary<TValue> to)
+        {
+            if (from.Kind is not IntervalBoundaryKind.PositiveInfinity && HasValues(from, to, comparer))
+                result.Add(backend.ConstructComponent(from, to, comparer));
+        }
     }
 
     public static MultiInterval<TValue> Complement<TValue, TComponent>(
