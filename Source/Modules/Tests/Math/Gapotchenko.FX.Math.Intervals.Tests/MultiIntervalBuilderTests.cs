@@ -252,4 +252,75 @@ public sealed class MultiIntervalBuilderTests
         builder.UnionWith(Interval.Degenerate("A", comparer));
         Assert.HasCount(1, builder.ToMultiInterval().Components);
     }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void MultiIntervalBuilder_RangeEdits_SearchLocally(bool descending)
+    {
+        const int count = 512;
+        var comparer = new CountingComparer();
+        var builder = new MultiIntervalBuilder<int>(comparer);
+
+        for (int i = 0; i < count; ++i)
+        {
+            int start = (descending ? count - 1 - i : i) * 4;
+            builder.UnionWith(Interval.Inclusive(start, start + 2, comparer));
+        }
+        Assert.IsLessThan(64 * count, comparer.Comparisons);
+
+        comparer.Comparisons = 0;
+        for (int i = 0; i < count; ++i)
+            builder.ExceptWith(Interval.Degenerate(i * 4 + 1, comparer));
+        Assert.IsLessThan(128 * count, comparer.Comparisons);
+
+        var result = builder.ToMultiInterval();
+        Assert.HasCount(2 * count, result.Components);
+        for (int i = 0; i < count; ++i)
+        {
+            Assert.IsTrue(result.Contains(i * 4));
+            Assert.IsFalse(result.Contains(i * 4 + 1));
+            Assert.IsTrue(result.Contains(i * 4 + 2));
+        }
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_RangeEdits_SearchOnlyRelevantPoints()
+    {
+        const int count = 512;
+        var comparer = new CountingComparer();
+        var builder = new MultiIntervalBuilder<int>(comparer);
+        for (int i = 0; i < count; ++i)
+            builder.UnionWith(Interval.Degenerate(i * 4, comparer));
+
+        comparer.Comparisons = 0;
+        for (int i = 0; i < count; ++i)
+        {
+            int start = i * 4;
+            builder.ExceptWith(Interval.Inclusive(start, start + 1, comparer));
+            Assert.IsFalse(builder.Contains(start));
+            builder.UnionWith(Interval.Degenerate(start, comparer));
+        }
+        Assert.IsLessThan(128 * count, comparer.Comparisons);
+
+        comparer.Comparisons = 0;
+        for (int i = 0; i < count; ++i)
+            builder.UnionWith(Interval.ExclusiveInclusive(i * 4, i * 4 + 2, comparer));
+        Assert.IsLessThan(128 * count, comparer.Comparisons);
+
+        var result = builder.ToMultiInterval();
+        Assert.HasCount(count, result.Components);
+        Assert.IsTrue(result.Components.First().IntervalEquals(Interval.Inclusive(0, 2, comparer)));
+    }
+
+    sealed class CountingComparer : IComparer<int>
+    {
+        public int Comparisons { get; set; }
+
+        public int Compare(int x, int y)
+        {
+            ++Comparisons;
+            return x.CompareTo(y);
+        }
+    }
 }

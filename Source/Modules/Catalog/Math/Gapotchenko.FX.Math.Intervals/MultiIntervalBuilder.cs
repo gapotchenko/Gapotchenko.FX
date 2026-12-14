@@ -6,6 +6,7 @@
 // Year of introduction: 2026
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Utils;
 using System.Diagnostics;
 
 namespace Gapotchenko.FX.Math.Intervals;
@@ -35,10 +36,10 @@ public sealed class MultiIntervalBuilder<T>
         if (equalityComparer is not null)
             m_PointSet = [with(equalityComparer)];
         else
-            m_PointList = [];
+            m_OrderedPoints = [with(effectiveComparer)];
 
         Comparer = effectiveComparer;
-        m_RangeComparer = new IntervalModelComparer<T>(effectiveComparer);
+        m_Ranges = new(new IntervalModelComparer<T>(effectiveComparer));
     }
 
     /// <summary>
@@ -59,7 +60,8 @@ public sealed class MultiIntervalBuilder<T>
     {
         bool contains =
             ContainsPoint(value) ||
-            MultiIntervalEngine.Contains(m_Ranges, value, Comparer);
+            m_Ranges.TryGetFloor(new(IntervalBoundary.Inclusive(value), IntervalBoundary<T>.PositiveInfinity), out var range) &&
+                IntervalEngine.Contains(range, value, Comparer);
         return contains ^ m_Inverted;
     }
 
@@ -191,16 +193,36 @@ public sealed class MultiIntervalBuilder<T>
     void Include(in IntervalModel<T> interval)
     {
         if (IntervalEngine.IsDegenerate(interval, Comparer))
-        {
             IncludePoint(interval.From.Value);
-        }
         else
+            IncludeRange(interval);
+    }
+
+    void IncludeRange(in IntervalModel<T> interval)
+    {
+        var merged = interval;
+        if (Points.Count != 0)
         {
-            var range = ExtendThroughPoints(interval);
-            AbsorbPoints(range);
-            m_Ranges.Add(range);
-            NormalizeRanges();
+            GetOrderedPoints();
+            merged = ExtendThroughPoints(interval);
+            RemovePoints(merged);
         }
+
+        if (m_Ranges.TryGetFloor(merged, out var previous) &&
+            MultiIntervalEngine.CanCoalesce(previous, merged, Comparer))
+        {
+            m_Ranges.Remove(previous);
+            merged = MultiIntervalEngine.Coalesce(previous, merged, Comparer);
+        }
+
+        while (m_Ranges.TryGetCeiling(merged, out var next) &&
+            MultiIntervalEngine.CanCoalesce(merged, next, Comparer))
+        {
+            m_Ranges.Remove(next);
+            merged = MultiIntervalEngine.Coalesce(merged, next, Comparer);
+        }
+
+        m_Ranges.Add(merged);
     }
 
     void IncludePoint(T value)
@@ -208,14 +230,9 @@ public sealed class MultiIntervalBuilder<T>
         var boundary = IntervalBoundary.Inclusive(value);
         var point = new IntervalModel<T>(boundary, boundary);
 
-        int i = m_Ranges.BinarySearch(point, m_RangeComparer);
-        if (i >= 0)
-            return;
-        i = ~i;
-
         bool canCoalesce =
-            i > 0 && MultiIntervalEngine.CanCoalesce(m_Ranges[i - 1], point, Comparer) ||
-            i < m_Ranges.Count && MultiIntervalEngine.CanCoalesce(point, m_Ranges[i], Comparer);
+            m_Ranges.TryGetFloor(point, out var previous) && MultiIntervalEngine.CanCoalesce(previous, point, Comparer) ||
+            m_Ranges.TryGetCeiling(point, out var next) && MultiIntervalEngine.CanCoalesce(point, next, Comparer);
 
         if (!canCoalesce)
         {
@@ -223,16 +240,12 @@ public sealed class MultiIntervalBuilder<T>
             return;
         }
 
-        RemovePoint(value);
-        m_Ranges.Add(ExtendThroughPoints(point));
-        NormalizeRanges();
+        IncludeRange(point);
     }
 
     IntervalModel<T> ExtendThroughPoints(in IntervalModel<T> range)
     {
-        if (!IntervalEngine.HasDiscreteOrder(Comparer))
-            return range;
-
+        bool discrete = IntervalEngine.HasDiscreteOrder(Comparer);
         var from = ExtendBoundary(range.From, forward: false);
         var to = ExtendBoundary(range.To, forward: true);
         return new(from, to);
@@ -250,7 +263,7 @@ public sealed class MultiIntervalBuilder<T>
                 boundary = IntervalBoundary.Inclusive(value);
             }
 
-            while (IntervalEngine.TryStepDiscrete(value, Comparer, forward, out var next) && RemovePoint(next))
+            while (discrete && IntervalEngine.TryStepDiscrete(value, Comparer, forward, out var next) && RemovePoint(next))
             {
                 value = next;
                 boundary = IntervalBoundary.Inclusive(value);
@@ -260,47 +273,10 @@ public sealed class MultiIntervalBuilder<T>
     }
 
     bool StoredCoversDomain =>
-        m_Ranges is [var range] && MultiIntervalEngine.CoversDomain(range, Comparer) ||
+        m_Ranges.Count == 1 && m_Ranges.TryGetFirst(out var range) && MultiIntervalEngine.CoversDomain(range, Comparer) ||
         IntervalEngine.HasDiscreteOrder(Comparer) && Points.Count == IntervalEngine.GetDiscreteDomainSize<T>();
 
-    void AbsorbPoints<TInterval>(in TInterval interval)
-        where TInterval : IIntervalModel<T>
-    {
-        var model = new IntervalModel<T>(interval.From, interval.To);
-
-        m_PointBuffer.Clear();
-        foreach (var point in Points)
-        {
-            if (Touches(point))
-                m_PointBuffer.Add(point);
-        }
-
-        foreach (var point in m_PointBuffer)
-        {
-            RemovePoint(point);
-
-            var boundary = IntervalBoundary.Inclusive(point);
-            m_Ranges.Add(new(boundary, boundary));
-        }
-
-        m_PointBuffer.Clear();
-
-        bool Touches(T point)
-        {
-            var boundary = IntervalBoundary.Inclusive(point);
-            var pointModel = new IntervalModel<T>(boundary, boundary);
-
-            return
-                IntervalEngine.Contains(model, point, Comparer) ||
-                IntervalBoundaryEngine.CompareFromBoundaries(model.From, point, Comparer) > 0 &&
-                    MultiIntervalEngine.CanCoalesce(pointModel, model, Comparer) ||
-                IntervalBoundaryEngine.CompareToBoundaries(model.To, point, Comparer) < 0 &&
-                    MultiIntervalEngine.CanCoalesce(model, pointModel, Comparer);
-        }
-    }
-
-    void Exclude<TInterval>(in TInterval interval)
-        where TInterval : IIntervalModel<T>
+    void Exclude(in IntervalModel<T> interval)
     {
         if (MultiIntervalEngine.CoversDomain(interval, Comparer))
         {
@@ -310,100 +286,89 @@ public sealed class MultiIntervalBuilder<T>
 
         RemovePoints(interval);
 
-        m_RangeBuffer.Clear();
-        foreach (var range in m_Ranges)
-            MultiIntervalEngine.Subtract(range, interval, m_RangeBuffer, Comparer);
-
-        (m_Ranges, m_RangeBuffer) = (m_RangeBuffer, m_Ranges);
-        ConvertDegenerateRangesToPoints();
-    }
-
-    void NormalizeRanges()
-    {
-        m_Ranges.Sort(m_RangeComparer);
-        if (m_Ranges.Count < 2)
+        if (!m_Ranges.TryGetFloor(interval, out var range) && !m_Ranges.TryGetCeiling(interval, out range))
             return;
 
-        int writeIndex = 0;
-        var current = m_Ranges[0];
-        for (int i = 1; i < m_Ranges.Count; ++i)
+        do
         {
-            var next = m_Ranges[i];
-            if (MultiIntervalEngine.CanCoalesce(current, next, Comparer))
+            if (IntervalBoundaryEngine.CompareBoundaries(range.From, interval.To, Comparer) > 0)
+                break;
+            if (!MultiIntervalEngine.TrySubtract(range, interval, Comparer, out var left, out var right))
+                continue;
+
+            m_Ranges.Remove(range);
+            if (left is { } leading)
+                AddComponent(leading);
+            if (right is { } trailing)
             {
-                current = MultiIntervalEngine.Coalesce(current, next, Comparer);
-            }
-            else
-            {
-                m_Ranges[writeIndex++] = current;
-                current = next;
+                AddComponent(trailing);
+                break;
             }
         }
-        m_Ranges[writeIndex++] = current;
-
-        if (writeIndex < m_Ranges.Count)
-            m_Ranges.RemoveRange(writeIndex, m_Ranges.Count - writeIndex);
+        while (m_Ranges.TryGetCeiling(range, out range, inclusive: false));
     }
 
-    void ConvertDegenerateRangesToPoints()
+    void AddComponent(in IntervalModel<T> component)
     {
-        for (int i = m_Ranges.Count - 1; i >= 0; --i)
-        {
-            var range = m_Ranges[i];
-            if (IntervalEngine.IsDegenerate(range, Comparer))
-            {
-                m_Ranges.RemoveAt(i);
-                AddPoint(range.From.Value);
-            }
-        }
+        if (IntervalEngine.IsDegenerate(component, Comparer))
+            AddPoint(component.From.Value);
+        else
+            m_Ranges.Add(component);
     }
 
     void AddPoint(T value)
     {
-        if (MultiIntervalEngine.Contains(m_Ranges, value, Comparer))
-            return;
-
         if (m_PointSet is not null)
-        {
             m_PointSet.Add(value);
-        }
         else
-        {
-            int i = m_PointList!.BinarySearch(value, Comparer);
-            if (i < 0)
-                m_PointList.Insert(~i, value);
-        }
+            m_OrderedPoints!.Add(value);
     }
 
-    bool ContainsPoint(T value) =>
-        m_PointSet?.Contains(value) ??
-        m_PointList!.BinarySearch(value, Comparer) >= 0;
+    bool ContainsPoint(T value) => m_PointSet?.Contains(value) ?? m_OrderedPoints!.Contains(value);
 
-    bool RemovePoint(T value)
+    bool RemovePoint(T value) => m_PointSet?.Remove(value) ?? m_OrderedPoints!.Remove(value);
+
+    SortedSet<T> GetOrderedPoints()
     {
-        if (m_PointSet is not null)
+        if (m_OrderedPoints is null)
         {
-            return m_PointSet.Remove(value);
+            m_OrderedPoints = new(m_PointSet!, Comparer);
+            m_PointSet = null;
         }
-        else
-        {
-            int i = m_PointList!.BinarySearch(value, Comparer);
-            if (i < 0)
-                return false;
-            m_PointList.RemoveAt(i);
-            return true;
-        }
+        return m_OrderedPoints;
     }
 
-    void RemovePoints<TInterval>(TInterval interval)
-        where TInterval : IIntervalModel<T>
+    void RemovePoints(in IntervalModel<T> interval)
     {
-        if (m_PointSet is not null)
-            m_PointSet.ExceptWith([.. m_PointSet.Where(IsHit)]);
-        else
-            m_PointList!.RemoveAll(IsHit);
+        if (Points.Count == 0)
+            return;
+        if (IntervalEngine.IsDegenerate(interval, Comparer))
+        {
+            RemovePoint(interval.From.Value);
+            return;
+        }
 
-        bool IsHit(T point) => IntervalEngine.Contains(interval, point, Comparer);
+        var orderedPoints = GetOrderedPoints();
+        var min = orderedPoints.Min!;
+        var max = orderedPoints.Max!;
+        if (IntervalBoundaryEngine.CompareFromBoundaries(interval.From, max, Comparer) > 0 ||
+            IntervalBoundaryEngine.CompareToBoundaries(interval.To, min, Comparer) < 0)
+        {
+            return;
+        }
+
+        var from = interval.From.HasValue ? interval.From.Value : min;
+        var to = interval.To.HasValue ? interval.To.Value : max;
+        m_PointBuffer.Clear();
+        foreach (var point in orderedPoints.GetViewBetween(from, to))
+        {
+            if (IntervalEngine.Contains(interval, point, Comparer))
+                m_PointBuffer.Add(point);
+        }
+
+        foreach (var point in m_PointBuffer)
+            orderedPoints.Remove(point);
+        m_PointBuffer.Clear();
     }
 
     void ReplaceWith(MultiInterval<T> value)
@@ -418,7 +383,7 @@ public sealed class MultiIntervalBuilder<T>
                 MakeInfinite();
                 break;
             }
-            Include(model);
+            AddComponent(model);
         }
 
         InvalidateSnapshot();
@@ -491,25 +456,21 @@ public sealed class MultiIntervalBuilder<T>
 
     int ModelCount => m_Ranges.Count + Points.Count;
 
-    IReadOnlyCollection<T> Points => (IReadOnlyCollection<T>?)m_PointSet ?? m_PointList!;
+    IReadOnlyCollection<T> Points => (IReadOnlyCollection<T>?)m_PointSet ?? m_OrderedPoints!;
 
     void ClearModels()
     {
         m_PointSet?.Clear();
-        m_PointList?.Clear();
+        m_OrderedPoints?.Clear();
         m_PointBuffer.Clear();
         m_Ranges.Clear();
-        m_RangeBuffer.Clear();
     }
 
-    readonly HashSet<T>? m_PointSet;
-    readonly List<T>? m_PointList;
+    HashSet<T>? m_PointSet;
+    SortedSet<T>? m_OrderedPoints;
     readonly List<T> m_PointBuffer = [];
 
-    List<IntervalModel<T>> m_Ranges = [];
-    List<IntervalModel<T>> m_RangeBuffer = [];
-
-    readonly IComparer<IntervalModel<T>> m_RangeComparer;
+    readonly OrderedSet<IntervalModel<T>> m_Ranges;
 
     #endregion
 }

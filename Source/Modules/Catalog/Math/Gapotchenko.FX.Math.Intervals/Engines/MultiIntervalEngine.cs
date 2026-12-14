@@ -315,27 +315,7 @@ static partial class MultiIntervalEngine
             !HasValues(ComplementBoundary(left.To), ComplementBoundary(right.From), comparer);
     }
 
-    public static void Subtract<TValue, TInterval, TSubtractor>(
-        in TInterval interval,
-        in TSubtractor subtractor,
-        List<IntervalModel<TValue>> result,
-        IComparer<TValue> comparer)
-        where TInterval : IIntervalModel<TValue>
-        where TSubtractor : IIntervalModel<TValue>
-    {
-        if (!TrySubtract(interval, subtractor, comparer, out var left, out var right))
-        {
-            result.Add(new(interval.From, interval.To));
-            return;
-        }
-
-        if (left is { } leftFragment)
-            result.Add(leftFragment);
-        if (right is { } rightFragment)
-            result.Add(rightFragment);
-    }
-
-    static bool TrySubtract<TValue, TInterval, TSubtractor>(
+    public static bool TrySubtract<TValue, TInterval, TSubtractor>(
         in TInterval interval,
         in TSubtractor subtractor,
         IComparer<TValue> comparer,
