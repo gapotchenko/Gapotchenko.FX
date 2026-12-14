@@ -55,8 +55,8 @@ partial class MultiInterval<TValue, TComponent>
         var components = new List<TComponent>();
         foreach (var interval in intervals)
         {
-            if (!IntervalEngine.IsEmpty(interval, comparer))
-                components.Add(backend.ConstructComponent(interval.From, interval.To, comparer));
+            if (MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, comparer, out var component))
+                components.Add(backend.ConstructComponent(component.From, component.To, comparer));
         }
 
         return CreateRepresentation(

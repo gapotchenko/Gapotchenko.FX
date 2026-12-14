@@ -603,25 +603,39 @@ static class IntervalEngine
 
     #region Adjacency
 
+    public static bool HasDiscreteOrder<T>(IComparer<T> comparer) =>
+        ValueDomain<T>.IsDiscrete && FX.Empty.Nullify(comparer) is null;
+
+    // Wider domains cannot be covered by a collection of individual points.
+    public static int GetDiscreteDomainSize<T>() =>
+        Unsafe.SizeOf<T>() switch
+        {
+            1 => 1 << 8,
+            2 => 1 << 16,
+            _ => -1
+        };
+
+    public static bool TryStepDiscrete<T>(
+        T value,
+        IComparer<T> comparer,
+        bool forward,
+        [MaybeNullWhen(false)] out T result) =>
+        TryStep(
+            value,
+            comparer,
+            forward ? 1 : -1,
+            forward ? ValueDomain<T>.NextUp : ValueDomain<T>.NextDown,
+            out result);
+
     public static bool AreAdjacent<TValue>(
         in TValue left,
         in TValue right,
         IComparer<TValue> comparer)
     {
         return
-            IsAdjacent(left, right, comparer, ValueDomain<TValue>.NextUp) ||
-            IsAdjacent(left, right, comparer, ValueDomain<TValue>.NextDown);
-    }
-
-    static bool IsAdjacent<TValue>(
-        in TValue value,
-        in TValue expectedAdjacent,
-        IComparer<TValue> comparer,
-        Func<TValue, TValue>? stepFunc)
-    {
-        return
-            TryStep(value, comparer, direction: 1, stepFunc, out var adjacent) &&
-            comparer.Compare(adjacent, expectedAdjacent) == 0;
+            HasDiscreteOrder(comparer) &&
+            TryStepDiscrete(left, comparer, forward: true, out var adjacent) &&
+            comparer.Compare(adjacent, right) == 0;
     }
 
     static bool TryStep<TValue>(
@@ -645,6 +659,11 @@ static class IntervalEngine
 
     static class ValueDomain<T>
     {
+        public static bool IsDiscrete { get; } =
+            Type.GetTypeCode(typeof(T)) is
+                TypeCode.SByte or TypeCode.Byte or TypeCode.Int16 or TypeCode.UInt16 or
+                TypeCode.Int32 or TypeCode.UInt32 or TypeCode.Int64 or TypeCode.UInt64 or TypeCode.Char;
+
         public static Func<T, T>? NextUp { get; } = CreateNextUp();
 
         public static Func<T, T>? NextDown { get; } = CreateNextDown();

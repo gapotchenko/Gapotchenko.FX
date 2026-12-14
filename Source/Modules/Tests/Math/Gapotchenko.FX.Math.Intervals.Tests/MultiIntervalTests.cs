@@ -135,10 +135,10 @@ public sealed partial class MultiIntervalTests
         Assert.IsTrue(inverted.Contains(6));
         AssertComponents(
             inverted,
-            Interval.ToExclusive(1),
-            Interval.Exclusive(1, 3),
-            Interval.Exclusive(3, 5),
-            Interval.FromExclusive(5));
+            Interval.ToInclusive(0),
+            Interval.Degenerate(2),
+            Interval.Degenerate(4),
+            Interval.FromInclusive(6));
 
         var complement = inverted.Complement();
         Assert.IsTrue(complement.SetEquals(holes));
@@ -223,13 +223,15 @@ public sealed partial class MultiIntervalTests
     }
 
     [TestMethod]
-    public void MultiInterval_Normalization_ScalarConvergence_MirroredComparer()
+    public void MultiInterval_Normalization_CustomComparer()
     {
         var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
 
         AssertComponents(
             MultiInterval.FromValues([1, 2, 3], comparer),
-            Interval.Inclusive(3, 1, comparer));
+            Interval.Degenerate(3, comparer),
+            Interval.Degenerate(2, comparer),
+            Interval.Degenerate(1, comparer));
     }
 
     [TestMethod]
@@ -239,6 +241,63 @@ public sealed partial class MultiIntervalTests
             MultiInterval.FromValues(
                 [WarningId.First, WarningId.Second, WarningId.Last]),
             ValueInterval.Inclusive(WarningId.First, WarningId.Last));
+    }
+
+    [TestMethod]
+    public void MultiInterval_DiscreteSubtraction_ProducesCanonicalSet()
+    {
+        var expected = MultiInterval.FromValues([4, 5, 6]);
+        var actual = MultiInterval.Create(ValueInterval.Inclusive(3, 6))
+            .Except(ValueInterval.Degenerate(3));
+
+        AssertComponents(actual, ValueInterval.Inclusive(4, 6));
+        Assert.AreEqual(expected, actual);
+        Assert.AreEqual(expected.GetHashCode(), actual.GetHashCode());
+        Assert.IsTrue(actual.SetEquals(ValueInterval.ExclusiveInclusive(3, 6)));
+        Assert.IsTrue(actual.IsSubsetOf(ValueInterval.ExclusiveInclusive(3, 6)));
+        Assert.IsTrue(actual.IsSupersetOf(ValueInterval.ExclusiveInclusive(3, 6)));
+    }
+
+    [TestMethod]
+    public void MultiInterval_DiscreteIntersection_DiscardsEmptyGap()
+    {
+        var left = MultiInterval.Create(ValueInterval.InclusiveExclusive(1, 3));
+        var right = ValueInterval.ExclusiveInclusive(2, 5);
+
+        Assert.IsFalse(left.Overlaps(right));
+        Assert.IsTrue(left.Intersect(right).IsEmpty);
+        Assert.IsTrue(left.SetEquals(ValueInterval.Inclusive(1, 2)));
+        Assert.IsTrue(MultiInterval.Create(ValueInterval.Exclusive(2, 3)).IsEmpty);
+        Assert.IsTrue(MultiInterval.Empty<int>().SetEquals(ValueInterval.Exclusive(2, 3)));
+    }
+
+    [TestMethod]
+    public void MultiInterval_DiscreteNormalization_AtTypeLimits()
+    {
+        Assert.IsTrue(MultiInterval.Create(ValueInterval.FromExclusive(byte.MaxValue)).IsEmpty);
+        Assert.IsTrue(MultiInterval.Create(ValueInterval.ToExclusive(byte.MinValue)).IsEmpty);
+
+        var all = MultiInterval.Create(ValueInterval.Inclusive(byte.MinValue, byte.MaxValue));
+        Assert.IsTrue(all.IsInfinite);
+        Assert.IsTrue(all.Complement().IsEmpty);
+
+        var extremes = MultiInterval.Create(
+            ValueInterval.ToInclusive(byte.MinValue),
+            ValueInterval.FromInclusive(byte.MaxValue));
+        AssertComponents(extremes, ValueInterval.Degenerate(byte.MinValue), ValueInterval.Degenerate(byte.MaxValue));
+        Assert.AreEqual(extremes, extremes.Complement().Complement());
+        AssertComponents(extremes.Complement(), ValueInterval.Inclusive((byte)1, (byte)254));
+    }
+
+    [TestMethod]
+    public void MultiInterval_FloatingPointNeighbors_StaySeparate()
+    {
+        var first = 1.0;
+        var second = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(first) + 1);
+        AssertComponents(
+            MultiInterval.FromValues([first, second]),
+            ValueInterval.Degenerate(first),
+            ValueInterval.Degenerate(second));
     }
 
     [TestMethod]
@@ -272,8 +331,8 @@ public sealed partial class MultiIntervalTests
             Interval.Inclusive(4, 5));
         AssertComponents(
             set.Except(other),
-            Interval.InclusiveExclusive(0, 1),
-            Interval.ExclusiveInclusive(5, 6));
+            Interval.Degenerate(0),
+            Interval.Degenerate(6));
     }
 
     [TestMethod]
@@ -326,8 +385,8 @@ public sealed partial class MultiIntervalTests
         AssertComponents(coalesced, Interval.Inclusive(0, 6));
         AssertComponents(
             withHole,
-            Interval.InclusiveExclusive(0, 2),
-            Interval.ExclusiveInclusive(2, 4));
+            Interval.Inclusive(0, 1),
+            Interval.Inclusive(3, 4));
     }
 
     [TestMethod]
@@ -336,9 +395,9 @@ public sealed partial class MultiIntervalTests
     {
         AssertComponents(
             CreateA(backend).Complement(),
-            Interval.ToExclusive(0),
-            Interval.Exclusive(2, 4),
-            Interval.FromExclusive(6));
+            Interval.ToInclusive(-1),
+            Interval.Degenerate(3),
+            Interval.FromInclusive(7));
     }
 
     [TestMethod]
@@ -403,9 +462,9 @@ public sealed partial class MultiIntervalTests
 
         AssertComponents(
             set.SymmetricExcept(other),
-            Interval.InclusiveExclusive(0, 1),
-            Interval.Exclusive(2, 4),
-            Interval.ExclusiveInclusive(5, 6));
+            Interval.Degenerate(0),
+            Interval.Degenerate(3),
+            Interval.Degenerate(6));
         Assert.IsTrue(set.IsSupersetOf(subset));
         Assert.IsTrue(set.IsProperSupersetOf(subset));
         Assert.IsTrue(multiInterval.IsSubsetOf(set));
@@ -448,23 +507,23 @@ public sealed partial class MultiIntervalTests
         set = set.Except(ValueInterval.Inclusive(2, 4));
         AssertComponents(
             set,
-            Interval.InclusiveExclusive(1, 2),
-            Interval.ExclusiveInclusive(4, 5));
+            Interval.Degenerate(1),
+            Interval.Degenerate(5));
 
         set = set.SymmetricExcept(ValueInterval.Inclusive(0, 2));
         AssertComponents(
             set,
-            Interval.InclusiveExclusive(0, 1),
-            Interval.Inclusive(2, 2),
-            Interval.ExclusiveInclusive(4, 5));
+            Interval.Degenerate(0),
+            Interval.Degenerate(2),
+            Interval.Degenerate(5));
 
         set = set.Complement();
         AssertComponents(
             set,
-            Interval.ToExclusive(0),
-            Interval.InclusiveExclusive(1, 2),
-            Interval.ExclusiveInclusive(2, 4),
-            Interval.FromExclusive(5));
+            Interval.ToInclusive(-1),
+            Interval.Degenerate(1),
+            Interval.Inclusive(3, 4),
+            Interval.FromInclusive(6));
     }
 
     [TestMethod]

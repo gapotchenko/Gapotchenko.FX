@@ -14,6 +14,11 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// Represents an immutable multi-interval.
 /// </summary>
 /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
+/// <remarks>
+/// With the default comparer, the fixed-width integer types from <see cref="sbyte"/> through
+/// <see cref="ulong"/>, as well as character and enumeration types, are treated as discrete.
+/// Adjacent values coalesce, and finite component boundaries are inclusive.
+/// </remarks>
 [ImmutableObject(true)]
 [DebuggerDisplay("{ToString(),nq}")]
 public abstract partial class MultiInterval<T> : IMultiInterval<T>, IEquatable<MultiInterval<T>>

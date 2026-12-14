@@ -129,6 +129,44 @@ public sealed class MultiIntervalBuilderTests
     }
 
     [TestMethod]
+    public void MultiIntervalBuilder_DiscreteRangesAbsorbConsecutivePoints()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.Degenerate(0));
+        builder.UnionWith(ValueInterval.Degenerate(1));
+        builder.UnionWith(ValueInterval.Degenerate(2));
+        builder.UnionWith(ValueInterval.ToInclusive(-1));
+        builder.UnionWith(ValueInterval.FromInclusive(3));
+        builder.Complement();
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_DiscreteSubtraction_DiscardsEmptyFragments()
+    {
+        var builder = new MultiIntervalBuilder<int>();
+        builder.UnionWith(ValueInterval.InclusiveExclusive(1, 3));
+        builder.ExceptWith(ValueInterval.Inclusive(1, 2));
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
+    public void MultiIntervalBuilder_DiscretePointsCoverEntireDomain()
+    {
+        var builder = new MultiIntervalBuilder<byte>();
+        builder.Complement();
+        for (int i = byte.MinValue; i <= byte.MaxValue; ++i)
+            builder.ExceptWith(ValueInterval.Degenerate((byte)i));
+
+        Assert.IsTrue(builder.IsEmpty);
+        Assert.IsTrue(builder.ToMultiInterval().IsEmpty);
+    }
+
+    [TestMethod]
     public void MultiIntervalBuilder_IntervalSetOperations()
     {
         var builder = new MultiIntervalBuilder<int>();

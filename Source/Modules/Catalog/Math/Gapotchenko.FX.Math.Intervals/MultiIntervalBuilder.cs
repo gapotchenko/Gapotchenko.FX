@@ -74,13 +74,13 @@ public sealed class MultiIntervalBuilder<T>
         ArgumentNullException.ThrowIfNull(interval);
         IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
 
-        if (interval.IsEmpty)
+        if (!MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, Comparer, out var component))
             return;
 
         InvalidateSnapshot();
         if (m_Inverted)
-            Exclude(interval);
-        else if (Include(interval))
+            Exclude(component);
+        else if (Include(component))
             MakeInfinite();
     }
 
@@ -95,18 +95,18 @@ public sealed class MultiIntervalBuilder<T>
         ArgumentNullException.ThrowIfNull(interval);
         IntervalEngine.ValidateComparerCompatibility(interval, Comparer, nameof(interval));
 
-        if (interval.IsEmpty)
+        if (!MultiIntervalEngine.TryNormalizeComponent(interval.From, interval.To, Comparer, out var component))
             return;
 
         InvalidateSnapshot();
         if (m_Inverted)
         {
-            if (Include(interval))
+            if (Include(component))
                 ClearCore();
         }
         else
         {
-            Exclude(interval);
+            Exclude(component);
         }
     }
 
@@ -176,10 +176,9 @@ public sealed class MultiIntervalBuilder<T>
         InvalidateSnapshot();
     }
 
-    bool Include<TInterval>(in TInterval interval)
-        where TInterval : IIntervalModel<T>
+    bool Include(in IntervalModel<T> interval)
     {
-        if (IntervalEngine.IsInfinite<TInterval, T>(interval))
+        if (IntervalEngine.IsInfinite<IntervalModel<T>, T>(interval))
         {
             return true;
         }
@@ -189,8 +188,9 @@ public sealed class MultiIntervalBuilder<T>
         }
         else
         {
-            AbsorbPoints(interval);
-            m_Ranges.Add(new(interval.From, interval.To));
+            var range = ExtendThroughPoints(interval);
+            AbsorbPoints(range);
+            m_Ranges.Add(range);
             NormalizeRanges();
             return RangesAreInfinite;
         }
@@ -213,13 +213,37 @@ public sealed class MultiIntervalBuilder<T>
         if (!canCoalesce)
         {
             AddPoint(value);
-            return false;
+            return IntervalEngine.HasDiscreteOrder(Comparer) &&
+                Points.Count == IntervalEngine.GetDiscreteDomainSize<T>();
         }
 
         RemovePoint(value);
-        m_Ranges.Insert(i, point);
+        m_Ranges.Add(ExtendThroughPoints(point));
         NormalizeRanges();
         return RangesAreInfinite;
+    }
+
+    IntervalModel<T> ExtendThroughPoints(in IntervalModel<T> range)
+    {
+        if (!IntervalEngine.HasDiscreteOrder(Comparer))
+            return range;
+
+        var from = ExtendBoundary(range.From, forward: false);
+        var to = ExtendBoundary(range.To, forward: true);
+        bool nonEmpty = MultiIntervalEngine.TryNormalizeComponent(from, to, Comparer, out var result);
+        Debug.Assert(nonEmpty);
+        return result;
+
+        IntervalBoundary<T> ExtendBoundary(IntervalBoundary<T> boundary, bool forward)
+        {
+            if (!boundary.HasValue)
+                return boundary;
+
+            var value = boundary.Value;
+            while (IntervalEngine.TryStepDiscrete(value, Comparer, forward, out var next) && RemovePoint(next))
+                value = next;
+            return IntervalBoundary.Inclusive(value);
+        }
     }
 
     bool RangesAreInfinite =>
@@ -294,9 +318,7 @@ public sealed class MultiIntervalBuilder<T>
             var next = m_Ranges[i];
             if (MultiIntervalEngine.CanCoalesce(current, next, Comparer))
             {
-                current = new(
-                    current.From,
-                    IntervalBoundaryEngine.MaxToBoundary(current.To, next.To, Comparer));
+                current = MultiIntervalEngine.Coalesce(current, next, Comparer);
             }
             else
             {
@@ -344,17 +366,19 @@ public sealed class MultiIntervalBuilder<T>
         m_PointSet?.Contains(value) ??
         m_PointList!.BinarySearch(value, Comparer) >= 0;
 
-    void RemovePoint(T value)
+    bool RemovePoint(T value)
     {
         if (m_PointSet is not null)
         {
-            m_PointSet.Remove(value);
+            return m_PointSet.Remove(value);
         }
         else
         {
             int i = m_PointList!.BinarySearch(value, Comparer);
-            if (i >= 0)
-                m_PointList.RemoveAt(i);
+            if (i < 0)
+                return false;
+            m_PointList.RemoveAt(i);
+            return true;
         }
     }
 
@@ -375,7 +399,7 @@ public sealed class MultiIntervalBuilder<T>
 
         foreach (var component in value.Components)
         {
-            if (Include(component))
+            if (Include(new(component.From, component.To)))
             {
                 MakeInfinite();
                 break;
