@@ -21,18 +21,18 @@ namespace Gapotchenko.FX.Math.Intervals;
 public interface IIntervalSet : IEmptiable
 {
     /// <summary>
-    /// Gets a value indicating whether the represented set contains every value.
+    /// Gets a value indicating whether the represented interval set contains every value.
     /// </summary>
     bool IsInfinite { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the represented set is degenerate.
+    /// Gets a value indicating whether the represented interval set is degenerate.
     /// A degenerate set contains exactly one value.
     /// </summary>
     bool IsDegenerate { get; }
 
     /// <summary>
-    /// Gets a sequence of continuous interval components forming the represented set,
+    /// Gets a sequence of continuous interval components forming the represented interval set,
     /// ordered by their boundaries in ascending order.
     /// </summary>
     /// <remarks>
@@ -43,22 +43,22 @@ public interface IIntervalSet : IEmptiable
     IEnumerable<IInterval> Components { get; }
 
     /// <summary>
-    /// Determines whether the specified value belongs to the represented set.
+    /// Determines whether the specified value belongs to the represented interval set.
     /// </summary>
     /// <param name="value">The value to test for membership.</param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> is compatible with
-    /// the value type of the represented set and belongs to that set;
+    /// the value type of the represented interval set and belongs to that set;
     /// otherwise, <see langword="false"/>.
     /// </returns>
     /// <remarks>
     /// <para>
-    /// A value having an incompatible runtime type does not belong to the set.
+    /// A value having an incompatible runtime type does not belong to the interval  set.
     /// </para>
     /// <para>
     /// <see langword="null"/> is treated as a value when the specialized value
     /// type can represent it. Its membership is then determined by the comparer
-    /// used by the set.
+    /// used by the interval set.
     /// </para>
     /// </remarks>
     bool Contains(object? value);
@@ -77,16 +77,16 @@ public interface IIntervalSet<T> : IIntervalSet
     new IEnumerable<IInterval<T>> Components { get; }
 
     /// <summary>
-    /// Determines whether the specified value belongs to the represented set.
+    /// Determines whether the specified value belongs to the represented interval set.
     /// </summary>
     /// <param name="value">The value to test for membership.</param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> belongs to the
-    /// represented set; otherwise, <see langword="false"/>.
+    /// represented interval set; otherwise, <see langword="false"/>.
     /// </returns>
     /// <remarks>
     /// Membership, including the treatment of <see langword="null"/>, is
-    /// determined according to the comparer used by the set.
+    /// determined according to the comparer used by the interval set.
     /// </remarks>
     bool Contains(T value);
 
