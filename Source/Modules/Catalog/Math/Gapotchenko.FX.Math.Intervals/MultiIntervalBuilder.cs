@@ -66,10 +66,24 @@ public sealed class MultiIntervalBuilder<T>
     }
 
     /// <summary>
+    /// Unites the multi-interval under construction with the specified interval set.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to unite with.</param>
+    public void UnionWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
+        foreach (var component in intervalSet.Components)
+            UnionWith(component);
+    }
+
+    /// <summary>
     /// Unites the multi-interval under construction with the specified interval.
     /// </summary>
     /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
     /// <param name="interval">The interval to unite with.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public void UnionWith<TInterval>(in TInterval interval)
         where TInterval : IInterval<T>
     {
@@ -89,10 +103,24 @@ public sealed class MultiIntervalBuilder<T>
     }
 
     /// <summary>
+    /// Excepts the specified interval set from the multi-interval under construction.
+    /// </summary>
+    /// <param name="intervalSet">The interval set to except.</param>
+    public void ExceptWith(IIntervalSet<T> intervalSet)
+    {
+        ArgumentNullException.ThrowIfNull(intervalSet);
+        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
+        foreach (var component in intervalSet.Components)
+            ExceptWith(component);
+    }
+
+    /// <summary>
     /// Excepts the specified interval from the multi-interval under construction.
     /// </summary>
     /// <typeparam name="TInterval">The type of the specified interval.</typeparam>
     /// <param name="interval">The interval to except.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public void ExceptWith<TInterval>(in TInterval interval)
         where TInterval : IInterval<T>
     {
@@ -106,7 +134,9 @@ public sealed class MultiIntervalBuilder<T>
         if (m_Inverted)
         {
             if (MultiIntervalEngine.CoversDomain(component, Comparer))
+            {
                 ClearCore();
+            }
             else
             {
                 Include(component);
@@ -121,19 +151,6 @@ public sealed class MultiIntervalBuilder<T>
     }
 
     /// <summary>
-    /// Unites the multi-interval under construction with the specified interval set.
-    /// </summary>
-    /// <param name="intervalSet">The interval set to unite with.</param>
-    public void UnionWith(IIntervalSet<T> intervalSet)
-    {
-        ArgumentNullException.ThrowIfNull(intervalSet);
-        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
-
-        foreach (var component in intervalSet.Components)
-            UnionWith(component);
-    }
-
-    /// <summary>
     /// Intersects the multi-interval under construction with the specified interval set.
     /// </summary>
     /// <param name="intervalSet">The interval set to intersect with.</param>
@@ -141,20 +158,8 @@ public sealed class MultiIntervalBuilder<T>
     {
         ArgumentNullException.ThrowIfNull(intervalSet);
         IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
         ReplaceWith(ToMultiInterval().Intersect(intervalSet));
-    }
-
-    /// <summary>
-    /// Excepts the specified interval set from the multi-interval under construction.
-    /// </summary>
-    /// <param name="intervalSet">The interval set to except.</param>
-    public void ExceptWith(IIntervalSet<T> intervalSet)
-    {
-        ArgumentNullException.ThrowIfNull(intervalSet);
-        IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
-
-        foreach (var component in intervalSet.Components)
-            ExceptWith(component);
     }
 
     /// <summary>
@@ -165,6 +170,7 @@ public sealed class MultiIntervalBuilder<T>
     {
         ArgumentNullException.ThrowIfNull(intervalSet);
         IntervalEngine.ValidateComparerCompatibility(intervalSet, Comparer);
+
         ReplaceWith(ToMultiInterval().SymmetricExcept(intervalSet));
     }
 
@@ -178,6 +184,7 @@ public sealed class MultiIntervalBuilder<T>
             ClearCore();
         else
             m_Inverted = !m_Inverted;
+
         InvalidateSnapshot();
     }
 

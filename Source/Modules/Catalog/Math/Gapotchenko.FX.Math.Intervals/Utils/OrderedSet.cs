@@ -136,9 +136,13 @@ sealed class OrderedSet<T>(IComparer<T> comparer) : IReadOnlyCollection<T>
         var node = m_Nodes[index - 1];
         int order = comparer.Compare(value, node.Value);
         if (order < 0)
+        {
             node.Left = Remove(node.Left, value);
+        }
         else if (order > 0)
+        {
             node.Right = Remove(node.Right, value);
+        }
         else if (node.Left == 0 || node.Right == 0)
         {
             Free(index);
