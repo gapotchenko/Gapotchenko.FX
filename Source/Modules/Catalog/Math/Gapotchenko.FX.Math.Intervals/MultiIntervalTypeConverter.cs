@@ -18,6 +18,32 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// </summary>
 public class MultiIntervalTypeConverter : TypeConverter
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MultiIntervalTypeConverter"/> class.
+    /// </summary>
+    public MultiIntervalTypeConverter()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MultiIntervalTypeConverter"/> class for the specified type.
+    /// </summary>
+    /// <param name="type">
+    /// The type to convert, such as <see cref="MultiInterval{T}"/> of <see cref="int"/>.
+    /// Conversion from a string is supported only when the type is or derives from a specialization of <see cref="MultiInterval{T}"/>.
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    public MultiIntervalTypeConverter(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        // The type descriptor passes the type that a converter is created for.
+        // An unrelated type, such as that of a property declared as object, leaves the specialization unknown.
+        m_SpecializingType = TryGetSpecializingType(type);
+    }
+
+    readonly Type? m_SpecializingType;
+
     /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
@@ -32,7 +58,7 @@ public class MultiIntervalTypeConverter : TypeConverter
         return
             value switch
             {
-                string s => Parse(GetSpecializingType(context), s, culture),
+                string s => Parse(SpecializingType, s, culture),
                 _ => base.ConvertFrom(context, culture, value)
             };
 
@@ -53,7 +79,7 @@ public class MultiIntervalTypeConverter : TypeConverter
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (destinationType == typeof(InstanceDescriptor) &&
-            TryGetSpecializingType(context?.PropertyDescriptor?.PropertyType ?? value?.GetType()) is { } specializingType)
+            (TryGetSpecializingType(value?.GetType()) ?? m_SpecializingType) is { } specializingType)
         {
             return new InstanceDescriptor(
                 GetParseMethod(specializingType),
@@ -70,12 +96,9 @@ public class MultiIntervalTypeConverter : TypeConverter
         return parseMethodDefinition.MakeGenericMethod(specializingType);
     }
 
-    static Type GetSpecializingType(ITypeDescriptorContext? context)
-    {
-        return
-            TryGetSpecializingType(context?.PropertyDescriptor?.PropertyType) ??
-            throw new NotSupportedException("No suitable destination type is specified by the context.");
-    }
+    Type SpecializingType =>
+        m_SpecializingType ??
+        throw new NotSupportedException("The converter is not associated with a specialized multi-interval type.");
 
     static Type? TryGetSpecializingType(Type? type)
     {

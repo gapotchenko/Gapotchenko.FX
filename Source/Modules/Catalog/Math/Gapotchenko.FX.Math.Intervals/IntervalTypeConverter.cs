@@ -19,8 +19,29 @@ namespace Gapotchenko.FX.Math.Intervals;
 /// <summary>
 /// Provides a type converter to convert <see cref="Interval{T}"/> objects to and from other representations.
 /// </summary>
-public class IntervalTypeConverter() : IntervalTypeConverterBase(typeof(Interval<>), typeof(ValueInterval<>))
+public class IntervalTypeConverter : IntervalTypeConverterBase
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IntervalTypeConverter"/> class.
+    /// </summary>
+    public IntervalTypeConverter() :
+        base(typeof(Interval<>), typeof(ValueInterval<>), null)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IntervalTypeConverter"/> class for the specified type.
+    /// </summary>
+    /// <param name="type">
+    /// The type to convert, such as <see cref="Interval{T}"/> of <see cref="int"/>.
+    /// Conversion from a string is supported only when the type is a specialization of <see cref="Interval{T}"/>.
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    public IntervalTypeConverter(Type type) :
+        base(typeof(Interval<>), typeof(ValueInterval<>), type ?? throw new ArgumentNullException(nameof(type)))
+    {
+    }
+
     private protected sealed override object Parse(Type specializingType, string s, IFormatProvider? provider)
     {
         MethodInfo parseMethodDefinition = (MethodOf<Func<string, IFormatProvider, IComparer<Unit>, Interval<Unit>>>)Interval.Parse;
@@ -53,15 +74,39 @@ public class IntervalTypeConverter() : IntervalTypeConverterBase(typeof(Interval
 /// <summary>
 /// Provides a type converter to convert <see cref="ValueInterval{T}"/> objects to and from other representations.
 /// </summary>
-public class ValueIntervalTypeConverter() : IntervalTypeConverterBase(typeof(ValueInterval<>), typeof(Interval<>))
+public class ValueIntervalTypeConverter : IntervalTypeConverterBase
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ValueIntervalTypeConverter"/> class.
+    /// </summary>
+    public ValueIntervalTypeConverter() :
+        base(typeof(ValueInterval<>), typeof(Interval<>), null)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ValueIntervalTypeConverter"/> class for the specified type.
+    /// </summary>
+    /// <param name="type">
+    /// The type to convert, such as <see cref="ValueInterval{T}"/> of <see cref="int"/>.
+    /// Conversion from a string is supported only when the type is a specialization of <see cref="ValueInterval{T}"/>.
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    public ValueIntervalTypeConverter(Type type) :
+        base(typeof(ValueInterval<>), typeof(Interval<>), type ?? throw new ArgumentNullException(nameof(type)))
+    {
+    }
+
     private protected sealed override object Parse(Type specializingType, string s, IFormatProvider? provider)
     {
-        var parseMethodDefinition = MethodOf(() => ValueInterval.Parse<Unit>(string.Empty, null));
+        // ValueInterval.Parse accepts a span, which cannot be passed through reflection.
+        var parseMethodDefinition = MethodOf(() => ParseString<Unit>(string.Empty, null));
         parseMethodDefinition = parseMethodDefinition.GetGenericMethodDefinition();
         var parseMethod = parseMethodDefinition.MakeGenericMethod(specializingType);
         return parseMethod.Invoke(null, [s, provider])!;
     }
+
+    static ValueInterval<T> ParseString<T>(string s, IFormatProvider? provider) => ValueInterval.Parse<T>(s, provider);
 
     private protected sealed override MethodInfo GetFactoryMethod(IntervalBoundaryKind from, IntervalBoundaryKind to)
     {
@@ -90,10 +135,14 @@ public class ValueIntervalTypeConverter() : IntervalTypeConverterBase(typeof(Val
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class IntervalTypeConverterBase : TypeConverter
 {
-    private protected IntervalTypeConverterBase(Type intervalType, Type convertibleIntervalType)
+    private protected IntervalTypeConverterBase(Type intervalType, Type convertibleIntervalType, Type? type)
     {
         m_IntervalType = intervalType;
         m_ConvertibleIntervalType = convertibleIntervalType;
+
+        // The type descriptor passes the type that a converter is created for.
+        // An unrelated type, such as that of a property declared as object, leaves the specialization unknown.
+        m_SpecializingType = TryGetSpecializingType(type);
     }
 
     /// <inheritdoc/>
@@ -101,7 +150,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     {
         return
             sourceType == typeof(string) ||
-            IsConvertibleType(sourceType) && IsSpecializationCompatible(context, sourceType) ||
+            IsConvertibleType(sourceType) && IsSpecializationCompatible(sourceType) ||
             base.CanConvertFrom(context, sourceType);
     }
 
@@ -111,7 +160,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         if (value is IIntervalTypeConvertible interval)
         {
             var sourceType = interval.GetType();
-            if (IsConvertibleType(sourceType) && IsSpecializationCompatible(context, sourceType))
+            if (IsConvertibleType(sourceType) && IsSpecializationCompatible(sourceType))
             {
                 var destinationType = m_IntervalType.MakeGenericType(sourceType.GetGenericArguments()[0]);
                 return interval.ConvertTo(destinationType);
@@ -121,7 +170,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         return
             value switch
             {
-                string s => Parse(GetSpecializingType(context), s, culture),
+                string s => Parse(SpecializingType, s, culture),
                 _ => base.ConvertFrom(context, culture, value)
             };
     }
@@ -132,7 +181,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         if (destinationType is not null)
         {
             if (destinationType == typeof(InstanceDescriptor) ||
-                IsConvertibleType(destinationType) && IsSpecializationCompatible(context, destinationType))
+                IsConvertibleType(destinationType) && IsSpecializationCompatible(destinationType))
             {
                 return true;
             }
@@ -182,7 +231,7 @@ public abstract class IntervalTypeConverterBase : TypeConverter
                 if (hasComparer)
                     arguments.Add(null);
 
-                method = method.MakeGenericMethod(GetSpecializingType(context));
+                method = method.MakeGenericMethod(TryGetSpecializingType(interval.GetType()) ?? SpecializingType);
 
                 return new InstanceDescriptor(method, arguments);
             }
@@ -191,32 +240,18 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         return base.ConvertTo(context, culture, value, destinationType);
     }
 
-    /// <summary>
-    /// Gets an interval specializing type from the specified context.
-    /// </summary>
-    /// <param name="context">The context.</param>
-    /// <returns>A type that specializes the generic interval type.</returns>
-    /// <exception cref="NotSupportedException">No suitable destination type is specified by the context.</exception>
-    protected Type GetSpecializingType(ITypeDescriptorContext? context)
-    {
-        return
-            TryGetSpecializingType(context) ??
-            throw new NotSupportedException("No suitable destination type is specified by the context.");
-    }
+    Type SpecializingType =>
+        m_SpecializingType ??
+        throw new NotSupportedException("The converter is not associated with a specialized interval type.");
 
-    /// <summary>
-    /// Tries to gets an interval specializing type from the specified context.
-    /// </summary>
-    /// <param name="context">The context.</param>
-    /// <returns>A type that specializes the generic interval type.</returns>
-    protected Type? TryGetSpecializingType(ITypeDescriptorContext? context)
+    Type? TryGetSpecializingType(Type? type)
     {
-        var type = context?.PropertyDescriptor?.PropertyType;
-        if (type is null)
-            return null;
-        if (!IsCompatibleType(type))
-            return null;
-        return type.GetGenericArguments()[0];
+        for (; type is not null; type = type.BaseType)
+        {
+            if (IsCompatibleType(type))
+                return type.GetGenericArguments()[0];
+        }
+        return null;
     }
 
     bool IsCompatibleType(Type type)
@@ -229,11 +264,8 @@ public abstract class IntervalTypeConverterBase : TypeConverter
         return type.IsGenericType && type.GetGenericTypeDefinition() == m_ConvertibleIntervalType;
     }
 
-    bool IsSpecializationCompatible(ITypeDescriptorContext? context, Type type)
-    {
-        var specializingType = TryGetSpecializingType(context);
-        return specializingType is null || specializingType == type.GetGenericArguments()[0];
-    }
+    bool IsSpecializationCompatible(Type type) =>
+        m_SpecializingType is null || m_SpecializingType == type.GetGenericArguments()[0];
 
     static bool HaveSameSpecialization(Type x, Type y) =>
         x.GetGenericArguments()[0] == y.GetGenericArguments()[0];
@@ -243,6 +275,9 @@ public abstract class IntervalTypeConverterBase : TypeConverter
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     readonly Type m_ConvertibleIntervalType;
+
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    readonly Type? m_SpecializingType;
 
     private protected abstract object Parse(Type specializingType, string s, IFormatProvider? provider);
 
