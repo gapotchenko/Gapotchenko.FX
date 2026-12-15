@@ -9,11 +9,19 @@ using Gapotchenko.FX.Linq;
 using Gapotchenko.FX.Math.Intervals.Engines;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+#if TFF_JSON
+using Gapotchenko.FX.Math.Intervals.Converters.Json;
+using System.Text.Json.Serialization;
+#endif
 
 namespace Gapotchenko.FX.Math.Intervals;
 
 partial class MultiInterval<TValue, TComponent>
 {
+#if TFF_JSON
+    // System.Text.Json does not inherit the converter attribute from MultiInterval<T>.
+    [JsonConverter(typeof(MultiIntervalJsonConverterFactory))]
+#endif
     public sealed class Inverted : MultiInterval<TValue>, IIntervalSet<TValue, TComponent>
     {
         public static Inverted Create(

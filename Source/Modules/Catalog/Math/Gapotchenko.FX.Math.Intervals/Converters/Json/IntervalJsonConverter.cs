@@ -45,16 +45,27 @@ abstract class IntervalJsonConverterFactoryBase(Type intervalType, Type interval
 {
     public sealed override bool CanConvert(Type typeToConvert)
     {
-        return
-            typeToConvert.IsGenericType &&
-            typeToConvert.GetGenericTypeDefinition() == intervalType;
+        return TryGetSpecializingType(typeToConvert) != null;
     }
 
     public sealed override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
     {
-        var t = typeToConvert.GetGenericArguments()[0];
+        var t =
+            TryGetSpecializingType(typeToConvert) ??
+            throw new ArgumentException("The type is not supported by the converter.", nameof(typeToConvert));
         var converterType = intervalConverterType.MakeGenericType(t);
         return (JsonConverter)Activator.CreateInstance(converterType)!;
+    }
+
+    // Derived types, such as internal multi-interval representations, use the converter of their public base type.
+    Type? TryGetSpecializingType(Type? type)
+    {
+        for (; type is not null; type = type.BaseType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == intervalType)
+                return type.GetGenericArguments()[0];
+        }
+        return null;
     }
 }
 
@@ -68,6 +79,12 @@ abstract class BaseIntervalJsonConverter<TInterval> : JsonConverter<TInterval>
 
     public sealed override TInterval? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
+        if (typeToConvert != typeof(TInterval))
+        {
+            // A derived type is a representation chosen by the parser; it cannot be requested.
+            throw new NotSupportedException($"Deserialization to '{typeToConvert}' is not supported. Use '{typeof(TInterval)}' instead.");
+        }
+
         if (reader.TokenType != JsonTokenType.String)
             throw new JsonException("Interval must be a string.");
 
