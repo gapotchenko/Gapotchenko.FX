@@ -47,11 +47,6 @@ static class IntervalEngine
         return (null, null);
     }
 
-    public static bool DoesEmptyBoundaryMatchAnother<T>(in IntervalBoundary<T> from, in IntervalBoundary<T> to)
-    {
-        return from.Kind is IntervalBoundaryKind.Empty == to.Kind is IntervalBoundaryKind.Empty;
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsBounded<TInterval, TValue>(in TInterval interval) where TInterval : IIntervalModel<TValue>
     {
@@ -485,15 +480,6 @@ static class IntervalEngine
 
     public static bool HasDiscreteOrder<T>(IComparer<T> comparer) =>
         ValueDomain<T>.IsDiscrete && FX.Empty.Nullify(comparer) is null;
-
-    // Wider domains cannot be covered by a collection of individual points.
-    public static int GetDiscreteDomainSize<T>() =>
-        Unsafe.SizeOf<T>() switch
-        {
-            1 => 1 << 8,
-            2 => 1 << 16,
-            _ => -1
-        };
 
     public static bool TryStepDiscrete<T>(
         T value,

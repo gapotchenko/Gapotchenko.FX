@@ -22,28 +22,19 @@ partial class MultiInterval<TValue, TComponent>
     // System.Text.Json does not inherit the converter attribute from MultiInterval<T>.
     [JsonConverter(typeof(MultiIntervalJsonConverterFactory))]
 #endif
-    public sealed class Dense : MultiInterval<TValue>, IIntervalSet<TValue, TComponent>
+    public sealed class Dense(
+        IReadOnlyList<TComponent> components,
+        IComparer<TValue>? comparer,
+        Backend backend)
+        : MultiInterval<TValue>, IIntervalSet<TValue, TComponent>
     {
-        public Dense(
-            IReadOnlyList<TComponent> components,
-            IComparer<TValue>? comparer,
-            Backend backend,
-            bool normalize = false)
-        {
-            Comparer = comparer ?? Comparer<TValue>.Default;
-            m_Backend = backend;
-            m_Components = normalize ?
-                MultiIntervalEngine.Normalize(components, Comparer, backend) :
-                components;
-        }
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+        readonly Backend m_Backend = backend;
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        readonly Backend m_Backend;
+        readonly IReadOnlyList<TComponent> m_Components = components;
 
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        readonly IReadOnlyList<TComponent> m_Components;
-
-        public override IComparer<TValue> Comparer { get; }
+        public override IComparer<TValue> Comparer { get; } = comparer ?? Comparer<TValue>.Default;
 
         public override IEnumerable<IInterval<TValue>> Components
         {

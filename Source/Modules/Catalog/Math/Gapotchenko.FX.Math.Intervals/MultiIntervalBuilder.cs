@@ -276,9 +276,9 @@ public sealed class MultiIntervalBuilder<T>
         }
     }
 
+    // Adjacent discrete points coalesce into ranges, so individual points never cover the domain.
     bool StoredCoversDomain =>
-        m_Ranges.Count == 1 && m_Ranges.TryGetFirst(out var range) && MultiIntervalEngine.CoversDomain(range, Comparer) ||
-        IntervalEngine.HasDiscreteOrder(Comparer) && Points.Count == IntervalEngine.GetDiscreteDomainSize<T>();
+        m_Ranges.Count == 1 && m_Ranges.TryGetFirst(out var range) && MultiIntervalEngine.CoversDomain(range, Comparer);
 
     void Exclude(in IntervalModel<T> interval)
     {

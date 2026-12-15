@@ -52,9 +52,11 @@ static partial class MultiIntervalEngine
     }
 
     /// <summary>
-    /// Attempts to produce a canonical multi-interval component from the specified boundaries.
-    /// For discrete domains, finite bounds are made inclusive without changing membership.
-    /// Returns <see langword="false"/> if the normalized component would be empty.
+    /// Attempts to produce a membership-normalized form of the component with the specified boundaries,
+    /// for comparing sets of values regardless of component shape.
+    /// For discrete domains, finite bounds are made inclusive and bounds at the limits of the domain are made unbounded,
+    /// without changing membership.
+    /// Returns <see langword="false"/> if the component contains no values.
     /// </summary>
     public static bool TryNormalizeComponent<T>(
         IntervalBoundary<T> from,
