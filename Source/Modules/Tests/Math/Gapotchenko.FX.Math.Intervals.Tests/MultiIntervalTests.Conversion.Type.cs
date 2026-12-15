@@ -86,6 +86,44 @@ partial class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_TypeConverter_IntervalConversion()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(MultiInterval<int>));
+
+        Assert.IsTrue(converter.CanConvertFrom(typeof(Interval<int>)));
+        Assert.IsTrue(converter.CanConvertFrom(typeof(ValueInterval<int>)));
+
+        var expected = MultiInterval.Create(ValueInterval.InclusiveExclusive(1, 5));
+        Assert.AreEqual(expected, converter.ConvertFrom(Interval.InclusiveExclusive(1, 5)));
+        Assert.AreEqual(expected, converter.ConvertFrom(ValueInterval.InclusiveExclusive(1, 5)));
+
+        Assert.AreEqual(MultiInterval.Empty<int>(), converter.ConvertFrom(Interval.Empty<int>()));
+        Assert.AreEqual(MultiInterval.Infinite<int>(), converter.ConvertFrom(ValueInterval.Infinite<int>()));
+    }
+
+    [TestMethod]
+    public void MultiInterval_TypeConverter_IntervalConversion_Comparer()
+    {
+        var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
+        var converter = TypeDescriptor.GetConverter(typeof(MultiInterval<int>));
+
+        var multiInterval = (MultiInterval<int>?)converter.ConvertFrom(Interval.Inclusive(5, 1, comparer));
+        Assert.IsNotNull(multiInterval);
+        Assert.AreSame(comparer, multiInterval.Comparer);
+        Assert.AreEqual(MultiInterval.Create(Interval.Inclusive(5, 1, comparer)), multiInterval);
+    }
+
+    [TestMethod]
+    public void MultiInterval_TypeConverter_IntervalConversion_SpecializationMismatch()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(MultiInterval<int>));
+
+        Assert.IsFalse(converter.CanConvertFrom(typeof(Interval<string>)));
+        Assert.IsFalse(converter.CanConvertFrom(typeof(ValueInterval<long>)));
+        Assert.ThrowsExactly<NotSupportedException>(() => converter.ConvertFrom(Interval.Inclusive("a", "b")));
+    }
+
+    [TestMethod]
     public void MultiInterval_TypeConverter_InvalidString()
     {
         // A parsing error is reported as is.

@@ -49,6 +49,7 @@ public class MultiIntervalTypeConverter : TypeConverter
     {
         return
             sourceType == typeof(string) ||
+            TryGetIntervalSpecializingType(sourceType) is { } specializingType && IsSpecializationCompatible(specializingType) ||
             base.CanConvertFrom(context, sourceType);
     }
 
@@ -61,11 +62,47 @@ public class MultiIntervalTypeConverter : TypeConverter
                 // An empty string is the base type converter's representation of null.
                 string { Length: 0 } => null,
                 string s => Parse(SpecializingType, s, culture),
+                // A continuous interval converts to a multi-interval without loss.
+                _ when
+                    TryGetIntervalSpecializingType(value.GetType()) is { } specializingType &&
+                    IsSpecializationCompatible(specializingType)
+                    => FromInterval(specializingType, value),
                 _ => base.ConvertFrom(context, culture, value)
             };
 
         static object? Parse(Type specializingType, string s, IFormatProvider? provider) =>
             GetParseMethod(specializingType).InvokeUnwrapped(null, [s, provider, null]);
+
+        static object? FromInterval(Type specializingType, object interval)
+        {
+            return
+                MethodOf(() => CreateFromInterval(Interval.Empty<Unit>()))
+                .GetGenericMethodDefinition()
+                .MakeGenericMethod(specializingType)
+                .InvokeUnwrapped(null, [interval]);
+        }
+    }
+
+    static MultiInterval<T> CreateFromInterval<T>(IInterval<T> interval) =>
+        MultiInterval.Create<T, IInterval<T>>([interval]);
+
+    /// <summary>
+    /// Gets the value type of <see cref="Interval{T}"/> or <see cref="ValueInterval{T}"/>.
+    /// </summary>
+    static Type? TryGetIntervalSpecializingType(Type type)
+    {
+        return
+            type.IsGenericType && type.GetGenericTypeDefinition() is var definition &&
+            (definition == typeof(Interval<>) || definition == typeof(ValueInterval<>))
+                ? type.GetGenericArguments()[0]
+                : null;
+    }
+
+    bool IsSpecializationCompatible(Type specializingType)
+    {
+        return
+            m_SpecializingType is null ||
+            m_SpecializingType == specializingType;
     }
 
     /// <inheritdoc/>

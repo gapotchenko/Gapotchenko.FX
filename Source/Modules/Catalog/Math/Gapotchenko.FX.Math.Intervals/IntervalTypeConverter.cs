@@ -258,12 +258,11 @@ public abstract class IntervalTypeConverterBase : TypeConverter
 
     Type? TryGetSpecializingType(Type? type)
     {
-        for (; type is not null; type = type.BaseType)
-        {
-            if (IsCompatibleType(type))
-                return type.GetGenericArguments()[0];
-        }
-        return null;
+        // Interval types cannot be derived from:
+        // Interval<T> is sealed and ValueInterval<T> is a struct.
+        return type is not null && IsCompatibleType(type)
+            ? type.GetGenericArguments()[0]
+            : null;
     }
 
     bool IsCompatibleType(Type type)
