@@ -47,7 +47,7 @@ public class IntervalTypeConverter : IntervalTypeConverterBase
         MethodInfo parseMethodDefinition = (MethodOf<Func<string, IFormatProvider, IComparer<Unit>, Interval<Unit>>>)Interval.Parse;
         parseMethodDefinition = parseMethodDefinition.GetGenericMethodDefinition();
         var parseMethod = parseMethodDefinition.MakeGenericMethod(specializingType);
-        return parseMethod.Invoke(null, [s, provider, null])!;
+        return parseMethod.InvokeUnwrapped(null, [s, provider, null])!;
     }
 
     private protected sealed override MethodInfo GetFactoryMethod(IntervalBoundaryKind from, IntervalBoundaryKind to)
@@ -103,7 +103,7 @@ public class ValueIntervalTypeConverter : IntervalTypeConverterBase
         var parseMethodDefinition = MethodOf(() => ParseString<Unit>(string.Empty, null));
         parseMethodDefinition = parseMethodDefinition.GetGenericMethodDefinition();
         var parseMethod = parseMethodDefinition.MakeGenericMethod(specializingType);
-        return parseMethod.Invoke(null, [s, provider])!;
+        return parseMethod.InvokeUnwrapped(null, [s, provider])!;
     }
 
     static ValueInterval<T> ParseString<T>(string s, IFormatProvider? provider) => ValueInterval.Parse<T>(s, provider);
@@ -157,6 +157,10 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
+        // An empty string is the base type converter's representation of null.
+        if (IsNullable && value is string { Length: 0 })
+            return null;
+
         if (value is IIntervalTypeConvertible interval)
         {
             var sourceType = interval.GetType();
@@ -193,6 +197,12 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
+        if (value is null && IsNullable && destinationType == typeof(InstanceDescriptor))
+        {
+            // A descriptor without a member produces null.
+            return new InstanceDescriptor(null, null);
+        }
+
         if (value is IInterval interval)
         {
             if (value is IIntervalTypeConvertible convertibleInterval &&
@@ -243,6 +253,8 @@ public abstract class IntervalTypeConverterBase : TypeConverter
     Type SpecializingType =>
         m_SpecializingType ??
         throw new NotSupportedException("The converter is not associated with a specialized interval type.");
+
+    bool IsNullable => !m_IntervalType.IsValueType;
 
     Type? TryGetSpecializingType(Type? type)
     {

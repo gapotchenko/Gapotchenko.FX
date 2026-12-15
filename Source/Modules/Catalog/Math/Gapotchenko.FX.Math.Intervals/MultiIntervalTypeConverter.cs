@@ -58,12 +58,14 @@ public class MultiIntervalTypeConverter : TypeConverter
         return
             value switch
             {
+                // An empty string is the base type converter's representation of null.
+                string { Length: 0 } => null,
                 string s => Parse(SpecializingType, s, culture),
                 _ => base.ConvertFrom(context, culture, value)
             };
 
         static object? Parse(Type specializingType, string s, IFormatProvider? provider) =>
-            GetParseMethod(specializingType).Invoke(null, [s, provider, null]);
+            GetParseMethod(specializingType).InvokeUnwrapped(null, [s, provider, null]);
     }
 
     /// <inheritdoc/>
@@ -78,6 +80,12 @@ public class MultiIntervalTypeConverter : TypeConverter
     /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
+        if (value is null && destinationType == typeof(InstanceDescriptor))
+        {
+            // A descriptor without a member produces null.
+            return new InstanceDescriptor(null, null);
+        }
+
         if (destinationType == typeof(InstanceDescriptor) &&
             (TryGetSpecializingType(value?.GetType()) ?? m_SpecializingType) is { } specializingType)
         {

@@ -34,6 +34,40 @@ public sealed class IntervalConversionTests
     }
 
     [TestMethod]
+    public void Interval_TypeConverter_NullConversion()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(Interval<int>));
+
+        // The base type converter represents null as an empty string.
+        Assert.AreEqual(string.Empty, converter.ConvertToInvariantString(null));
+        Assert.IsNull(converter.ConvertFromInvariantString(string.Empty));
+
+        Assert.IsTrue(converter.CanConvertTo(typeof(InstanceDescriptor)));
+        var descriptor = (InstanceDescriptor)converter.ConvertTo(null, typeof(InstanceDescriptor))!;
+        Assert.IsNull(descriptor.Invoke());
+    }
+
+    [TestMethod]
+    public void Interval_TypeConverter_NullConversion_ValueInterval()
+    {
+        // A value interval cannot be null.
+        var converter = TypeDescriptor.GetConverter(typeof(ValueInterval<int>));
+
+        Assert.ThrowsExactly<NotSupportedException>(() => converter.ConvertTo(null, typeof(InstanceDescriptor)));
+
+        // An empty string is not a valid value interval.
+        Assert.ThrowsExactly<FormatException>(() => converter.ConvertFromInvariantString(string.Empty));
+    }
+
+    [TestMethod]
+    public void Interval_TypeConverter_InvalidString()
+    {
+        // A parsing error is reported as is.
+        Assert.ThrowsExactly<FormatException>(() => TypeDescriptor.GetConverter(typeof(Interval<int>)).ConvertFromInvariantString("[1,"));
+        Assert.ThrowsExactly<FormatException>(() => TypeDescriptor.GetConverter(typeof(ValueInterval<int>)).ConvertFromInvariantString("[1,"));
+    }
+
+    [TestMethod]
     public void Interval_TypeConverter_PropertyConverter()
     {
         var properties = TypeDescriptor.GetProperties(typeof(ConverterHolder));

@@ -73,6 +73,26 @@ partial class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_TypeConverter_NullConversion()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(MultiInterval<int>));
+
+        // The base type converter represents null as an empty string.
+        Assert.AreEqual(string.Empty, converter.ConvertToInvariantString(null));
+        Assert.IsNull(converter.ConvertFromInvariantString(string.Empty));
+
+        var descriptor = (InstanceDescriptor)converter.ConvertTo(null, typeof(InstanceDescriptor))!;
+        Assert.IsNull(descriptor.Invoke());
+    }
+
+    [TestMethod]
+    public void MultiInterval_TypeConverter_InvalidString()
+    {
+        // A parsing error is reported as is.
+        Assert.ThrowsExactly<FormatException>(() => TypeDescriptor.GetConverter(typeof(MultiInterval<int>)).ConvertFromInvariantString("[1,2] |"));
+    }
+
+    [TestMethod]
     public void MultiInterval_TypeConverter_PropertyConverter()
     {
         const string text = "[0,2] | [4,6]";
