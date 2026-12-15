@@ -12,11 +12,9 @@ namespace Gapotchenko.FX.Math.Intervals.Tests;
 
 partial class IntervalCoreTests
 {
-    protected abstract IInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null)
-        where T : IComparable<T>, IEquatable<T>;
+    protected abstract IInterval<T> Parse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null);
 
-    protected abstract IInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null)
-        where T : IComparable<T>, IEquatable<T>;
+    protected abstract IInterval<T>? TryParse<T>(ReadOnlySpan<char> input, IFormatProvider? provider = null);
 
     [TestMethod]
     [DynamicData(nameof(Interval_Core_Parse_ValidInputs))]
@@ -81,7 +79,6 @@ partial class IntervalCoreTests
     }
 
     IInterval<T>? TestTryParse<T>(string input, IFormatProvider? provider)
-        where T : IComparable<T>, IEquatable<T>
     {
         var interval = TryParse<T>(input, provider);
 
@@ -115,6 +112,11 @@ partial class IntervalCoreTests
             // Degenerate intervals
             yield return ("{42}", Interval.Degenerate(42), null);
             yield return ("[42,42]", Interval.Degenerate(42), null);
+
+            // Finite null endpoints
+            yield return ("[,]", Interval.Degenerate<string?>(null), null);
+            yield return ("[,\"\"]", Interval.Create(IntervalBoundary.Inclusive<string?>(null), IntervalBoundary.Inclusive<string?>("")), null);
+            yield return ("[,5]", Interval.Create(IntervalBoundary.Inclusive<int?>(null), IntervalBoundary.Inclusive<int?>(5)), null);
 
             // Infinite intervals
             yield return ("(-∞,∞)", Interval.Infinite<int>(), null);

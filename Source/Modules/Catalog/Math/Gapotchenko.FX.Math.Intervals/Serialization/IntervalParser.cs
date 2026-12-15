@@ -268,8 +268,17 @@ static class IntervalParser
         CultureInfo? culture,
         ref ParseError error)
     {
+        if (s.IsEmpty)
+        {
+            if (default(T) is null)
+                return Optional.Some<T>(default!);
+
+            error = new("A blank interval boundary requires a type that can represent null.");
+            return default;
+        }
+
         string text;
-        if (!s.IsEmpty && s[0] == IntervalSerialization.Quote)
+        if (s[0] == IntervalSerialization.Quote)
         {
             if (!TryReadQuotedValue(s, out int length) || length != s.Length)
             {

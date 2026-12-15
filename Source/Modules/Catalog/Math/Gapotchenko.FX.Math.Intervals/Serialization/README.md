@@ -27,3 +27,12 @@ Whitespace around an endpoint is ignored. Quoted text preserves whitespace and c
 ```
 
 The first example has the bounds `a,b` and `x] | [y`. The second has the bounds `a"b` and `c\d`. The third is a singleton whose value is the empty string.
+
+## Null Bound Values
+
+A blank endpoint represents a finite null value when the endpoint type admits null.
+For example, `[,]` is a singleton containing null and `[,5]` has an inclusive null
+lower bound. Quoted empty text (`""`) is converted as text, so for strings
+`["",""]` is a singleton containing the empty string.
+
+Use an explicit infinity token for an unbounded end, as in `(-inf,5]`.
