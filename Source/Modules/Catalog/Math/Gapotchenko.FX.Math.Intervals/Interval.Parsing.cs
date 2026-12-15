@@ -5,7 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2025
 
-using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Serialization;
 
 namespace Gapotchenko.FX.Math.Intervals;
 

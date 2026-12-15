@@ -49,6 +49,21 @@ partial class MultiIntervalTests
     }
 
     [TestMethod]
+    public void MultiInterval_Parsing_QuotedBounds()
+    {
+        var comparer = StringComparer.Ordinal;
+        var expected = MultiInterval.Create(
+            Interval.Inclusive("a[", "f] | [g∪", comparer),
+            Interval.Inclusive("m;\"", "z\\", comparer));
+
+        foreach (string format in new[] { "G", "U" })
+        {
+            string text = expected.ToString(format, CultureInfo.InvariantCulture);
+            Assert.AreEqual(expected, MultiInterval.Parse<string>(text, CultureInfo.InvariantCulture, comparer));
+        }
+    }
+
+    [TestMethod]
     public void MultiInterval_Parsing_NormalizesComponents()
     {
         var multiInterval = MultiInterval.Parse<int>("[4,6] | [0,2] | {3}");

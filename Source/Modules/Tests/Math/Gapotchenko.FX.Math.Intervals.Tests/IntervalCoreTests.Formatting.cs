@@ -37,4 +37,39 @@ partial class IntervalCoreTests
         Assert.AreEqual("[10.5,20.3]", interval.ToString(null, CultureInfo.InvariantCulture));
         Assert.AreEqual("[10,5;20,3]", interval.ToString(null, CultureInfo.GetCultureInfo("de-DE")));
     }
+
+    [TestMethod]
+    [DataRow("", "[\"\",\"\"]")]
+    [DataRow(" a ", "[\" a \",\" a \"]")]
+    [DataRow("a,b", "[a,b;a,b]")]
+    [DataRow("a;b", "[\"a;b\",\"a;b\"]")]
+    [DataRow("x] | [y", "[\"x] | [y\",\"x] | [y\"]")]
+    [DataRow("a\"b\\", "[\"a\\\"b\\\\\",\"a\\\"b\\\\\"]")]
+    [DataRow("+InF", "[\"+InF\",\"+InF\"]")]
+    [DataRow("∞", "[\"∞\",\"∞\"]")]
+    public void Interval_Core_QuotedString_RoundTrip(string value, string expected)
+    {
+        var interval = NewInterval(ValueInterval.Degenerate(value));
+        foreach (string format in new[] { "G", "U" })
+        {
+            string text = interval.ToString(format, CultureInfo.InvariantCulture);
+            Assert.AreEqual(expected, text);
+
+            var parsed = Parse<string>(text, CultureInfo.InvariantCulture);
+            Assert.AreEqual(IntervalBoundaryKind.Inclusive, parsed.From.Kind);
+            Assert.AreEqual(IntervalBoundaryKind.Inclusive, parsed.To.Kind);
+            Assert.AreEqual(value, parsed.From.Value);
+            Assert.AreEqual(value, parsed.To.Value);
+        }
+    }
+
+    [TestMethod]
+    public void Interval_Core_QuotedChar_RoundTrip()
+    {
+        var interval = NewInterval(ValueInterval.Degenerate(']'));
+        string text = interval.ToString("G", CultureInfo.InvariantCulture);
+
+        Assert.AreEqual("[\"]\",\"]\"]", text);
+        Assert.AreEqual(']', Parse<char>(text, CultureInfo.InvariantCulture).From.Value);
+    }
 }

@@ -8,7 +8,6 @@
 using Gapotchenko.FX.Math.Intervals.Properties;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace Gapotchenko.FX.Math.Intervals.Engines;
 
@@ -402,125 +401,6 @@ static class IntervalEngine
                 paramName);
         }
     }
-
-    #region Formatting
-
-    public static string ToString<TInterval, TValue>(in TInterval interval, string? format, IFormatProvider? formatProvider)
-        where TInterval : IIntervalOperations<TValue>
-    {
-        return
-            format switch
-            {
-                "G" or "" or null => ToString<TInterval, TValue>(interval, formatProvider),
-                "U" => ToStringCore<TInterval, TValue>(interval, "∅", "∞", formatProvider),
-                _ => throw new FormatException()
-            };
-    }
-
-    public static string ToString<TInterval, TValue>(in TInterval interval, IFormatProvider? formatProvider = null)
-        where TInterval : IIntervalOperations<TValue>
-    {
-        return ToStringCore<TInterval, TValue>(interval, "{}", "inf", formatProvider);
-    }
-
-    static string ToStringCore<TInterval, TValue>(in TInterval interval, string emptySymbol, string infinitySymbol, IFormatProvider? formatProvider)
-        where TInterval : IIntervalOperations<TValue>
-    {
-        if (interval.IsEmpty)
-            return emptySymbol;
-
-        var sb = new StringBuilder();
-
-        if (interval.From.Kind == IntervalBoundaryKind.Inclusive)
-            sb.Append('[');
-        else
-            sb.Append('(');
-
-        AppendBoundary(sb, interval.From, emptySymbol, infinitySymbol, formatProvider);
-        int delimiterIndex = sb.Length;
-        sb.Append(',');
-        AppendBoundary(sb, interval.To, emptySymbol, infinitySymbol, formatProvider);
-
-        for (int i = 1, n = sb.Length; i < n; ++i)
-        {
-            if (sb[i] == ',' && i != delimiterIndex)
-            {
-                // One of the interval bounds has ',' character in its string representation.
-                // Change the interval delimiter to ';' to avoid semantic clashing.
-                sb[delimiterIndex] = ';';
-                break;
-            }
-        }
-
-        if (interval.To.Kind == IntervalBoundaryKind.Inclusive)
-            sb.Append(']');
-        else
-            sb.Append(')');
-
-        return sb.ToString();
-    }
-
-    public static string ToString<T>(in IntervalBoundary<T> boundary, string? format, IFormatProvider? formatProvider)
-    {
-        return
-            format switch
-            {
-                "G" or "" or null => ToStringCore(boundary, "{}", "inf", formatProvider),
-                "U" => ToStringCore(boundary, "∅", "∞", formatProvider),
-                _ => throw new FormatException()
-            };
-    }
-
-    static string ToStringCore<T>(in IntervalBoundary<T> boundary, string emptySymbol, string infinitySymbol, IFormatProvider? formatProvider)
-    {
-        var sb = new StringBuilder();
-        AppendBoundary(sb, boundary, emptySymbol, infinitySymbol, formatProvider);
-
-        string? description = boundary.Kind switch
-        {
-            IntervalBoundaryKind.Inclusive => "inclusive",
-            IntervalBoundaryKind.Exclusive => "exclusive",
-            _ => null
-        };
-
-        if (description != null)
-            sb.AppendFormat(" ({0})", description);
-
-        return sb.ToString();
-    }
-
-    static void AppendBoundary<T>(
-        StringBuilder sb,
-        in IntervalBoundary<T> boundary,
-        string emptySymbol,
-        string infinitySymbol,
-        IFormatProvider? formatProvider)
-    {
-        switch (boundary.Kind)
-        {
-            case IntervalBoundaryKind.Empty:
-                sb.Append(emptySymbol); // ∅
-                break;
-
-            case IntervalBoundaryKind.NegativeInfinity:
-                sb.Append('-').Append(infinitySymbol); // -∞
-                break;
-
-            case IntervalBoundaryKind.PositiveInfinity:
-                sb.Append(infinitySymbol); // ∞
-                break;
-
-            default:
-                var value = boundary.Value;
-                if (formatProvider is not null && value is IFormattable formattableValue)
-                    sb.Append(formattableValue.ToString(null, formatProvider));
-                else
-                    sb.Append(value?.ToString());
-                break;
-        }
-    }
-
-    #endregion
 
     public static Optional<TValue> Clamp<TValue, TInterval>(
         in TInterval interval,

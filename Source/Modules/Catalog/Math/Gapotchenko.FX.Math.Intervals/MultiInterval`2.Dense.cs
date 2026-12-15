@@ -7,6 +7,8 @@
 
 using Gapotchenko.FX.Math.Intervals.Engines;
 using System.Diagnostics;
+using Gapotchenko.FX.Math.Intervals.Serialization;
+
 #if TFF_JSON
 using Gapotchenko.FX.Math.Intervals.Converters.Json;
 using System.Text.Json.Serialization;
@@ -107,7 +109,7 @@ partial class MultiInterval<TValue, TComponent>
             MultiIntervalEngine.GetShapeHashCode(m_Components, Comparer);
 
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
-            MultiIntervalEngine.ToString<TComponent, TValue>(
+            MultiIntervalFormatter.ToString<TComponent, TValue>(
                 m_Components,
                 IsEmpty,
                 m_Components is [var component] && IntervalEngine.IsInfinite<TComponent, TValue>(component),

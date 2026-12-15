@@ -6,6 +6,7 @@
 // Year of introduction: 2022
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Serialization;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
@@ -231,14 +232,14 @@ public readonly partial struct ValueInterval<T> : IConstructibleInterval<T, Valu
     #region Formatting
 
     /// <inheritdoc/>
-    public override string ToString() => IntervalEngine.ToString<ValueInterval<T>, T>(this);
+    public override string ToString() => IntervalFormatter.ToString<ValueInterval<T>, T>(this);
 
     /// <inheritdoc cref="ToString(string?, IFormatProvider?)"/>
     public string ToString(string? format) => ToString(format, null);
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider) =>
-        IntervalEngine.ToString<ValueInterval<T>, T>(this, format, formatProvider);
+        IntervalFormatter.ToString<ValueInterval<T>, T>(this, format, formatProvider);
 
     #endregion
 

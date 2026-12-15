@@ -9,6 +9,8 @@ using Gapotchenko.FX.Collections.Generic;
 using Gapotchenko.FX.Math.Intervals.Engines;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Gapotchenko.FX.Math.Intervals.Serialization;
+
 #if TFF_JSON
 using Gapotchenko.FX.Math.Intervals.Converters.Json;
 using System.Text.Json.Serialization;
@@ -178,7 +180,7 @@ partial class MultiInterval<TValue, TComponent>
             MultiIntervalEngine.GetShapeHashCode(EnumerateComponents(), Comparer);
 
         private protected override string Format(string? format, IFormatProvider? formatProvider) =>
-            MultiIntervalEngine.ToString<TComponent, TValue>(EnumerateComponents(), isEmpty: false, isInfinite: false, format, formatProvider);
+            MultiIntervalFormatter.ToString<TComponent, TValue>(EnumerateComponents(), isEmpty: false, isInfinite: false, format, formatProvider);
 
         public static long GetMemoryCost(int componentCost, int rangeCount, int degenerateCount)
         {

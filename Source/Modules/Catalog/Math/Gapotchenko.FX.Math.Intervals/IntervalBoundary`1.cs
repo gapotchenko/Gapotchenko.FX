@@ -5,7 +5,7 @@
 // File introduced by: Oleksiy Gapotchenko
 // Year of introduction: 2022
 
-using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Serialization;
 using Gapotchenko.FX.Math.Intervals.Utils;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -69,7 +69,7 @@ public readonly struct IntervalBoundary<T> : IIntervalBoundary, IEquatable<Inter
     public IntervalBoundaryKind Kind { get; }
 
     /// <inheritdoc/>
-    public override string ToString() => IntervalEngine.ToString(this, null, null);
+    public override string ToString() => IntervalFormatter.ToString(this, null, null);
 
     internal static IntervalBoundary<T> Empty { get; } = new(IntervalBoundaryKind.Empty, default!);
 

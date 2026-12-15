@@ -38,6 +38,39 @@ partial class IntervalCoreTests
         Assert.IsNull(actualInterval, $"'{input}' string should not represent a valid interval.");
     }
 
+    [TestMethod]
+    [DataRow("[\"a,b\",\"z\"]", "a,b", "z")]
+    [DataRow("[a,b;\"z;z\"]", "a,b", "z;z")]
+    [DataRow("]\"a[\",\"z]\"[", "a[", "z]")]
+    [DataRow("{\"\"}", "", "")]
+    [DataRow("{\"a}b\"}", "a}b", "a}b")]
+    [DataRow(" \t[\" a \",\" z \"]\r\n", " a ", " z ")]
+    public void Interval_Core_Parse_QuotedBounds(string input, string from, string to)
+    {
+        var interval = Parse<string>(input, CultureInfo.InvariantCulture);
+        Assert.AreEqual(from, interval.From.Value);
+        Assert.AreEqual(to, interval.To.Value);
+    }
+
+    [TestMethod]
+    [DataRow("[\"a,b]")]
+    [DataRow("[\"a\\q\",z]")]
+    [DataRow("[\"a\"tail,z]")]
+    [DataRow("[a\"b\",z]")]
+    [DataRow("[\"a\",\"b\",\"z\"]")]
+    [DataRow("[\"a\",z]extra")]
+    [DataRow("{\"a\"\"b\"}")]
+    public void Interval_Core_Parse_InvalidQuotedBounds(string input) =>
+        Assert.IsNull(TestTryParse<string>(input, CultureInfo.InvariantCulture));
+
+    [TestMethod]
+    public void Interval_Core_Parse_QuotedCultureSpecificBounds()
+    {
+        var interval = Parse<decimal>("[\"1,5\",\"2,75\"]", CultureInfo.GetCultureInfo("de-DE"));
+        Assert.AreEqual(1.5m, interval.From.Value);
+        Assert.AreEqual(2.75m, interval.To.Value);
+    }
+
     IInterval? CallTestTryParse(Type type, string input, IFormatProvider? provider)
     {
         var methodInfo = typeof(IntervalCoreTests).GetMethod(nameof(TestTryParse), BindingFlags.NonPublic | BindingFlags.Instance);
@@ -148,6 +181,11 @@ partial class IntervalCoreTests
             // Infinity (case-insensitive)
             yield return ("(-Inf,iNf)", Interval.Infinite<int>(), null);
 
+            // Whitespace around a complete interval
+            yield return (" [1,2] ", Interval.Inclusive(1, 2), null);
+            yield return ("\t(-inf,inf)\r\n", Interval.Infinite<int>(), null);
+            yield return (" ∅ ", Interval.Empty<int>(), null);
+
             // Intervals with whitespace and comma separator
             yield return ("[42, 43]", Interval.Inclusive(42, 43), null);
             yield return ("[ 42 , 43 ]", Interval.Inclusive(42, 43), null);
@@ -254,6 +292,7 @@ partial class IntervalCoreTests
 
             // Extra characters that shouldn't be valid
             yield return ("[42,43]extra", typeof(int), null);
+            yield return (" [42,43] extra ", typeof(int), null);
             yield return ("extra[42,43]", typeof(int), null);
 
             // Type-specific invalid inputs

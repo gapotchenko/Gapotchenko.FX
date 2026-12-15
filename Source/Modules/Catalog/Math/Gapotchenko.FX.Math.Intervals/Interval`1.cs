@@ -6,6 +6,7 @@
 // Year of introduction: 2022
 
 using Gapotchenko.FX.Math.Intervals.Engines;
+using Gapotchenko.FX.Math.Intervals.Serialization;
 using Gapotchenko.FX.Runtime.CompilerServices;
 using System.Diagnostics;
 using System.Text;
@@ -227,14 +228,14 @@ public sealed partial record Interval<T> : IConstructibleInterval<T, Interval<T>
     #region Formatting
 
     /// <inheritdoc/>
-    public override string ToString() => IntervalEngine.ToString<Interval<T>, T>(this);
+    public override string ToString() => IntervalFormatter.ToString<Interval<T>, T>(this);
 
     /// <inheritdoc cref="ToString(string?, IFormatProvider?)"/>
     public string ToString(string? format) => ToString(format, null);
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider) =>
-        IntervalEngine.ToString<Interval<T>, T>(this, format, formatProvider);
+        IntervalFormatter.ToString<Interval<T>, T>(this, format, formatProvider);
 
     // Minify unused record method.
     bool PrintMembers(StringBuilder _) => false;
