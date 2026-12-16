@@ -54,7 +54,7 @@ public sealed class IntervalSetTests
     public void IntervalSet_Enumerable_IntersectBy()
     {
         string[] source = ["a", "bb", "ccc", "dddd", "eeeee"];
-        var interval = MultiInterval.FromValues([2, 3, 5]);
+        var interval = MultiInterval.From([2, 3, 5]);
 
         Assert.AreSequenceEqual(["bb", "ccc", "eeeee"], source.IntersectBy(interval, x => x.Length));
     }
@@ -105,7 +105,7 @@ public sealed class IntervalSetTests
     public void IntervalSet_Enumerable_ExceptBy()
     {
         string[] source = ["a", "bb", "ccc", "dddd", "eeeee"];
-        var interval = MultiInterval.FromValues([2, 3, 5]);
+        var interval = MultiInterval.From([2, 3, 5]);
 
         Assert.AreSequenceEqual(["a", "dddd"], source.ExceptBy(interval, x => x.Length));
     }

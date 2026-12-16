@@ -43,7 +43,7 @@ public sealed class MultiIntervalBuilderTests
         var result = builder.ToMultiInterval();
         Assert.IsTrue(result.SetEquals(
             MultiInterval.Infinite<int>().Except(
-                MultiInterval.FromValues([1, 3]))));
+                MultiInterval.From([1, 3]))));
     }
 
     [TestMethod]
@@ -163,8 +163,8 @@ public sealed class MultiIntervalBuilderTests
 
         var snapshot = builder.ToMultiInterval();
         Assert.AreEqual(MultiInterval.Create(interval), snapshot);
-        Assert.IsTrue(snapshot.SetEquals(MultiInterval.FromValues([1, 2])));
-        Assert.AreNotEqual(MultiInterval.FromValues([1, 2]), snapshot);
+        Assert.IsTrue(snapshot.SetEquals(MultiInterval.From([1, 2])));
+        Assert.AreNotEqual(MultiInterval.From([1, 2]), snapshot);
     }
 
     [TestMethod]
@@ -227,7 +227,7 @@ public sealed class MultiIntervalBuilderTests
         var builder = new MultiIntervalBuilder<int>();
         builder.UnionWith(MultiInterval.Create(ValueInterval.Inclusive(1, 5)));
         builder.IntersectWith(MultiInterval.Create(ValueInterval.Inclusive(3, 7)));
-        builder.SymmetricExceptWith(MultiInterval.FromValues([3, 6]));
+        builder.SymmetricExceptWith(MultiInterval.From([3, 6]));
 
         Assert.IsTrue(builder.ToMultiInterval().SetEquals(
             Interval.Create(IntervalBoundary.Exclusive(3), IntervalBoundary.Inclusive(6))));

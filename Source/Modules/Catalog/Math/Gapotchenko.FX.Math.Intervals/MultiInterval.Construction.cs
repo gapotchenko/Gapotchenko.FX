@@ -62,7 +62,7 @@ partial class MultiInterval
     /// </summary>
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     /// <param name="values">The values forming the multi-interval.</param>
-    public static MultiInterval<T> FromValues<T>(IEnumerable<T> values)
+    public static MultiInterval<T> From<T>(IEnumerable<T> values)
     {
         ArgumentNullException.ThrowIfNull(values);
 
@@ -80,7 +80,7 @@ partial class MultiInterval
     /// <param name="comparer">
     /// The comparer to use, or <see langword="null"/> to use the default comparer for type <typeparamref name="T"/>.
     /// </param>
-    public static MultiInterval<T> FromValues<T>(IEnumerable<T> values, IComparer<T>? comparer = null)
+    public static MultiInterval<T> From<T>(IEnumerable<T> values, IComparer<T>? comparer = null)
     {
         ArgumentNullException.ThrowIfNull(values);
 

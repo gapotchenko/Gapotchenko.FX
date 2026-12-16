@@ -77,22 +77,22 @@ public sealed partial class MultiIntervalTests
     [TestMethod]
     public void MultiInterval_FromValues()
     {
-        var set = MultiInterval.FromValues([3, 1, 3]);
+        var set = MultiInterval.From([3, 1, 3]);
 
         AssertComponents(
             set,
             Interval.Degenerate(1),
             Interval.Degenerate(3));
         Assert.IsInstanceOfType<ValueInterval<int>>(set.Components.First());
-        Assert.AreSame(MultiInterval.Empty<int>(), MultiInterval.FromValues(Array.Empty<int>()));
+        Assert.AreSame(MultiInterval.Empty<int>(), MultiInterval.From(Array.Empty<int>()));
     }
 
     [TestMethod]
     public void MultiInterval_RepresentationSelection_Sparse()
     {
-        var sparse = MultiInterval.FromValues([1, 3, 5]);
-        var hybrid = MultiInterval.FromValues([1, 2, 4, 6]);
-        var dense = MultiInterval.FromValues([1, 2, 3]);
+        var sparse = MultiInterval.From([1, 3, 5]);
+        var hybrid = MultiInterval.From([1, 2, 4, 6]);
+        var dense = MultiInterval.From([1, 2, 3]);
         var constructed = MultiInterval.Create(
             ValueInterval.Degenerate(1),
             ValueInterval.Degenerate(3),
@@ -124,7 +124,7 @@ public sealed partial class MultiIntervalTests
     [TestMethod]
     public void MultiInterval_RepresentationSelection_Inverted()
     {
-        var holes = MultiInterval.FromValues([1, 3, 5]);
+        var holes = MultiInterval.From([1, 3, 5]);
         var inverted = MultiInterval.Infinite<int>().Except(holes);
 
         Assert.AreEqual(InvertedRepresentationTypeName, inverted.GetType().Name);
@@ -197,7 +197,7 @@ public sealed partial class MultiIntervalTests
     public void MultiInterval_RepresentationSelection_Inverted_CustomComparer()
     {
         var comparer = StringComparer.OrdinalIgnoreCase;
-        var holes = MultiInterval.FromValues(["b", "d"], comparer);
+        var holes = MultiInterval.From(["b", "d"], comparer);
         var inverted = MultiInterval.Infinite<string>(comparer).Except(holes);
 
         Assert.AreEqual(InvertedRepresentationTypeName, inverted.GetType().Name);
@@ -214,11 +214,11 @@ public sealed partial class MultiIntervalTests
     public void MultiInterval_Normalization_ScalarConvergence()
     {
         AssertComponents(
-            MultiInterval.FromValues([1, 2, 3]),
+            MultiInterval.From([1, 2, 3]),
             Interval.Inclusive(1, 3));
 
         AssertComponents(
-            MultiInterval.FromValues([1.0, 2.0, 3.0]),
+            MultiInterval.From([1.0, 2.0, 3.0]),
             Interval.Degenerate(1.0),
             Interval.Degenerate(2.0),
             Interval.Degenerate(3.0));
@@ -230,7 +230,7 @@ public sealed partial class MultiIntervalTests
         var comparer = Comparer<int>.Create((x, y) => y.CompareTo(x));
 
         AssertComponents(
-            MultiInterval.FromValues([1, 2, 3], comparer),
+            MultiInterval.From([1, 2, 3], comparer),
             Interval.Degenerate(3, comparer),
             Interval.Degenerate(2, comparer),
             Interval.Degenerate(1, comparer));
@@ -240,7 +240,7 @@ public sealed partial class MultiIntervalTests
     public void MultiInterval_Normalization_ScalarConvergence_Enum()
     {
         AssertComponents(
-            MultiInterval.FromValues(
+            MultiInterval.From(
                 [WarningId.First, WarningId.Second, WarningId.Last]),
             ValueInterval.Inclusive(WarningId.First, WarningId.Last));
     }
@@ -248,7 +248,7 @@ public sealed partial class MultiIntervalTests
     [TestMethod]
     public void MultiInterval_DiscreteSubtraction_PreservesBoundaryShape()
     {
-        var expected = MultiInterval.FromValues([4, 5, 6]);
+        var expected = MultiInterval.From([4, 5, 6]);
         var actual = MultiInterval.Create(ValueInterval.Inclusive(3, 6))
             .Except(ValueInterval.Degenerate(3));
 
@@ -296,8 +296,8 @@ public sealed partial class MultiIntervalTests
 
         const int componentCount = 512;
         var indexes = Enumerable.Range(0, componentCount);
-        var source = MultiInterval.FromValues(indexes.Select(i => i * 4), comparer);
-        var subtractors = MultiInterval.FromValues(indexes.Select(i => i * 4 + 2), comparer);
+        var source = MultiInterval.From(indexes.Select(i => i * 4), comparer);
+        var subtractors = MultiInterval.From(indexes.Select(i => i * 4 + 2), comparer);
 
         comparisons = 0;
         var result = source.Except(subtractors);
@@ -379,7 +379,7 @@ public sealed partial class MultiIntervalTests
             ValueInterval.Exclusive(1, 3),
             ValueInterval.Exclusive(3, 5),
             ValueInterval.FromExclusive(5));
-        var unbounded = MultiInterval.Infinite<int>().Except(MultiInterval.FromValues([1, 3, 5]));
+        var unbounded = MultiInterval.Infinite<int>().Except(MultiInterval.From([1, 3, 5]));
 
         Assert.IsTrue(finite.Components.First().IntervalEquals(expectedFirst));
         Assert.IsTrue(finite.SetEquals(unbounded));
@@ -392,7 +392,7 @@ public sealed partial class MultiIntervalTests
         var first = 1.0;
         var second = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(first) + 1);
         AssertComponents(
-            MultiInterval.FromValues([first, second]),
+            MultiInterval.From([first, second]),
             ValueInterval.Degenerate(first),
             ValueInterval.Degenerate(second));
     }
@@ -401,13 +401,13 @@ public sealed partial class MultiIntervalTests
     public void MultiInterval_FromValues_CustomComparer()
     {
         var comparer = StringComparer.OrdinalIgnoreCase;
-        var set = MultiInterval.FromValues(["b", "A", "a"], comparer);
+        var set = MultiInterval.From(["b", "A", "a"], comparer);
 
         Assert.AreSame(comparer, set.Comparer);
         Assert.IsTrue(set.Contains("B"));
         Assert.HasCount(2, set.Components);
 
-        var nullableSet = MultiInterval.FromValues(
+        var nullableSet = MultiInterval.From(
             [null, "a"],
             Comparer<string?>.Default);
 
