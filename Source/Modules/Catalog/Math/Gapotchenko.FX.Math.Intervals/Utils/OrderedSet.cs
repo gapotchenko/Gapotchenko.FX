@@ -235,7 +235,7 @@ sealed class OrderedSet<T>(IComparer<T> comparer) : IReadOnlyCollection<T>
         if (index == 0)
             yield break;
 
-        var ancestors = new int[Height(index)];
+        int[] ancestors = new int[Height(index)];
         int depth = 0;
         do
         {

@@ -140,7 +140,7 @@ public sealed class MultiIntervalBuilder<T>
             else
             {
                 Include(component);
-                if (StoredCoversDomain)
+                if (ModelsCoverDomain)
                     ClearCore();
             }
         }
@@ -180,7 +180,7 @@ public sealed class MultiIntervalBuilder<T>
     /// <inheritdoc cref="IMultiInterval{T}.Complement" path="/remarks"/>
     public void Complement()
     {
-        if (!m_Inverted && StoredCoversDomain)
+        if (!m_Inverted && ModelsCoverDomain)
             ClearCore();
         else
             m_Inverted = !m_Inverted;
@@ -282,10 +282,6 @@ public sealed class MultiIntervalBuilder<T>
             return boundary;
         }
     }
-
-    // Adjacent discrete points coalesce into ranges, so individual points never cover the domain.
-    bool StoredCoversDomain =>
-        m_Ranges.Count == 1 && m_Ranges.TryGetFirst(out var range) && MultiIntervalEngine.CoversDomain(range, Comparer);
 
     void Exclude(in IntervalModel<T> interval)
     {
@@ -452,6 +448,11 @@ public sealed class MultiIntervalBuilder<T>
     bool m_Inverted;
 
     #region Models
+
+    // Adjacent discrete points coalesce into ranges, so individual points never cover the domain.
+    bool ModelsCoverDomain =>
+        m_Ranges.Count == 1 && m_Ranges.TryGetFirst(out var range) &&
+        MultiIntervalEngine.CoversDomain(range, Comparer);
 
     IEnumerable<IntervalModel<T>> EnumerateModels()
     {

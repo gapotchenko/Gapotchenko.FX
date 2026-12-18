@@ -37,8 +37,8 @@ static class IntervalFormatter
 
         var from = interval.From;
         var to = interval.To;
-        var fromText = FormatBoundary(from, emptySymbol, infinitySymbol, formatProvider);
-        var toText = FormatBoundary(to, emptySymbol, infinitySymbol, formatProvider);
+        string? fromText = FormatBoundary(from, emptySymbol, infinitySymbol, formatProvider);
+        string? toText = FormatBoundary(to, emptySymbol, infinitySymbol, formatProvider);
         char separator = fromText?.IndexOf(',') >= 0 || toText?.IndexOf(',') >= 0 ? ';' : ',';
         var sb = new StringBuilder();
 
@@ -70,7 +70,7 @@ static class IntervalFormatter
 
     static string ToStringCore<T>(in IntervalBoundary<T> boundary, string emptySymbol, string infinitySymbol, IFormatProvider? formatProvider)
     {
-        var text = FormatBoundary(boundary, emptySymbol, infinitySymbol, formatProvider);
+        string? text = FormatBoundary(boundary, emptySymbol, infinitySymbol, formatProvider);
 
         string? description = boundary.Kind switch
         {
