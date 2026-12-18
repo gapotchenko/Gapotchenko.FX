@@ -26,6 +26,19 @@ partial class MultiInterval<TValue, TComponent>
             backend);
     }
 
+    public static MultiInterval<TValue> FromValues(
+        scoped ReadOnlySpan<TValue> values,
+        IComparer<TValue>? comparer,
+        Backend backend)
+    {
+        comparer ??= Comparer<TValue>.Default;
+
+        return CreateRepresentation(
+            MultiIntervalEngine.NormalizeValues(values, comparer, backend),
+            comparer,
+            backend);
+    }
+
     public static MultiInterval<TValue> Create<TSource>(
         IEnumerable<TSource> intervals,
         IComparer<TValue>? comparer,

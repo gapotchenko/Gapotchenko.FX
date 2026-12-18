@@ -211,19 +211,39 @@ static partial class MultiIntervalEngine
         IBackend<TValue, TComponent> backend)
         where TComponent : IInterval<TValue>
     {
-        var source = values.ToList();
-        if (source.Count == 0)
+        return NormalizeValuesCore([.. values], comparer, backend);
+    }
+
+    public static IReadOnlyList<TComponent> NormalizeValues<TValue, TComponent>(
+        scoped ReadOnlySpan<TValue> values,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+    {
+        if (values.IsEmpty)
+            return [];
+        else
+            return NormalizeValuesCore([.. values], comparer, backend);
+    }
+
+    static IReadOnlyList<TComponent> NormalizeValuesCore<TValue, TComponent>(
+        List<TValue> list,
+        IComparer<TValue> comparer,
+        IBackend<TValue, TComponent> backend)
+        where TComponent : IInterval<TValue>
+    {
+        if (list.Count == 0)
             return [];
 
-        source.Sort(comparer);
+        list.Sort(comparer);
 
         var result = new List<TComponent>();
-        var from = source[0];
+        var from = list[0];
         var to = from;
 
-        for (int i = 1, n = source.Count; i < n; ++i)
+        for (int i = 1, n = list.Count; i < n; ++i)
         {
-            var value = source[i];
+            var value = list[i];
             if (comparer.Compare(to, value) == 0)
                 continue;
 
@@ -249,7 +269,6 @@ static partial class MultiIntervalEngine
                     comparer));
         }
     }
-
     public static (int DegenerateCount, int RangeCount) GetComplementMetrics<TValue, TComponent>(
         IReadOnlyList<TComponent> components,
         IComparer<TValue> comparer)

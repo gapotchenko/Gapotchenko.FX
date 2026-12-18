@@ -57,19 +57,40 @@ partial class MultiInterval
             : Backends.Reference<T>.Instance.Infinite(comparer);
     }
 
+    /// <inheritdoc cref="From{T}(ReadOnlySpan{T})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    public static MultiInterval<T> From<T>(IEnumerable<T> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        return MultiInterval<T, ValueInterval<T>>.FromValues(values, null, Backends.Value<T>.Instance);
+    }
+
     /// <summary>
     /// Creates a multi-interval consisting of the specified values.
     /// </summary>
     /// <typeparam name="T">The type of values in the multi-interval.</typeparam>
     /// <param name="values">The values forming the multi-interval.</param>
-    public static MultiInterval<T> From<T>(IEnumerable<T> values)
+    public static MultiInterval<T> From<T>(scoped ReadOnlySpan<T> values)
+    {
+        return MultiInterval<T, ValueInterval<T>>.FromValues(values, null, Backends.Value<T>.Instance);
+    }
+
+    /// <inheritdoc cref="From{T}(ReadOnlySpan{T}, IComparer{T}?)"/>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    public static MultiInterval<T> From<T>(IEnumerable<T> values, IComparer<T>? comparer = null)
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        return MultiInterval<T, ValueInterval<T>>.FromValues(
-            values,
-            null,
-            Backends.Value<T>.Instance);
+        return CanUseValueBackend(comparer)
+            ? MultiInterval<T, ValueInterval<T>>.FromValues(
+                values,
+                comparer,
+                Backends.Value<T>.Instance)
+            : MultiInterval<T, Interval<T>>.FromValues(
+                values,
+                comparer,
+                Backends.Reference<T>.Instance);
     }
 
     /// <summary>
@@ -80,10 +101,8 @@ partial class MultiInterval
     /// <param name="comparer">
     /// The comparer to use, or <see langword="null"/> to use the default comparer for type <typeparamref name="T"/>.
     /// </param>
-    public static MultiInterval<T> From<T>(IEnumerable<T> values, IComparer<T>? comparer = null)
+    public static MultiInterval<T> From<T>(scoped ReadOnlySpan<T> values, IComparer<T>? comparer = null)
     {
-        ArgumentNullException.ThrowIfNull(values);
-
         return CanUseValueBackend(comparer)
             ? MultiInterval<T, ValueInterval<T>>.FromValues(
                 values,
